@@ -31,7 +31,12 @@ results/
   tables_extra.md      lr-2e-5 / lr-1e-5 / zoom-control paired tests, offline token retention,
                        bootstrap CIs, eval-time sweeps, benchmark (extra_tables.py)
   tables_100scenes.md  round 3: 100 test scenes per task + paired McNemar tests (ext_tables.py)
-                       (all numbers in RESULTS.md come from these three files)
+                       (all numbers in RESULTS.md come from these three files, except the
+                       grasp-yaw section, which comes from grasp_yaw.md)
+  grasp_yaw.md/.json   grasp-yaw round: yaw at grasp vs object yaw (mod symmetry), 4 models x
+                       insert + sort x 100 scenes, scene-drift check (grasp_yaw_summary.py)
+  rollouts_yaw/<model>/<task>.jsonl  that round's episodes: as rollouts/ plus "grasp" events
+                                     and "init_poses" (initial pose of every task shape)
   summary.json         machine-readable success counts + validation curves
   rollouts/<variant>/<task>.jsonl   one line per test episode: success, steps, failure type,
                                     per-step predicted keyposes, token statistics, inference time
@@ -62,6 +67,10 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 | `bench_infer.py` | clean inference-time and memory benchmark |
 | `train_variant.sh`, `run_eval.sh`, `pipeline*.sh`, `gen_all.sh` | the exact commands that were run |
 | `tmux/r3_train.sh`, `tmux/r3_eval.sh`, `tmux/r3_final.sh` | round 3: lr-1e-5 training, 100-scene evals, offline evals + tables |
+| `grasp_metrics.py` | grasp-yaw metric (`eval_rollouts.py --grasp_metrics 1`): yaw of the gripper at each grasp vs the demo grasp frame, modulo object + gripper symmetry |
+| `check_grasp_metric.py` | applies the metric to expert-demo grasps (should be ~0°) |
+| `grasp_yaw_summary.py`, `tmux/yaw_eval.sh` | grasp-yaw round: tables (`results/grasp_yaw.md`) and the 2-worker eval queue that produced them |
+| `check_scene_repro.py`, `check_scene_repro_compare.py` | rebuild test scenes and compare every object pose (DATASET.md §3, *Reproducibility check*) |
 
 ## Rerunning
 

@@ -39,9 +39,30 @@ For episode `i` of a split with seed base `B`:
 1. **Variation:** `np.random.RandomState(B + i).randint(n_variations)`. Each episode's variation is a pure function of `(B, i)`, so the variation mix is random but reproducible.
 2. **Scene randomisation:** `np.random.seed(B*1000 + i)`, then `task.get_demos(1, live_demos=True)`. Object poses are therefore also reproducible.
 3. **Stored state:** the RNG state that RLBench saves with the demo (`demo.random_seed`) is written to `data/seeds/<split>/<task>/ep<i>.pkl`, together with the variation, keyframe count and demo length.
-4. **Test-time reset:** evaluation reconstructs the exact initial scene with `task.reset_to_demo(Demo([], random_seed=...))`. Every variant is therefore evaluated on exactly the same scenes (episodes 0–49 for the main tables, 0–99 for the round-3 variants), which is what makes the paired (McNemar) comparisons in RESULTS.md valid.
+4. **Test-time reset:** evaluation reconstructs the exact initial scene with `task.reset_to_demo(Demo([], random_seed=...))`. Every variant is therefore evaluated on the same scenes (episodes 0–49 for the main tables, 0–99 for the round-3 variants), which is what makes the paired (McNemar) comparisons in RESULTS.md valid. One exception, the sort-shape cylinder, is described under *Reproducibility check* below.
 
 If motion planning fails while collecting a demo, the generator retries up to 5 times from the same seed. Each retry continues from the current RNG state, so it samples a new scene. Planning failures were rare: 9 retries across 360 imaged episodes and 300 test seeds (all "Could not collect demos"), and no episode needed all 5 attempts. Since a failed demo is simply replaced by a new scene, this does not bias the test set toward easy scenes beyond what RLBench's own demo feasibility check already does.
+
+### Reproducibility check (2026-11-25)
+
+`code/partzoom/check_scene_repro.py` rebuilds test episodes exactly as `eval_rollouts.py` does and compares the pose of every object in the scene (98 objects for sort shape, 90 for insert peg), the arm joints, the region boxes and the camera images.
+
+| comparison | sort shape (test ep 0–2) | insert peg (test ep 0–2) |
+|---|---|---|
+| fresh process vs fresh process, same episode order | bit-identical: all poses, boxes and pixels | – |
+| same process, rebuilt again after an expert demo has moved the robot and objects (as a previous rollout does) | **cylinder off by 1–18 mm and 3–71°**; cube ≤0.2 mm, ≤0.2°; arm links ≤0.04 mm; all other objects identical | ring, peg base and spokes identical; arm links ≤0.05 mm |
+| fresh processes, only the order of the rebuilds changed (no motion) | cylinder off by up to 22 mm | – |
+| rebuilt train ep 0 vs its stored frame-0 data | region boxes within 1.3 µm, gripper pose within 1e-5 | – |
+
+**What this means.** Object placement (all `np.random` draws) is reproduced exactly. The cylinder's pose after the 10 settling physics steps that RLBench runs before each episode depends on the simulator's earlier state, so it is not reproducible. Three cheap fixes were tried and did not remove the drift: `reset_dynamic_object()` on the task objects before each reset, one or two warm-up resets to a fixed seed, and re-calling `env.get_task`. Only a fresh process per episode gives an identical cylinder.
+
+Each eval runs a task's episodes in order in one process, so every sort episode except the first starts after that variant's own previous rollout. **The cylinder therefore starts in a different place for different variants on the same seed.** The grasp-yaw round logged every shape's initial pose for 4 models × 100 sort episodes (`results/grasp_yaw.md` §5):
+
+- **Cylinder:** differs by > 1 mm between models in 91 of 100 episodes (median spread 10 mm, max 57 mm). It is the target in 17 of the 100 test seeds (variation 1).
+- **Other shapes:** in 9 episodes another shape also differs. In each case it sits next to the cylinder and was knocked by it; the RNG placement itself is identical, because shapes sampled after it are unaffected. Usually 1–4 mm; once 15 mm (moon), and once the star was pushed 22 cm in one model's run (ep 42). A non-cylinder *target* differed by > 1 mm in only 2 episodes (4.1 and 1.2 mm).
+- **Insert peg:** no shape differs by more than 0.1 mm between models. Slide block was not checked.
+
+Paired sort comparisons are therefore slightly less than exactly paired. `results/grasp_yaw.md` reports sort success with the cylinder-target episodes excluded as a sensitivity check; it does not change any conclusion there.
 
 ### Split statistics (measured from the seed files)
 

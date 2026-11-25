@@ -1,0 +1,243 @@
+{
+ "success": {
+  "released/insert_onto_square_peg": [
+   53,
+   100
+  ],
+  "released/place_shape_in_shape_sorter": [
+   41,
+   100
+  ],
+  "released/sort_no_cylinder": [
+   28,
+   83
+  ],
+  "baseline_lr1e5/insert_onto_square_peg": [
+   52,
+   100
+  ],
+  "baseline_lr1e5/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "baseline_lr1e5/sort_no_cylinder": [
+   33,
+   83
+  ],
+  "both_lr1e5/insert_onto_square_peg": [
+   46,
+   100
+  ],
+  "both_lr1e5/place_shape_in_shape_sorter": [
+   40,
+   100
+  ],
+  "both_lr1e5/sort_no_cylinder": [
+   27,
+   83
+  ],
+  "zoom_object/insert_onto_square_peg": [
+   26,
+   100
+  ],
+  "zoom_object/place_shape_in_shape_sorter": [
+   43,
+   100
+  ],
+  "zoom_object/sort_no_cylinder": [
+   31,
+   83
+  ]
+ },
+ "yaw": {
+  "released/insert_onto_square_peg": {
+   "n": 100,
+   "closed": 100,
+   "held": 99,
+   "yaw_n": 99,
+   "median_abs": 8.847593635140043,
+   "mean_abs": 11.12113770321319,
+   "aligned": 64,
+   "mean_norm": 0.2471363934047376,
+   "mean_norm_ci": [
+    0.2055968146172334,
+    0.29187053820599734
+   ]
+  },
+  "released/place_shape_in_shape_sorter": {
+   "n": 100,
+   "closed": 100,
+   "held": 95,
+   "yaw_n": 78,
+   "median_abs": 11.208216188988388,
+   "mean_abs": 14.60315473986384,
+   "aligned": 30,
+   "mean_norm": 0.3884264859403536,
+   "mean_norm_ci": [
+    0.3264613463805566,
+    0.4518098829863642
+   ]
+  },
+  "baseline_lr1e5/insert_onto_square_peg": {
+   "n": 100,
+   "closed": 100,
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 7.382096058714694,
+   "mean_abs": 9.699271678772377,
+   "aligned": 64,
+   "mean_norm": 0.2155393706393861,
+   "mean_norm_ci": [
+    0.1781286052958136,
+    0.2561385121570242
+   ]
+  },
+  "baseline_lr1e5/place_shape_in_shape_sorter": {
+   "n": 100,
+   "closed": 98,
+   "held": 90,
+   "yaw_n": 74,
+   "median_abs": 9.70311335959903,
+   "mean_abs": 14.226791052224906,
+   "aligned": 39,
+   "mean_norm": 0.3704658757088111,
+   "mean_norm_ci": [
+    0.3027964675092255,
+    0.44029478326278654
+   ]
+  },
+  "both_lr1e5/insert_onto_square_peg": {
+   "n": 100,
+   "closed": 100,
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 8.934223976473703,
+   "mean_abs": 11.351310450553344,
+   "aligned": 60,
+   "mean_norm": 0.2522513433456298,
+   "mean_norm_ci": [
+    0.2104740077560374,
+    0.29612275862810566
+   ]
+  },
+  "both_lr1e5/place_shape_in_shape_sorter": {
+   "n": 100,
+   "closed": 98,
+   "held": 90,
+   "yaw_n": 73,
+   "median_abs": 14.299198017663798,
+   "mean_abs": 17.132843239482554,
+   "aligned": 27,
+   "mean_norm": 0.41092249262986535,
+   "mean_norm_ci": [
+    0.34473228973392944,
+    0.47881592538714135
+   ]
+  },
+  "zoom_object/insert_onto_square_peg": {
+   "n": 100,
+   "closed": 100,
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 12.48325834591472,
+   "mean_abs": 16.226671897724273,
+   "aligned": 41,
+   "mean_norm": 0.36059270883831723,
+   "mean_norm_ci": [
+    0.3067961917530067,
+    0.41330200303132414
+   ]
+  },
+  "zoom_object/place_shape_in_shape_sorter": {
+   "n": 100,
+   "closed": 100,
+   "held": 92,
+   "yaw_n": 75,
+   "median_abs": 13.30350735286612,
+   "mean_abs": 15.21901912537304,
+   "aligned": 31,
+   "mean_norm": 0.3875489231320739,
+   "mean_norm_ci": [
+    0.3280133736680712,
+    0.44797428457714417
+   ]
+  }
+ },
+ "paired": {
+  "insert_onto_square_peg/released-baseline_lr1e5": {
+   "n_yaw": 99,
+   "d_norm": 0.029707796746034788
+  },
+  "insert_onto_square_peg/released-both_lr1e5": {
+   "n_yaw": 99,
+   "d_norm": -0.007557060589871255
+  },
+  "insert_onto_square_peg/released-zoom_object": {
+   "n_yaw": 99,
+   "d_norm": -0.11063961683802821
+  },
+  "insert_onto_square_peg/baseline_lr1e5-both_lr1e5": {
+   "n_yaw": 100,
+   "d_norm": -0.036711972706243705
+  },
+  "insert_onto_square_peg/baseline_lr1e5-zoom_object": {
+   "n_yaw": 100,
+   "d_norm": -0.14505333819893104
+  },
+  "insert_onto_square_peg/both_lr1e5-zoom_object": {
+   "n_yaw": 100,
+   "d_norm": -0.10834136549268736
+  },
+  "place_shape_in_shape_sorter/released-baseline_lr1e5": {
+   "n_yaw": 73,
+   "d_norm": 0.02438251843941657
+  },
+  "place_shape_in_shape_sorter/released-both_lr1e5": {
+   "n_yaw": 72,
+   "d_norm": -0.022723492444157285
+  },
+  "place_shape_in_shape_sorter/released-zoom_object": {
+   "n_yaw": 74,
+   "d_norm": 0.011590576819143427
+  },
+  "place_shape_in_shape_sorter/baseline_lr1e5-both_lr1e5": {
+   "n_yaw": 71,
+   "d_norm": -0.031980409694925535
+  },
+  "place_shape_in_shape_sorter/baseline_lr1e5-zoom_object": {
+   "n_yaw": 72,
+   "d_norm": -0.007669383974016937
+  },
+  "place_shape_in_shape_sorter/both_lr1e5-zoom_object": {
+   "n_yaw": 70,
+   "d_norm": 0.031051038580508117
+  }
+ },
+ "drift": {
+  "place_shape_in_shape_sorter/cube": {
+   "max_mm": 4.138067181668273,
+   "n_gt_1mm": 1,
+   "n": 100
+  },
+  "place_shape_in_shape_sorter/cylinder": {
+   "max_mm": 56.77626792947913,
+   "n_gt_1mm": 91,
+   "n": 100
+  },
+  "place_shape_in_shape_sorter/moon": {
+   "max_mm": 15.283409305518198,
+   "n_gt_1mm": 5,
+   "n": 100
+  },
+  "place_shape_in_shape_sorter/star": {
+   "max_mm": 216.54154035657916,
+   "n_gt_1mm": 4,
+   "n": 100
+  },
+  "place_shape_in_shape_sorter/triangular_prism": {
+   "max_mm": 2.445730974575905,
+   "n_gt_1mm": 2,
+   "n": 100
+  }
+ }
+}

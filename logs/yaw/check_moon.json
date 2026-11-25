@@ -1,0 +1,72 @@
+[
+ {
+  "episode": 0,
+  "variation": 4,
+  "object": "moon",
+  "period": 180.0,
+  "n_close": 1,
+  "yaw_raw_deg": 5.251514189664249,
+  "tilt_deg": 0.06474673974554818,
+  "dist_xy_mm": 2.0905979326392377,
+  "dz_mm": -0.48265808188985293,
+  "obj_turn_since_start_deg": 5.2684022621537565,
+  "obj_shift_since_start_mm": 2.1922610842425416,
+  "yaw_err_deg": 5.251514189664249
+ },
+ {
+  "episode": 21,
+  "variation": 4,
+  "object": "moon",
+  "period": 180.0,
+  "n_close": 1,
+  "yaw_raw_deg": 6.944075576206842,
+  "tilt_deg": 0.2740914557578772,
+  "dist_xy_mm": 1.6532466992156962,
+  "dz_mm": -0.9845365058351874,
+  "obj_turn_since_start_deg": 6.937506736909825,
+  "obj_shift_since_start_mm": 1.367462365587612,
+  "yaw_err_deg": 6.944075576206842
+ },
+ {
+  "episode": 22,
+  "variation": 4,
+  "object": "moon",
+  "period": 180.0,
+  "n_close": 1,
+  "yaw_raw_deg": 5.136119613339474,
+  "tilt_deg": 0.0,
+  "dist_xy_mm": 1.5938882749217462,
+  "dz_mm": -0.4990624924416931,
+  "obj_turn_since_start_deg": 5.111880851031998,
+  "obj_shift_since_start_mm": 1.2012359257397192,
+  "yaw_err_deg": 5.136119613339474
+ },
+ {
+  "episode": 24,
+  "variation": 4,
+  "object": "moon",
+  "period": 180.0,
+  "n_close": 1,
+  "yaw_raw_deg": 5.982404883707034,
+  "tilt_deg": 0.32698101570057414,
+  "dist_xy_mm": 1.5304746962516633,
+  "dz_mm": -0.43743915294713887,
+  "obj_turn_since_start_deg": 5.967686071666918,
+  "obj_shift_since_start_mm": 1.2946588144822349,
+  "yaw_err_deg": 5.982404883707034
+ },
+ {
+  "episode": 27,
+  "variation": 4,
+  "object": "moon",
+  "period": 180.0,
+  "n_close": 1,
+  "yaw_raw_deg": 5.273429635068709,
+  "tilt_deg": 0.31871767885408275,
+  "dist_xy_mm": 1.6038437269199144,
+  "dz_mm": -0.3816762127392126,
+  "obj_turn_since_start_deg": 5.276753679977617,
+  "obj_shift_since_start_mm": 1.4287622389205918,
+  "yaw_err_deg": 5.273429635068709
+ }
+]

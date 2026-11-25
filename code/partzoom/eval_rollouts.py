@@ -36,6 +36,7 @@ from partzoom.generate_demos import make_obs_config, CAMERAS
 from partzoom.model import PartZoomDiffuserActor, load_released_weights
 from partzoom.regions import install_region_hook
 from partzoom.main_partzoom import random_regions
+from partzoom.grasp_metrics import GraspTracker, scene_poses, target_and_ref
 
 
 def build_model(a, bounds):
@@ -83,6 +84,9 @@ def main():
     p.add_argument("--max_steps", type=int, default=25)
     p.add_argument("--max_tries", type=int, default=2)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--grasp_metrics", type=int, default=0,
+                   help="log grasp-yaw events (partzoom/grasp_metrics.py) and the "
+                        "initial pose of every task shape")
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
     a = p.parse_args()
@@ -130,6 +134,11 @@ def main():
             torch.manual_seed(a.seed * 100003 + ep)
             random.seed(a.seed * 100003 + ep)
             _, obs = task.reset_to_demo(demo)
+            tracker, init_poses = None, None
+            if a.grasp_metrics:
+                init_poses = scene_poses(task)
+                if target_and_ref(task_str, var) is not None:
+                    tracker = GraspTracker(env, task_str, var)
             instr = random.choice(list(instructions[task_str][var]))[None].cuda()
             move = Mover(task, max_tries=a.max_tries)
             grippers = []
@@ -171,7 +180,12 @@ def main():
                 steps = step_id + 1
                 try:
                     for act in action:
+                        prev_open = float(obs.gripper_open)
+                        if tracker is not None:
+                            tracker.before_step()
                         obs, reward, terminate, _ = move(act)
+                        if tracker is not None:
+                            tracker.after_step(step_id, prev_open, obs)
                     if reward == 1:
                         success, fail_type = True, "success"
                         break
@@ -188,6 +202,13 @@ def main():
                                for k in (stats_log[0].keys() if stats_log else [])},
                 "pred_keyposes": pred_log,
             }
+            yaw_msg = ""
+            if a.grasp_metrics:
+                rec["init_poses"] = init_poses
+                rec["grasp"] = tracker.summary() if tracker is not None else None
+                g = rec["grasp"] and rec["grasp"]["first_target_grasp"]
+                if g and "yaw_err_deg" in g:
+                    yaw_msg = f" yaw_err={g['yaw_err_deg']:+.1f}"
             with open(out_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
             done[(task_str, ep)] = rec
@@ -195,7 +216,7 @@ def main():
             sr = np.mean([r["success"] for r in ntask])
             print(f"{task_str} ep{ep} var{var} success={success} steps={steps} "
                   f"fail={fail_type} infer={np.mean(infer_times):.2f}s "
-                  f"running SR {sr:.3f} ({len(ntask)})", flush=True)
+                  f"running SR {sr:.3f} ({len(ntask)}){yaw_msg}", flush=True)
     env.shutdown()
 
 

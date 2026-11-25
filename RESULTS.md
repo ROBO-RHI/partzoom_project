@@ -4,7 +4,9 @@
 >
 > **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes.
 >
-> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
+> > **Round 4 (2026-11-25): grasp yaw.** Four models (`released`, `baseline_lr1e5`, `both_lr1e5`, and `zoom_object`, which was trained at lr 1e-4 and is therefore confounded with the training recipe) were re-run on 100 insert-peg and 100 sort-shape scenes with a new grasp-yaw metric. Its numbers come from `results/grasp_yaw.md`; see the round-4 section.
+>
+> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`), except the round-4 section and the bullets marked **[yaw]**, which come from `results/grasp_yaw.md` (`code/partzoom/grasp_yaw_summary.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
 
 ## Key findings
 
@@ -26,6 +28,8 @@ Results on 100 scenes per task (round 3) are marked **[100]**. All others use th
 - **Applied zero-shot to the released weights, the methods do not help.** Part sampling −3.3 (p = 0.38) and part zoom −6.0 (p = 0.14), both not significant. [100] Zero-shot part sampling is level with the released checkpoint (+0.3, p = 1.00).
 - **Focused zoom beats random-region zoom, but there is no evidence that focusing on the *part* beats focusing on the whole object.** Pooled success: whole-object zoom 58%, part zoom 55%, random-region zoom 49%. Only object vs random is significant (+9.3, p = 0.029). Part vs random is +6.0 (p = 0.19). Part vs object is −3.3 (p = 0.54).
 - **Offline, zoom clearly lowers the position error of interaction keyframes, but this does not carry over to closed loop.** Pooled error at lr 1e-4: both 0.35 cm vs baseline 0.57 cm, with a paired bootstrap CI that excludes 0. On insert peg the error falls from 0.63 to 0.23 cm (lr 1e-4) and from 0.54 to 0.27 cm (lr 1e-5). Yet `both_lr1e5` is 17 points *worse* than `baseline_lr1e5` on insert peg in closed loop. A possible explanation: the zoom models have about twice the interaction-keyframe rotation error on insert peg (5.5° vs 2.7° at lr 1e-5). The effect also fades once region localisation is off by more than about 1 cm (see the sweeps).
+- **[yaw] Grasp yaw strongly predicts insert-peg success, but the zoom models do not grasp with better yaw.** Pooled over 4 models, insert succeeds in 63% of episodes where the ring was grasped within ±11° of a demo-equivalent yaw, vs 19% otherwise (p < 0.001; significant for every model). For the matched pair, `both_lr1e5`'s grasp yaw is slightly *worse* than `baseline_lr1e5`'s (median 8.9° vs 7.4°; normalised error +0.04, p = 0.08). Whole-object zoom (`zoom_object`) grasps the ring with much worse yaw than every other model (median 12.5°, p ≤ 0.003) and succeeds on only 26% of insert scenes. It is the only model here trained at lr 1e-4, so this is **confounded with the training recipe** and cannot be attributed to whole-object zoom.
+- **[yaw] Run-to-run variation is large, and round 3's only nominally significant result did not replicate.** Re-running the same models on the same scenes gives the same outcome in only 73–91% of episodes, even on insert peg, where scenes rebuild exactly. The lr 1e-5 pair's insert-peg gap was −17 points in round 3 (p = 0.009, not significant after correction); in this rerun it is −6 (p = 0.41).
 - **Cost is small.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged.
 
 ![success rates](figs/success_rates.png)
@@ -160,9 +164,61 @@ What the lr 1e-5 pair shows:
 - "lr 2e-5 largely fixes the regression (−4 remaining)": on 100 scenes the remaining gap is 0.0 for `baseline_lr2e5` and +1.7 for `baseline_lr1e5`. For FPS baselines, the regression is fully gone. The insert-peg deficit remains only for the part sampling + zoom models (−11 and −9 vs released).
 - The lr 1e-4 results, the zoom-control comparisons, the sweeps and the benchmark were not re-run in round 3. They still rest on 50 scenes per task.
 
+## Round 4: grasp yaw (insert peg and sort shape, 100 scenes)
+
+**Question.** Round 3 suggested that the zoom models fail insert peg on rotation, not position (R3, untested hypothesis). Round 4 measures one concrete rotation quantity in closed loop: how well the gripper's yaw matches the object's yaw when it grasps.
+
+**Metric** (`code/partzoom/grasp_metrics.py`, `eval_rollouts.py --grasp_metrics 1`):
+- **When:** at every step where the gripper goes from open to closed, using the simulator's actual tip pose.
+- **Reference:** the task's own demonstration grasp frame, rigidly attached to the object: `waypoint1` on the square ring, `<shape>_grasp_point` on each sort shape.
+- **Error:** the twist about the vertical axis between the two frames, taken modulo symmetry, P = 360°/lcm(n, 2), where n is the object's rotational symmetry (measured from the meshes) and 2 is the parallel gripper's. So P is 90° for the ring and cube, 60° for the prism, 36° for the star and 180° for the moon. The cylinder has no yaw and is excluded.
+- **Headline statistic:** the error at the first grasp that actually holds the target. *Aligned* = |error| ≤ P/8.
+- **Validation:** applied to expert demos, the error is 0.0 ± 0.4° for the ring, prism and cube and ≤2.3° for the star (apart from one star that tipped over, 22° tilt, 6.7°). The moon has a consistent +5.7° in-hand offset because the closing fingers turn it (`grasp_yaw.md` §2b).
+- **Executed vs predicted:** the executed grasp yaw matches the predicted grasp keypose's yaw (median difference 0.004°; above 1° in 0.3% of 729 grasps), so the metric measures the policy's prediction, not the planner.
+
+**Runs.** `released` (the released 18-task checkpoint), `baseline_lr1e5` and `both_lr1e5` (the matched lr 1e-5 pair), and `zoom_object`. **`zoom_object` was fine-tuned at lr 1e-4** (the round-1/2 recipe, where fine-tuning alone costs about 14 points) and its lr 1e-4 FPS baseline was not run in this round, so **every difference between `zoom_object` and the other three models is confounded with the training recipe**. Test episodes 0–99 of insert peg and sort shape; same protocol as round 3 (`--max_steps 12`, seed 0). That is 800 episodes in 3 h 35 min on the T4 with 2 parallel workers (`code/partzoom/tmux/yaw_eval.sh`). Per-episode files are in `results/rollouts_yaw/`. Each record also stores every shape's initial pose, which is how the sort-cylinder drift was measured.
+
+### R4.1 Grasp yaw
+
+| model | insert peg: median abs error | insert: aligned | sort shape: median abs error | sort: aligned |
+|---|---|---|---|---|
+| `released` | 8.8° | 65% (64/99) | 11.2° | 38% (30/78) |
+| `baseline_lr1e5` | 7.4° | 64% (64/100) | 9.7° | 53% (39/74) |
+| `both_lr1e5` | 8.9° | 60% (60/100) | 14.3° | 37% (27/73) |
+| `zoom_object` (lr 1e-4†) | 12.5° | 41% (41/100) | 13.3° | 41% (31/75) |
+
+† Trained at lr 1e-4, unlike the other fine-tuned models; differences from the others are confounded with the recipe. Sort counts are grasps that held a yaw-defined target. Tilt at grasp is below 0.5° (median) for every model, so the grasps are top-down and yaw is the only free rotation. Of the sort shapes, the prism is the hardest to align (9–27% aligned) and the cube the easiest (52–86%).
+
+- **Matched pair:** `both_lr1e5` minus `baseline_lr1e5` normalised error is +0.037 on insert [−0.007, +0.082], Wilcoxon p = 0.078, and +0.032 on sort (p = 0.31). Part sampling + part zoom does not improve grasp yaw. If anything it is slightly worse.
+- **`zoom_object` (lr 1e-4)** is worse than each of the other three models on insert (+0.11 to +0.15 normalised error, p ≤ 0.003), but not on sort. Because of its lr 1e-4 recipe, this cannot be attributed to whole-object zoom.
+- **Reproducible:** scoring the earlier runs' predicted grasp keyposes on the same insert scenes gives the same yaw distributions (p = 0.06–0.74, `grasp_yaw.md` §2c). The yaw differences between models are properties of the models, not of this run.
+
+### R4.2 Yaw at grasp and success
+
+| task | success if aligned | success if not aligned | Fisher p |
+|---|---|---|---|
+| insert peg (4 models pooled) | 63% (145/229) | 19% (32/170) | < 0.001 |
+| sort shape (4 models pooled) | 49% (62/127) | 33% (57/173) | 0.006 |
+
+On insert peg the association holds for every model separately (p ≤ 0.007). On sort shape it is significant only for `released` (p = 0.016). This is an association: the policy may misalign on harder scenes for other reasons. It is still consistent with round 3's hypothesis that insert-peg failures are largely rotation failures. However, grasp yaw does not explain the zoom models' insert-peg deficit: the matched pair's grasp-yaw difference is small and not significant.
+
+### R4.3 Success in this rerun, and run-to-run variation
+
+| model | insert peg | sort shape | sort, cylinder-target episodes excluded (n = 83) |
+|---|---|---|---|
+| `released` | 53% | 41% | 34% |
+| `baseline_lr1e5` | 52% | 46% | 40% |
+| `both_lr1e5` | 46% | 40% | 33% |
+| `zoom_object` (lr 1e-4†) | 26% | 43% | 37% |
+
+- **Rerun agreement:** the same model on the same seeds reproduces the round-3 (or round-2) outcome in 73–91% of episodes. That includes insert peg, whose scenes rebuild exactly, so a large share of closed-loop variation comes from outside the scene. The source was not isolated; candidates are GPU inference and the sampling-based motion planner.
+- **The matched pair's insert-peg gap:** −17 points in round 3 (59% vs 42%, p = 0.009, Holm-adjusted 0.076). In this rerun it is −6 (52% vs 46%, McNemar p = 0.41). The direction is the same, but the size was not reproduced. Round 3's reading ("on insert peg they appear to hurt") should be treated as weak evidence.
+- **`zoom_object` (lr 1e-4) insert peg:** 26% here vs 44% on episodes 0–49 in round 2. On those 50 episodes the two runs differ by 22 vs 17 successes (McNemar p = 0.27); episodes 50–99 are much harder for it (9/50).
+- **Cylinder sensitivity:** excluding the 17 cylinder-target sort episodes changes no paired sort comparison by more than 2 points, and none becomes significant (`grasp_yaw.md` §4).
+
 ## 1. Protocol
 
-**Test scenes.** The main tables use 50 fixed scenes per task (`data/seeds/test`, episodes 0–49), 150 in total. Every variant runs on exactly the same scenes, restored with `reset_to_demo`. In round 3, six variants were evaluated on episodes 0–99 of the same seed set (100 scenes per task). Those results are in the round-3 section, and their first half is identical to the main tables.
+**Test scenes.** The main tables use 50 fixed scenes per task (`data/seeds/test`, episodes 0–49), 150 in total. Every variant runs on the same scenes, restored with `reset_to_demo`. Exception: the sort-shape cylinder's settled pose depends on the previous episode, so it differs between variants (median 1 cm, up to 6 cm) and occasionally knocks a neighbouring shape. Insert-peg scenes are identical. See DATASET.md §3, *Reproducibility check*. In round 3, six variants were evaluated on episodes 0–99 of the same seed set (100 scenes per task). Those results are in the round-3 section, and their first half is identical to the main tables.
 
 **Closed loop.** At each step the model predicts the next keypose with 100 denoising steps. The controller is RLBench `EndEffectorPoseViaPlanning` without collision checking and with up to 2 planning tries per step. This mirrors upstream `online_evaluation_rlbench/evaluate_policy.py`. An episode ends when the task's success condition fires or after **12 steps**.
 - Upstream uses 25 steps. In a 25-step run of the released checkpoint on insert peg, every success happened by step 6, so 12 steps changes no outcome and halves the evaluation cost.
@@ -494,5 +550,6 @@ Round 3 rules out a third explanation offered in round 2, that the sample size w
 - `results/tables.md`: success, paired tests against `baseline` and `released`, failure types, rollout token statistics, training validation and offline errors. Built by `python partzoom/make_package.py`.
 - `results/tables_extra.md`: the lr 2e-5, lr 1e-5 and zoom-control paired tests, offline token retention, offline bootstrap CIs, sweeps and the benchmark. Built by `python partzoom/extra_tables.py`, run after `make_package.py`.
 - `results/tables_100scenes.md`: round 3, success on 100 scenes per task (episodes 0–99) and the paired McNemar tests on them. Built by `python partzoom/ext_tables.py`.
+- `results/grasp_yaw.md` / `.json`: round 4, grasp yaw, success, paired tests, cylinder sensitivity and scene drift on 100 insert-peg and sort-shape scenes. Built by `cd code && python partzoom/grasp_yaw_summary.py --root ../results/rollouts_yaw --check_dir ../logs/yaw --out ../results`. Raw episodes are in `results/rollouts_yaw/`; demo-validation results and eval logs are in `logs/yaw/`; the queue is `code/partzoom/tmux/yaw_eval.sh`.
 - `figs/success_rates.png`: 50-scene success rates, built by `python partzoom/make_fig.py`.
 - Raw data: `results/rollouts/<variant>/<task>.jsonl` (one line per episode) and `results/offline/<name>.json` (one row per val keyframe and seed). The main tables read only episodes 0–49 (`analyze.load_rollouts` defaults to `episodes=(0, 50)`), even for variants whose files contain episodes 0–99. The exact commands are in `code/partzoom/pipeline*.sh`, `code/partzoom/tmux/eval_worker.sh` and, for round 3, `code/partzoom/tmux/r3_train.sh`, `r3_eval.sh` and `r3_final.sh`. `logs/pipeline.log` is the timeline.

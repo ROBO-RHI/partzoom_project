@@ -1,0 +1,74 @@
+[
+ {
+  "episode": 2,
+  "variation": 1,
+  "object": "cylinder",
+  "period": null,
+  "n_close": 1,
+  "yaw_raw_deg": 1.3341087994650707,
+  "tilt_deg": 3.7748764865260283,
+  "dist_xy_mm": 1.308738052727298,
+  "dz_mm": 0.7096706008136167,
+  "yaw_err_deg": null
+ },
+ {
+  "episode": 3,
+  "variation": 0,
+  "object": "cube",
+  "period": 90.0,
+  "n_close": 1,
+  "yaw_raw_deg": -0.0009151351551679454,
+  "tilt_deg": 0.070977062597664,
+  "dist_xy_mm": 0.3862129530504637,
+  "dz_mm": -0.7922051760010929,
+  "yaw_err_deg": -0.0009151351551679454
+ },
+ {
+  "episode": 4,
+  "variation": 1,
+  "object": "cylinder",
+  "period": null,
+  "n_close": 1,
+  "yaw_raw_deg": -4.274900319843397,
+  "tilt_deg": 3.899573541579692,
+  "dist_xy_mm": 2.4116402040488762,
+  "dz_mm": 0.7620676058238685,
+  "yaw_err_deg": null
+ },
+ {
+  "episode": 7,
+  "variation": 1,
+  "object": "cylinder",
+  "period": null,
+  "n_close": 1,
+  "yaw_raw_deg": 4.920235989920542,
+  "tilt_deg": 3.3862251478889367,
+  "dist_xy_mm": 0.5325850718948667,
+  "dz_mm": 0.5342367772852574,
+  "yaw_err_deg": null
+ },
+ {
+  "episode": 8,
+  "variation": 0,
+  "object": "cube",
+  "period": 90.0,
+  "n_close": 1,
+  "yaw_raw_deg": -0.018307266111008857,
+  "tilt_deg": 0.062596150397268,
+  "dist_xy_mm": 0.3632785292673535,
+  "dz_mm": -0.8204583896656015,
+  "yaw_err_deg": -0.018307266111008857
+ },
+ {
+  "episode": 9,
+  "variation": 0,
+  "object": "cube",
+  "period": 90.0,
+  "n_close": 1,
+  "yaw_raw_deg": 0.012668482236307455,
+  "tilt_deg": 0.07237032441940842,
+  "dist_xy_mm": 0.32884974853269167,
+  "dz_mm": -0.8590816089302233,
+  "yaw_err_deg": 0.012668482236307455
+ }
+]
