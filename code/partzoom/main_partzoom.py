@@ -33,6 +33,8 @@ class Arguments(BaseArguments):
     region_source: str = 'part'      # part | object | random
     init_weights: Optional[Path] = None
     use_regions: int = 1
+    zoom_phase: int = 0              # round 5: zoom on object while open, target once closed
+    zoom_xattn: int = 0              # round 5: fine tokens also in the full-scene cross-attention
 
 
 def random_regions(regions, bounds):
@@ -157,7 +159,8 @@ class PartZoomTrainTester(TrainTester):
             lang_enhanced=bool(a.lang_enhanced),
             token_mode=a.token_mode, zoom=bool(a.zoom),
             zoom_tokens=a.zoom_tokens, rel_cap=a.rel_cap,
-            crop_size=a.crop_size, crop_margin=a.crop_margin)
+            crop_size=a.crop_size, crop_margin=a.crop_margin,
+            zoom_phase=bool(a.zoom_phase), zoom_xattn=bool(a.zoom_xattn))
         if a.init_weights is not None:
             missing, unexpected = load_released_weights(model, a.init_weights)
             print("init from", a.init_weights, "missing:", missing,
@@ -173,11 +176,15 @@ class PartZoomTrainTester(TrainTester):
             sample["trajectory_mask"] = sample["trajectory_mask"][:, [-1]]
         curr_gripper = sample["curr_gripper_history"][:, -a.num_history:]
         regions = sample["regions"].to(device) if a.use_regions else None
+        kw = {}
+        if a.zoom_phase:
+            # current keyframe's gripper state (history entry -1, open flag at index 7)
+            kw["gripper_open"] = (sample["curr_gripper_history"][:, -1, 7] > 0.5).to(device)
         return model(sample["trajectory"].to(device),
                      sample["trajectory_mask"].to(device),
                      sample["rgbs"].to(device), sample["pcds"].to(device),
                      sample["instr"].to(device), curr_gripper.to(device),
-                     run_inference=run_inference, regions=regions)
+                     run_inference=run_inference, regions=regions, **kw)
 
     def train_one_step(self, model, criterion, optimizer, step_id, sample):
         if step_id % self.args.accumulate_grad_batches == 0:

@@ -22,6 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from partzoom.eval_rollouts import build_model  # noqa
 from partzoom.main_partzoom import random_regions  # noqa
 from utils.common_utils import get_gripper_loc_bounds  # noqa
+from partzoom.grasp_metrics import period_deg, target_and_ref, twist_tilt_deg, wrap  # noqa
+from scipy.spatial.transform import Rotation  # noqa
 
 CAMERAS = ("left_shoulder", "right_shoulder", "wrist", "front")
 
@@ -45,6 +47,8 @@ def main():
     p.add_argument("--rel_cap", type=float, default=0.5)
     p.add_argument("--crop_size", type=int, default=128)
     p.add_argument("--crop_margin", type=float, default=0.25)
+    p.add_argument("--zoom_phase", type=int, default=0)
+    p.add_argument("--zoom_xattn", type=int, default=0)
     p.add_argument("--region_source", default="part")
     p.add_argument("--region_noise", type=float, default=0.0)
     p.add_argument("--seeds", type=int, default=2)
@@ -72,6 +76,11 @@ def main():
             hist = torch.stack([grip[[max(0, i - 2), max(0, i - 1), i]]
                                 for i in range(T)])[..., :7].cuda()
             gt = torch.stack([x[0] for x in ep[2]]).numpy()
+            g_open = grip[:, 7] > 0.5
+            # grasp keyframes: gripper open now and the demo action closes it
+            grasp_kf = (g_open.numpy()) & (gt[:, 7] < 0.5)
+            tr = target_and_ref(task, var)
+            per = period_deg(tr[0]) if tr is not None else None
             key = "object" if a.region_source == "object" else "part"
             regions = torch.as_tensor(np.stack(ep[7 if key == "object" else 6])).float()
             for s in range(a.seeds):
@@ -88,24 +97,37 @@ def main():
                 instr = instr_list[(epi + s) % len(instr_list)][None].expand(
                     T, -1, -1).cuda()
                 torch.manual_seed(epi * 1000 + s)
+                kw = {"gripper_open": g_open.cuda()} if a.zoom_phase else {}
                 with torch.no_grad():
                     pred = model(torch.zeros(T, 1, 8).cuda(),
                                  torch.zeros(T, 1, dtype=torch.bool).cuda(),
                                  rgb, pcd, instr, hist, run_inference=True,
-                                 regions=rr)[:, -1].cpu().numpy()
+                                 regions=rr, **kw)[:, -1].cpu().numpy()
                 for k, v in model.last_stats.items():
                     stats[k].append(v)
                 pos = np.linalg.norm(pred[:, :3] - gt[:, :3], axis=-1) * 100
                 rot = quat_angle_deg(pred[:, 3:7], gt[:, 3:7])
                 grp = (pred[:, 7] >= 0.5) == (gt[:, 7] > 0.5)
                 for t in range(T):
-                    rows.append({"task": task, "episode": epi, "seed": s,
-                                 "kf": t, "T": T, "pos_cm": float(pos[t]),
-                                 "rot_deg": float(rot[t]),
-                                 "grip_ok": bool(grp[t])})
-        tr = [r for r in rows if r["task"] == task]
-        print(task, f"n={len(tr)} pos {np.mean([r['pos_cm'] for r in tr]):.2f}cm "
-              f"rot {np.mean([r['rot_deg'] for r in tr]):.2f}deg", flush=True)
+                    row = {"task": task, "episode": epi, "seed": s,
+                           "kf": t, "T": T, "pos_cm": float(pos[t]),
+                           "rot_deg": float(rot[t]),
+                           "grip_ok": bool(grp[t])}
+                    if grasp_kf[t] and tr is not None:
+                        # predicted grasp yaw vs the demo grasp (quaternions xyzw), mod symmetry
+                        tw, tilt = twist_tilt_deg(
+                            Rotation.from_quat(gt[t, 3:7]).as_matrix(),
+                            Rotation.from_quat(pred[t, 3:7]).as_matrix())
+                        row.update({"grasp_kf": True, "variation": var,
+                                    "grasp_object": tr[0], "grasp_period": per,
+                                    "grasp_tilt_deg": tilt, "grasp_yaw_raw_deg": tw,
+                                    "grasp_yaw_err_deg": None if per is None else wrap(tw, per)})
+                    rows.append(row)
+        trows =[r for r in rows if r["task"] == task]
+        gy = [abs(r["grasp_yaw_err_deg"]) for r in trows if r.get("grasp_yaw_err_deg") is not None]
+        print(task, f"n={len(trows)} pos {np.mean([r['pos_cm'] for r in trows]):.2f}cm "
+              f"rot {np.mean([r['rot_deg'] for r in trows]):.2f}deg"
+              + (f" grasp-yaw n={len(gy)} median {np.median(gy):.2f}deg" if gy else ""), flush=True)
     out = {"args": vars(a), "rows": rows,
            "token_stats": {k: float(np.mean(v)) for k, v in stats.items()}}
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)

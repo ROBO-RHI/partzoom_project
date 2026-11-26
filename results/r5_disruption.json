@@ -1,0 +1,175 @@
+{
+ "per_model": {
+  "zoom/insert_onto_square_peg": {
+   "n": 200,
+   "pos_mean": 0.3782142807543278,
+   "rot_mean": 25.528220950495452,
+   "grasp_n": 40,
+   "grasp_yaw_mean": 1.1417850852653764,
+   "aligned": 40,
+   "norm_mean": 0.02537300189478614
+  },
+  "zoom/place_shape_in_shape_sorter": {
+   "n": 198,
+   "pos_mean": 0.5647135592545524,
+   "rot_mean": 16.440928011229545,
+   "grasp_n": 34,
+   "grasp_yaw_mean": 1.8534508866560988,
+   "aligned": 34,
+   "norm_mean": 0.06199158831447421
+  },
+  "zoom_xattn/insert_onto_square_peg": {
+   "n": 200,
+   "pos_mean": 0.3729298215638846,
+   "rot_mean": 25.494709840752183,
+   "grasp_n": 40,
+   "grasp_yaw_mean": 1.1169796135736916,
+   "aligned": 40,
+   "norm_mean": 0.024821769190526484
+  },
+  "zoom_xattn/place_shape_in_shape_sorter": {
+   "n": 198,
+   "pos_mean": 0.5668493454636196,
+   "rot_mean": 16.40521218913673,
+   "grasp_n": 34,
+   "grasp_yaw_mean": 1.8496178450463976,
+   "aligned": 34,
+   "norm_mean": 0.06185878901693684
+  },
+  "phase/insert_onto_square_peg": {
+   "n": 200,
+   "pos_mean": 0.381431302819401,
+   "rot_mean": 29.5111386718601,
+   "grasp_n": 40,
+   "grasp_yaw_mean": 4.991274199165264,
+   "aligned": 36,
+   "norm_mean": 0.11091720442589474
+  },
+  "phase/place_shape_in_shape_sorter": {
+   "n": 198,
+   "pos_mean": 0.5546045124041613,
+   "rot_mean": 22.66810294707315,
+   "grasp_n": 34,
+   "grasp_yaw_mean": 6.592954283078357,
+   "aligned": 28,
+   "norm_mean": 0.150678460767406
+  },
+  "phase_xattn/insert_onto_square_peg": {
+   "n": 200,
+   "pos_mean": 0.37518161316402254,
+   "rot_mean": 29.50502287061885,
+   "grasp_n": 40,
+   "grasp_yaw_mean": 5.052515415025751,
+   "aligned": 35,
+   "norm_mean": 0.11227812033390557
+  },
+  "phase_xattn/place_shape_in_shape_sorter": {
+   "n": 198,
+   "pos_mean": 0.5549703191288493,
+   "rot_mean": 22.641187348450075,
+   "grasp_n": 34,
+   "grasp_yaw_mean": 6.600770381029701,
+   "aligned": 28,
+   "norm_mean": 0.15097015772626582
+  }
+ },
+ "pairs": {
+  "zoom_xattn:zoom/insert_onto_square_peg/position (cm)": {
+   "n": 200,
+   "ref": 0.3782142807543278,
+   "new": 0.3729298215638846,
+   "dpct_mean": -1.3972130242950145,
+   "dpct_median": -6.306217355769801,
+   "p": 0.000561789862188941
+  },
+  "zoom_xattn:zoom/insert_onto_square_peg/rotation (\u00b0)": {
+   "n": 200,
+   "ref": 25.528220950495452,
+   "new": 25.494709840752183,
+   "dpct_mean": -0.13127083868576062,
+   "dpct_median": -1.8934081112479015,
+   "p": 0.45776569138229994
+  },
+  "zoom_xattn:zoom/insert_onto_square_peg/grasp yaw abs (\u00b0)": {
+   "n": 40,
+   "ref": 1.1417850852653764,
+   "new": 1.1169796135736916,
+   "dpct_mean": -2.172516703169182,
+   "dpct_median": 5.748401774649149,
+   "p": 0.23705031063764181
+  },
+  "zoom_xattn:zoom/place_shape_in_shape_sorter/position (cm)": {
+   "n": 198,
+   "ref": 0.5647135592545524,
+   "new": 0.5668493454636196,
+   "dpct_mean": 0.3782069996489241,
+   "dpct_median": -6.815627800326128,
+   "p": 0.22740452215589724
+  },
+  "zoom_xattn:zoom/place_shape_in_shape_sorter/rotation (\u00b0)": {
+   "n": 198,
+   "ref": 16.440928011229545,
+   "new": 16.40521218913673,
+   "dpct_mean": -0.21723726342223576,
+   "dpct_median": -0.7586084096131253,
+   "p": 0.7225312369230907
+  },
+  "zoom_xattn:zoom/place_shape_in_shape_sorter/grasp yaw abs (\u00b0)": {
+   "n": 34,
+   "ref": 1.8534508866560988,
+   "new": 1.8496178450463976,
+   "dpct_mean": -0.20680567460930097,
+   "dpct_median": -4.142670474145646,
+   "p": 0.7612636568956077
+  },
+  "phase_xattn:phase/insert_onto_square_peg/position (cm)": {
+   "n": 200,
+   "ref": 0.381431302819401,
+   "new": 0.37518161316402254,
+   "dpct_mean": -1.6384836821684667,
+   "dpct_median": -2.785951393879345,
+   "p": 8.916148343080803e-10
+  },
+  "phase_xattn:phase/insert_onto_square_peg/rotation (\u00b0)": {
+   "n": 200,
+   "ref": 29.5111386718601,
+   "new": 29.50502287061885,
+   "dpct_mean": -0.02072370473146867,
+   "dpct_median": -1.141024681550917,
+   "p": 0.37899871091841075
+  },
+  "phase_xattn:phase/insert_onto_square_peg/grasp yaw abs (\u00b0)": {
+   "n": 40,
+   "ref": 4.991274199165264,
+   "new": 5.052515415025751,
+   "dpct_mean": 1.2269655686463692,
+   "dpct_median": 0.11121628037340668,
+   "p": 0.048164484947847086
+  },
+  "phase_xattn:phase/place_shape_in_shape_sorter/position (cm)": {
+   "n": 198,
+   "ref": 0.5546045124041613,
+   "new": 0.5549703191288493,
+   "dpct_mean": 0.06595812268137896,
+   "dpct_median": 0.4142399259047497,
+   "p": 0.7078881356491991
+  },
+  "phase_xattn:phase/place_shape_in_shape_sorter/rotation (\u00b0)": {
+   "n": 198,
+   "ref": 22.66810294707315,
+   "new": 22.641187348450075,
+   "dpct_mean": -0.11873776418750738,
+   "dpct_median": -0.8393638440090617,
+   "p": 0.5867597687306775
+  },
+  "phase_xattn:phase/place_shape_in_shape_sorter/grasp yaw abs (\u00b0)": {
+   "n": 34,
+   "ref": 6.592954283078357,
+   "new": 6.600770381029701,
+   "dpct_mean": 0.11855228499619608,
+   "dpct_median": 1.1441172545509388,
+   "p": 0.6606290930649266
+  }
+ },
+ "flags": []
+}

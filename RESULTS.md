@@ -6,7 +6,9 @@
 >
 > > **Round 4 (2026-11-25): grasp yaw.** Four models (`released`, `baseline_lr1e5`, `both_lr1e5`, and `zoom_object`, which was trained at lr 1e-4 and is therefore confounded with the training recipe) were re-run on 100 insert-peg and 100 sort-shape scenes with a new grasp-yaw metric. Its numbers come from `results/grasp_yaw.md`; see the round-4 section.
 >
-> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`), except the round-4 section and the bullets marked **[yaw]**, which come from `results/grasp_yaw.md` (`code/partzoom/grasp_yaw_summary.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
+> > **Round 5 (2026-11-26): grasp-phase zoom and zoom-to-cross-attention.** Three new lr 1e-5 models (`grasp_zoom_xattn`, `zoom_xattn`, and a second baseline seed `baseline_lr1e5_s1`), offline val with predicted-grasp yaw and 100 insert + 100 sort closed-loop scenes. Its numbers come from `results/r5_disruption.md`, `results/r5_val_grasp_yaw.md` and `results/r5_closed_loop.md`; see the round-5 section.
+>
+> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`), except the round-4 section and the bullets marked **[yaw]**, which come from `results/grasp_yaw.md` (`code/partzoom/grasp_yaw_summary.py`), and the round-5 section and bullets marked **[r5]**, which come from the three `results/r5_*.md` files (`val_grasp_yaw.py`, `r5_summary.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
 
 ## Key findings
 
@@ -30,6 +32,7 @@ Results on 100 scenes per task (round 3) are marked **[100]**. All others use th
 - **Offline, zoom clearly lowers the position error of interaction keyframes, but this does not carry over to closed loop.** Pooled error at lr 1e-4: both 0.35 cm vs baseline 0.57 cm, with a paired bootstrap CI that excludes 0. On insert peg the error falls from 0.63 to 0.23 cm (lr 1e-4) and from 0.54 to 0.27 cm (lr 1e-5). Yet `both_lr1e5` is 17 points *worse* than `baseline_lr1e5` on insert peg in closed loop. A possible explanation: the zoom models have about twice the interaction-keyframe rotation error on insert peg (5.5° vs 2.7° at lr 1e-5). The effect also fades once region localisation is off by more than about 1 cm (see the sweeps).
 - **[yaw] Grasp yaw strongly predicts insert-peg success, but the zoom models do not grasp with better yaw.** Pooled over 4 models, insert succeeds in 63% of episodes where the ring was grasped within ±11° of a demo-equivalent yaw, vs 19% otherwise (p < 0.001; significant for every model). For the matched pair, `both_lr1e5`'s grasp yaw is slightly *worse* than `baseline_lr1e5`'s (median 8.9° vs 7.4°; normalised error +0.04, p = 0.08). Whole-object zoom (`zoom_object`) grasps the ring with much worse yaw than every other model (median 12.5°, p ≤ 0.003) and succeeds on only 26% of insert scenes. It is the only model here trained at lr 1e-4, so this is **confounded with the training recipe** and cannot be attributed to whole-object zoom.
 - **[yaw] Run-to-run variation is large, and round 3's only nominally significant result did not replicate.** Re-running the same models on the same scenes gives the same outcome in only 73–91% of episodes, even on insert peg, where scenes rebuild exactly. The lr 1e-5 pair's insert-peg gap was −17 points in round 3 (p = 0.009, not significant after correction); in this rerun it is −6 (p = 0.41).
+- **[r5] Neither of Ishita's zoom changes helps.** Adding the fine zoom tokens to the full-scene cross-attention (`zoom_xattn`) is harmless at the start (≤2.2% change on released weights) and changes nothing significant after training: +6 points vs `both_lr1e5` on both tasks (p ≥ 0.26), with the same grasp yaw. The phase rule (zoom on the object while open, the target once closed; `grasp_zoom_xattn`) makes predicted grasp yaw worse offline (insert +94% vs `zoom_xattn`, p < 0.001) and executed insert grasp yaw worse than both baseline seeds (p ≤ 0.031), with no success change (−1 and −2 points). A second baseline seed differs from the first by +2 and −7 points, which is as large as any method difference.
 - **Cost is small.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged.
 
 ![success rates](figs/success_rates.png)
@@ -215,6 +218,68 @@ On insert peg the association holds for every model separately (p ≤ 0.007). On
 - **The matched pair's insert-peg gap:** −17 points in round 3 (59% vs 42%, p = 0.009, Holm-adjusted 0.076). In this rerun it is −6 (52% vs 46%, McNemar p = 0.41). The direction is the same, but the size was not reproduced. Round 3's reading ("on insert peg they appear to hurt") should be treated as weak evidence.
 - **`zoom_object` (lr 1e-4) insert peg:** 26% here vs 44% on episodes 0–49 in round 2. On those 50 episodes the two runs differ by 22 vs 17 successes (McNemar p = 0.27); episodes 50–99 are much harder for it (9/50).
 - **Cylinder sensitivity:** excluding the 17 cylinder-target sort episodes changes no paired sort comparison by more than 2 points, and none becomes significant (`grasp_yaw.md` §4).
+
+## Round 5: grasp-phase zoom and zoom-to-cross-attention (2026-11-26)
+
+**Question.** Round 4 found that grasp yaw predicts insert-peg success but that Harsh's zoom does not improve it. Round 5 tests two changes to the zoom (Ishita's method):
+1. **Phase rule** (`--zoom_phase 1`): zoom only on the object to grasp while the gripper is open (region 0) and only on the target once it is closed (region 1), instead of both regions always. Coarse part-aware selection still uses both regions.
+2. **Zoom → cross-attention** (`--zoom_xattn 1`): the fine crop tokens are also appended to the full-scene context that the prediction head's cross-attention reads (`diffuser_actor.py:580-590`), not only to the 819-token self-attention. All crop tokens are added: 4096 → 6144 keys, or 5120 with the phase rule. There are no new parameters.
+
+**Code** (`code/partzoom/model.py`, `main_partzoom.py`, `eval_rollouts.py`, `offline_eval.py`). Both flags default to 0, and with both off the predictions are bit-identical to the round-4 code (`check_r5_model.py`, reference outputs in `logs/r5/checks/`). The gripper-open flag is passed explicitly, because `DiffuserActor.forward` drops it.
+
+**Runs.**
+- **Models.** Three models, all with `baseline_lr1e5`'s exact recipe (lr 1e-5, 4000 iterations, batch 4, same data, fine-tuned from the released checkpoint):
+  - `grasp_zoom_xattn` = part-aware + zoom + both changes;
+  - `zoom_xattn` = part-aware + zoom + cross-attention only;
+  - `baseline_lr1e5_s1` = the FPS baseline with training seed 1 (Harsh's run is seed 0).
+- **Pairs.** `zoom_xattn` vs `both_lr1e5` isolates the cross-attention change. `grasp_zoom_xattn` vs `zoom_xattn` isolates the phase rule. `baseline_lr1e5_s1` vs `baseline_lr1e5` gives the noise floor.
+- **Timing.** Training took 2.2 h, 2.5 h and 1.9 h on the T4 (`code/partzoom/tmux/r5_train.sh`). Each model then got an offline val eval with predicted-grasp yaw. The closed loop used the round-4 protocol on insert peg and sort shape, test episodes 0–99 (`--max_steps 12`, seed 0, `--grasp_metrics 1`): 600 episodes in 2 h 40 min with 2 workers (`tmux/r5_eval.sh`).
+- **Comparison and files.** Harsh's `baseline_lr1e5` and `both_lr1e5` are compared through their round-4 rollouts. Tables: `results/r5_disruption.md`, `results/r5_val_grasp_yaw.md` (`val_grasp_yaw.py`) and `results/r5_closed_loop.md` (`r5_summary.py`). Raw files: `results/offline_r5/` and `results/rollouts_r5/`. Logs: `logs/r5/`. Checkpoints stay in `code/train_logs/partzoom_r5/` and are not packaged.
+
+### R5.1 Starting disruption (released weights, no training)
+
+Before training, the four zoom configurations were run offline on the released checkpoint. Insert and sort val, 2 seeds, matched inputs.
+- **Cross-attention:** adding the fine tokens changes position, rotation and grasp-yaw error by at most ±2.2%. That is below the agreed 20% threshold, so no gate was added.
+- **Phase rule:** this is the disruptive change on its own. Rotation error rises 16% on insert and 38% on sort, and val grasp-yaw error goes from 1.1° to 5.0° on insert and from 1.9° to 6.6° on sort.
+
+### R5.2 Val grasp yaw after training (offline, predicted vs demo grasp)
+
+| model | insert: mean / median abs (°) | insert aligned | sort: mean / median abs (°) | sort aligned | val rot_l1<0.025 at 4000 it |
+|---|---|---|---|---|---|
+| `baseline_lr1e5` | 0.8 / 0.7 | 40/40 | 1.0 / 1.0 | 34/34 | 0.72 |
+| `baseline_lr1e5_s1` | 0.9 / 0.7 | 40/40 | 0.9 / 0.6 | 34/34 | 0.68 |
+| `both_lr1e5` | 1.3 / 0.9 | 40/40 | 1.8 / 1.6 | 34/34 | 0.60 |
+| `zoom_xattn` | 1.2 / 0.6 | 40/40 | 2.2 / 1.8 | 34/34 | 0.53 |
+| `grasp_zoom_xattn` | 2.3 / 1.7 | 39/40 | 3.1 / 2.2 | 32/34 | 0.50 |
+
+40 insert and 34 sort grasp keyframes per model (2 seeds × 20 and 17 episodes; cylinder excluded).
+- **Seeds:** the two baseline seeds agree within 3% on grasp yaw (p ≥ 0.8).
+- **Phase rule:** it makes predicted grasp yaw worse than `zoom_xattn` on insert (+94% mean, Wilcoxon p < 0.001) and on sort (+37%, p = 0.10). Against `both_lr1e5` it is worse on both (+73%, p = 0.008, and +67%, p = 0.005). Training only partly recovers from the starting disruption.
+- **Cross-attention:** no clear effect vs `both_lr1e5` (insert −11%, p = 0.36; sort +21%, p = 0.07).
+- **Zoom in general:** all zoom models have worse val grasp yaw and rotation accuracy than the FPS baseline, and better mean position on insert (0.17–0.20 cm vs 0.34–0.36 cm).
+- **Scale:** val grasp-yaw errors are a few degrees, an order of magnitude below the closed-loop errors (R5.3).
+
+### R5.3 Closed loop (100 scenes per task)
+
+| model | insert peg | sort shape | sort, cylinder excluded (n = 83) | insert: median grasp yaw, aligned | sort: median grasp yaw, aligned |
+|---|---|---|---|---|---|
+| `baseline_lr1e5` (round-4 run) | 52% | 46% | 40% | 7.4°, 64% | 9.7°, 53% |
+| `baseline_lr1e5_s1` | 54% | 39% | 33% | 7.4°, 68% | 12.2°, 42% |
+| `both_lr1e5` (round-4 run) | 46% | 40% | 33% | 8.9°, 60% | 14.3°, 37% |
+| `zoom_xattn` | 52% | 46% | 37% | 7.5°, 62% | 15.4°, 35% |
+| `grasp_zoom_xattn` | 51% | 44% | 35% | 9.6°, 58% | 13.9°, 36% |
+
+- **No success difference is significant** (exact McNemar, `r5_closed_loop.md` §3):
+  - cross-attention change (`zoom_xattn` vs `both_lr1e5`): +6 points on insert (p = 0.35) and +6 on sort (p = 0.26);
+  - phase rule (`grasp_zoom_xattn` vs `zoom_xattn`): −1 (p = 1.0) and −2 (p = 0.82);
+  - both changes vs `both_lr1e5`: +5 (p = 0.52) and +4 (p = 0.50);
+  - vs either baseline seed: every difference is within ±7 points.
+- **Noise floor:** the two baseline seeds differ by +2 on insert and −7 on sort (p = 0.17), as much as any method difference here.
+- **Executed grasp yaw:** neither change improves it. The phase-rule model has the worst insert grasp yaw (normalised error +0.048 vs `baseline_lr1e5`, p = 0.031; +0.068 vs `baseline_lr1e5_s1`, p = 0.004), matching R5.2. It is not significantly different from `zoom_xattn` (+0.026, p = 0.17).
+- **Yaw still predicts insert success** for every model: 62–69% success if aligned vs 15–33% if not, p ≤ 0.007.
+- **Caveat:** round-4 references and round-5 models are different runs, and the same-checkpoint rerun agreement is 73–91% (R4.3). Differences of up to ~10 points between single runs are within noise.
+
+**Reading.** Feeding the fine tokens into the cross-attention costs nothing and changes nothing measurable. The phase rule makes predicted grasp yaw worse offline and in closed loop on insert, without a success gain. Neither change closes the rotation gap between the zoom models and the FPS baseline.
 
 ## 1. Protocol
 

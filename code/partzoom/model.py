@@ -18,6 +18,15 @@ zoom
   FPN, and the resulting tokens keep their own 3D positions (same world frame).
   Fine tokens inside the region are preferred; others fill remaining slots.
   The coarse budget is reduced to S - K_f, so the total stays S.
+zoom_phase (round 5)
+  Zoom regions follow the grasp phase: while the gripper is open only region 0
+  (the object to grasp) is cropped, once it is closed only region 1 (the target).
+  Requires forward(..., gripper_open=(B,) bool). Coarse part-aware selection
+  still uses both regions.
+zoom_xattn (round 5)
+  All fine crop tokens are also appended to the full-scene context that the
+  trajectory query cross-attends to (prediction_head's cross_attn), in addition
+  to the 256 fine tokens in the self-attention budget.
 """
 import dgl.geometry as dgl_geo
 import einops
@@ -69,7 +78,8 @@ class PartZoomDiffuserActor(DiffuserActor):
 
     def __init__(self, *args, token_mode='fps', zoom=False, zoom_tokens=256,
                  rel_cap=0.5, crop_size=128, crop_margin=0.25,
-                 min_crop_px=24, region_pad=0.01, **kwargs):
+                 min_crop_px=24, region_pad=0.01, zoom_phase=False,
+                 zoom_xattn=False, **kwargs):
         super().__init__(*args, **kwargs)
         assert token_mode in ('fps', 'part')
         self.token_mode = token_mode
@@ -80,6 +90,10 @@ class PartZoomDiffuserActor(DiffuserActor):
         self.crop_margin = crop_margin
         self.min_crop_px = min_crop_px
         self.region_pad = region_pad
+        assert not ((zoom_phase or zoom_xattn) and not zoom), "needs zoom=True"
+        self.zoom_phase = zoom_phase
+        self.zoom_xattn = zoom_xattn
+        self._gripper_open = None
         C = self.encoder.instruction_encoder.out_features
         # zero-init level embedding so fine tokens start as plain FPN features
         self.fine_level_embed = nn.Parameter(torch.zeros(C))
@@ -89,9 +103,16 @@ class PartZoomDiffuserActor(DiffuserActor):
 
     # ------------------------------------------------------------------ API
     def forward(self, gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
-                instruction, curr_gripper, run_inference=False, regions=None):
-        """regions: (B, R, 2, 3) world-frame AABBs (min, max), or None."""
+                instruction, curr_gripper, run_inference=False, regions=None,
+                gripper_open=None):
+        """regions: (B, R, 2, 3) world-frame AABBs (min, max), or None.
+        gripper_open: (B,) bool, current gripper state (needed for zoom_phase)."""
         assert not self._relative
+        if self.zoom_phase:
+            assert gripper_open is not None, "zoom_phase needs gripper_open"
+            self._gripper_open = gripper_open.to(rgb_obs.device).bool().reshape(-1)
+        else:
+            self._gripper_open = None
         if regions is not None:
             r = regions.clone().float()
             r[:, :, 0] -= self.region_pad
@@ -103,6 +124,14 @@ class PartZoomDiffuserActor(DiffuserActor):
         return super().forward(gt_trajectory, trajectory_mask, rgb_obs,
                                pcd_obs, instruction, curr_gripper,
                                run_inference=run_inference)
+
+    def _zoom_regions(self):
+        """Regions used for zoom crops: both, or the phase's single region."""
+        if not self.zoom_phase:
+            return self._regions
+        idx = torch.where(self._gripper_open, 0, 1)  # open -> object, closed -> target
+        b = torch.arange(self._regions.shape[0], device=self._regions.device)
+        return self._regions[b, idx][:, None]  # (B, 1, 2, 3)
 
     # ------------------------------------------------------------- encoding
     def encode_inputs(self, visible_rgb, visible_pcd, instruction,
@@ -160,9 +189,10 @@ class PartZoomDiffuserActor(DiffuserActor):
             }
 
         if self.zoom:
+            zoom_regions = self._zoom_regions()
             f_feats, f_pos, crop_info = self.encode_crops(
-                visible_rgb, visible_pcd, instr_feats)
-            f_rel = _in_boxes(f_pos, self._regions)
+                visible_rgb, visible_pcd, instr_feats, regions=zoom_regions)
+            f_rel = _in_boxes(f_pos, zoom_regions)
             n_frel = f_rel.sum(1).clamp(max=K_f)
             idx_frel = _fps_subset(f_feats, f_rel, K_f)
             idx_fall = _fps_subset(f_feats, ~f_rel, K_f)
@@ -178,24 +208,32 @@ class PartZoomDiffuserActor(DiffuserActor):
                     'fine_rel_kept': n_frel.float().mean().item(),
                     'crop_valid_frac': crop_info['valid'].float().mean().item(),
                     'crop_zoom': crop_info['zoom'].mean().item(),
+                    'zoom_regions': float(zoom_regions.shape[1]),
                 })
+            if self.zoom_xattn:
+                # all fine tokens also join the full-scene cross-attention context
+                context_feats = torch.cat([context_feats, f_feats], 1)
+                context = torch.cat([context, f_pos], 1)
+                self.last_stats['xattn_tokens'] = float(context_feats.shape[1])
 
         fps_feats = einops.rearrange(sel_feats, "b n c -> n b c")
         fps_pos = enc.relative_pe_layer(sel_pos)
         return (context_feats, context, instr_feats, adaln_gripper_feats,
                 fps_feats, fps_pos)
 
-    def crop_boxes(self, pcd):
+    def crop_boxes(self, pcd, regions=None):
         """Square pixel crops per (region, camera) from the in-region pixels.
 
-        pcd: (B, ncam, 3, H, W) normalized. Returns theta (B, R, ncam, 2, 3)
-        for affine_grid, valid (B, R, ncam) and zoom factor.
+        pcd: (B, ncam, 3, H, W) normalized. regions: normalized (B, R, 2, 3),
+        default self._regions. Returns theta (B, R, ncam, 2, 3) for
+        affine_grid, valid (B, R, ncam) and zoom factor.
         """
+        regions = self._regions if regions is None else regions
         B, ncam, _, H, W = pcd.shape
-        R = self._regions.shape[1]
+        R = regions.shape[1]
         p = einops.rearrange(pcd, "b n c h w -> b 1 n h w c")
-        lo = self._regions[:, :, 0][:, :, None, None, None]
-        hi = self._regions[:, :, 1][:, :, None, None, None]
+        lo = regions[:, :, 0][:, :, None, None, None]
+        hi = regions[:, :, 1][:, :, None, None, None]
         mask = ((p >= lo) & (p <= hi)).all(-1)  # (B, R, ncam, H, W)
         count = mask.flatten(-2).sum(-1)
         rows = mask.any(-1).float()  # (B,R,ncam,H)
@@ -222,9 +260,9 @@ class PartZoomDiffuserActor(DiffuserActor):
         zoom = self.crop_size / side * (W / 256.0)
         return theta, valid, zoom
 
-    def encode_crops(self, rgb, pcd, instr_feats):
+    def encode_crops(self, rgb, pcd, instr_feats, regions=None):
         B, ncam, _, H, W = rgb.shape
-        theta, valid, zoom = self.crop_boxes(pcd)
+        theta, valid, zoom = self.crop_boxes(pcd, regions)
         R = theta.shape[1]
         th = theta.reshape(-1, 2, 3)
         cs = self.crop_size

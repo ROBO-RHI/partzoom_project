@@ -47,7 +47,9 @@ def build_model(a, bounds):
         rotation_parametrization='6D', quaternion_format='wxyz',
         diffusion_timesteps=100, nhist=3, relative=False, lang_enhanced=False,
         token_mode=a.token_mode, zoom=bool(a.zoom), zoom_tokens=a.zoom_tokens,
-        rel_cap=a.rel_cap, crop_size=a.crop_size, crop_margin=a.crop_margin)
+        rel_cap=a.rel_cap, crop_size=a.crop_size, crop_margin=a.crop_margin,
+        zoom_phase=bool(getattr(a, "zoom_phase", 0)),
+        zoom_xattn=bool(getattr(a, "zoom_xattn", 0)))
     missing, unexpected = load_released_weights(m, a.checkpoint)
     print("missing", missing, "unexpected", unexpected)
     return m.cuda().eval()
@@ -78,6 +80,8 @@ def main():
     p.add_argument("--rel_cap", type=float, default=0.5)
     p.add_argument("--crop_size", type=int, default=128)
     p.add_argument("--crop_margin", type=float, default=0.25)
+    p.add_argument("--zoom_phase", type=int, default=0)
+    p.add_argument("--zoom_xattn", type=int, default=0)
     p.add_argument("--region_source", default="part")  # part|object|random|none
     p.add_argument("--region_noise", type=float, default=0.0,
                    help="std (m) of Gaussian shift applied to region boxes")
@@ -162,6 +166,9 @@ def main():
                         ).float()
                         regions = regions + shift
                     regions = regions.cuda()
+                kw = {}
+                if a.zoom_phase:
+                    kw["gripper_open"] = torch.tensor([float(obs.gripper_open) > 0.5]).cuda()
                 torch.cuda.synchronize()
                 t0 = time.time()
                 with torch.no_grad():
@@ -170,7 +177,7 @@ def main():
                         torch.zeros(1, 1, dtype=torch.bool).cuda(),
                         rgb.cuda(), pcd.cuda(), instr,
                         hist[..., :7].cuda(), run_inference=True,
-                        regions=regions)
+                        regions=regions, **kw)
                 torch.cuda.synchronize()
                 infer_times.append(time.time() - t0)
                 stats_log.append(dict(model.last_stats))

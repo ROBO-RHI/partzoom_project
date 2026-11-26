@@ -37,6 +37,10 @@ results/
                        insert + sort x 100 scenes, scene-drift check (grasp_yaw_summary.py)
   rollouts_yaw/<model>/<task>.jsonl  that round's episodes: as rollouts/ plus "grasp" events
                                      and "init_poses" (initial pose of every task shape)
+  r5_disruption.md     round 5: zoom changes on the released weights, offline val (val_grasp_yaw.py)
+  r5_val_grasp_yaw.md  round 5: offline val position/rotation/predicted-grasp yaw, 5 models + pairs
+  r5_closed_loop.md    round 5: 100 insert + 100 sort closed loop, grasp yaw, paired tests (r5_summary.py)
+  offline_r5/<name>.json, rollouts_r5/<model>/<task>.jsonl   round-5 raw files (logs in logs/r5/)
   summary.json         machine-readable success counts + validation curves
   rollouts/<variant>/<task>.jsonl   one line per test episode: success, steps, failure type,
                                     per-step predicted keyposes, token statistics, inference time
@@ -70,6 +74,9 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 | `grasp_metrics.py` | grasp-yaw metric (`eval_rollouts.py --grasp_metrics 1`): yaw of the gripper at each grasp vs the demo grasp frame, modulo object + gripper symmetry |
 | `check_grasp_metric.py` | applies the metric to expert-demo grasps (should be ~0°) |
 | `grasp_yaw_summary.py`, `tmux/yaw_eval.sh` | grasp-yaw round: tables (`results/grasp_yaw.md`) and the 2-worker eval queue that produced them |
+| `val_grasp_yaw.py` | offline val tables: position, rotation and predicted-grasp yaw per model, paired Wilcoxon changes (`results/r5_*val*`, `r5_disruption.md`) |
+| `r5_summary.py`, `tmux/r5_train.sh`, `tmux/r5_eval.sh` | round 5 (`--zoom_phase`, `--zoom_xattn`): closed-loop tables (`results/r5_closed_loop.md`), training + offline queue, 2-worker eval queue |
+| `check_r5_model.py` | round-5 checks: default path bit-identical to the old code; phase rule and cross-attention token counts |
 | `check_scene_repro.py`, `check_scene_repro_compare.py` | rebuild test scenes and compare every object pose (DATASET.md §3, *Reproducibility check*) |
 
 ## Rerunning
