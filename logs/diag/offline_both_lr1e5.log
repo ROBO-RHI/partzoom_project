@@ -1,0 +1,5 @@
+Gripper workspace size: [0.75823578 1.07414986 0.79873248]
+missing [] unexpected []
+insert_onto_square_peg n=200 pos 0.20cm rot 20.34deg grasp-yaw n=40 median 0.90deg
+place_shape_in_shape_sorter n=198 pos 0.40cm rot 18.77deg grasp-yaw n=34 median 1.55deg
+token stats {'coarse_rel_tokens': 172.6837519645691, 'coarse_rel_kept': 157.36875219345092, 'coarse_rel_retention': 0.9586061879992485, 'frac_budget_rel': 0.19214745070785283, 'fine_rel_tokens': 359.08375663757323, 'fine_rel_kept': 249.11000213623046, 'crop_valid_frac': 0.7823437631130219, 'crop_zoom': 2.657413101196289, 'zoom_regions': 2.0}

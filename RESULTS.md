@@ -8,6 +8,8 @@
 >
 > > **Round 5 (2026-11-26): grasp-phase zoom and zoom-to-cross-attention.** Three new lr 1e-5 models (`grasp_zoom_xattn`, `zoom_xattn`, and a second baseline seed `baseline_lr1e5_s1`), offline val with predicted-grasp yaw and 100 insert + 100 sort closed-loop scenes. Its numbers come from `results/r5_disruption.md`, `results/r5_val_grasp_yaw.md` and `results/r5_closed_loop.md`; see the round-5 section.
 >
+> > **Round 6a (2026-11-26): yaw diagnostics, no training.** Oracle grasp yaw in closed loop (`baseline_lr1e5`, 100 insert + 100 sort, three conditions), approach-vs-grasp yaw from the round 4–5 logs and offline val, and a linear probe of object yaw from frozen CLIP and SAM2 features. Its numbers come from `results/diag_oracle_yaw.md`, `results/diag_approach_yaw.md` and `results/diag_probe_yaw.md`; see the round-6a section and the bullets marked **[r6a]**.
+>
 > Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`), except the round-4 section and the bullets marked **[yaw]**, which come from `results/grasp_yaw.md` (`code/partzoom/grasp_yaw_summary.py`), and the round-5 section and bullets marked **[r5]**, which come from the three `results/r5_*.md` files (`val_grasp_yaw.py`, `r5_summary.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
 
 ## Key findings
@@ -33,6 +35,10 @@ Results on 100 scenes per task (round 3) are marked **[100]**. All others use th
 - **[yaw] Grasp yaw strongly predicts insert-peg success, but the zoom models do not grasp with better yaw.** Pooled over 4 models, insert succeeds in 63% of episodes where the ring was grasped within ±11° of a demo-equivalent yaw, vs 19% otherwise (p < 0.001; significant for every model). For the matched pair, `both_lr1e5`'s grasp yaw is slightly *worse* than `baseline_lr1e5`'s (median 8.9° vs 7.4°; normalised error +0.04, p = 0.08). Whole-object zoom (`zoom_object`) grasps the ring with much worse yaw than every other model (median 12.5°, p ≤ 0.003) and succeeds on only 26% of insert scenes. It is the only model here trained at lr 1e-4, so this is **confounded with the training recipe** and cannot be attributed to whole-object zoom.
 - **[yaw] Run-to-run variation is large, and round 3's only nominally significant result did not replicate.** Re-running the same models on the same scenes gives the same outcome in only 73–91% of episodes, even on insert peg, where scenes rebuild exactly. The lr 1e-5 pair's insert-peg gap was −17 points in round 3 (p = 0.009, not significant after correction); in this rerun it is −6 (p = 0.41).
 - **[r5] Neither of Ishita's zoom changes helps.** Adding the fine zoom tokens to the full-scene cross-attention (`zoom_xattn`) is harmless at the start (≤2.2% change on released weights) and changes nothing significant after training: +6 points vs `both_lr1e5` on both tasks (p ≥ 0.26), with the same grasp yaw. The phase rule (zoom on the object while open, the target once closed; `grasp_zoom_xattn`) makes predicted grasp yaw worse offline (insert +94% vs `zoom_xattn`, p < 0.001) and executed insert grasp yaw worse than both baseline seeds (p ≤ 0.031), with no success change (−1 and −2 points). A second baseline seed differs from the first by +2 and −7 points, which is as large as any method difference.
+- **[r6a] The grasp-yaw error is made at the approach, and the policy's own features already contain the angle.**
+  - **Oracle:** with `baseline_lr1e5`, making the yaw exact at the approach (pre-grasp) keypose raises insert-peg success from 56% to **80%** (+24, p < 0.001; same-session control). Making it exact at the closing keypose gives **75%** (+19, p = 0.001). On sort shape the gains are small and not significant (+7 and +4).
+  - **Copying:** the policy copies the hover yaw at the grasp step. In 7 models' closed-loop logs the grasp yaw follows the approach yaw with circular correlation 0.84–0.99 and slope ≈ 1. Offline, the approach keypose predicted from kf 0 is off by 10.4° (insert) and 12.0° (sort), while the grasp step is off by 0.8° and 1.0°. Rounds 4–5's offline grasp-yaw metric measured the easy step.
+  - **Probe:** at kf 0 a linear probe reads the ring's yaw from the policy's own CLIP tokens to 3.4° on insert (SAM2: 2.5°; difference not significant). The encoder is not the bottleneck; the policy does not use what its tokens contain.
 - **Cost is small.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged.
 
 ![success rates](figs/success_rates.png)
@@ -280,6 +286,86 @@ Before training, the four zoom configurations were run offline on the released c
 - **Caveat:** round-4 references and round-5 models are different runs, and the same-checkpoint rerun agreement is 73–91% (R4.3). Differences of up to ~10 points between single runs are within noise.
 
 **Reading.** Feeding the fine tokens into the cross-attention costs nothing and changes nothing measurable. The phase rule makes predicted grasp yaw worse offline and in closed loop on insert, without a success gain. Neither change closes the rotation gap between the zoom models and the FPS baseline.
+
+## Round 6a: yaw diagnostics (2026-11-26, no training)
+
+**Question.** Rounds 4–5 showed that grasp yaw predicts insert-peg success but that no zoom variant improves it. Round 6a asks three things, without training:
+1. Does fixing yaw causally raise success?
+2. Where is the yaw error made?
+3. Is the object's angle in the encoder features at all?
+
+**Code.**
+- `eval_rollouts.py --oracle_grasp_yaw` uses `GraspTracker.oracle_fix`, which rotates the predicted keypose about the object's live grasp frame by minus its symmetry-wrapped yaw error. Position and tilt stay the model's; cylinder targets are never corrected.
+  - Mode 1 applies it at the closing keypose.
+  - Mode 2 applies it at the open keyposes before the target is first held (the approach).
+- `offline_eval.py` adds pre-grasp rows (the prediction from kf 0).
+- `approach_yaw.py`, `diag_summary.py` and `probe_yaw.py` make the tables.
+- The SAM2 encoder is vendored in `code/partzoom/third_party/sam2/` (Apache-2.0; explicit attention for torch 1.13; see its README).
+- Runs: `tmux/diag_eval.sh` (6 closed-loop jobs, 2 workers, 2 h 50 min) and `tmux/diag_offline.sh` (offline val, 5 lr-1e-5 models).
+- Raw files: `results/rollouts_diag/`, `results/offline_diag/`. Logs: `logs/diag/`.
+
+### R6a.1 Oracle grasp yaw in closed loop (`baseline_lr1e5`, test episodes 0–99, `results/diag_oracle_yaw.md`)
+
+| condition | insert peg | sort shape | sort, no cylinder (n = 83) | insert: executed median grasp yaw, aligned | sort: executed median grasp yaw, aligned |
+|---|---|---|---|---|---|
+| control (no oracle, this session) | 56% | 46% | 40% | 6.5°, 67% | 9.9°, 46% |
+| round-4 run (no oracle) | 52% | 46% | 40% | 7.4°, 64% | 9.7°, 53% |
+| oracle at the closing keypose | **75%** | 50% | 47% | 0.0°, 98% | 0.0°, 100% |
+| oracle at the approach | **80%** | 53% | 51% | 0.6°, 100% | 0.9°, 99% |
+
+- **Paired against the control** (exact McNemar):
+  - closing-step oracle: +19 on insert (25/6, p = 0.001), +4 on sort (p = 0.48);
+  - approach oracle: +24 on insert (30/6, p < 0.001), +7 on sort (p = 0.23), +11 on sort without cylinder (p = 0.078);
+  - approach vs closing-step oracle: +5 on insert (p = 0.30).
+- **Run-to-run noise:** the control vs round 4 differ by +4 and 0 points.
+- **Where the insert gain comes from:** episodes whose control grasp was misaligned go from 24% to 70% (closing-step oracle) and 82% (approach oracle). Already-aligned episodes go from 72% to about 78%.
+- **Sort shape:** misaligned episodes stay at 39–44% even with exact yaw, and every sort failure is a timeout. Yaw is not what limits sort shape.
+- **Approach oracle:** the model's own closing keypose lands within 0.6° (insert) and 0.9° (sort) of the corrected approach yaw. Correcting only the approach therefore fixes the grasp, which is direct evidence of copying.
+
+### R6a.2 The yaw error is made at the approach (`results/diag_approach_yaw.md`)
+
+- **Closed loop, existing round 4–5 logs, 7 models:**
+  - The executed approach (pre-grasp) yaw error and the grasp yaw error have circular correlation 0.84–0.99 and slope ≈ 1.
+  - The median yaw change at the grasp step is 0.7–2.7°.
+  - For `baseline_lr1e5`, 33 of 36 (insert) and 35 of 35 (sort) grasp-time misalignments were already present at the approach.
+- **Offline val** (mean abs yaw error vs the demo grasp, 95% bootstrap CI over episodes):
+
+| model | insert: approach from kf 0 | insert: grasp step | sort: approach from kf 0 | sort: grasp step |
+|---|---|---|---|---|
+| `baseline_lr1e5` | 10.4° [7.4, 13.7] | 0.8° | 12.0° [9.0, 15.6] | 1.0° |
+| `baseline_lr1e5_s1` | 9.8° [6.6, 13.7] | 0.9° | 14.0° [10.0, 18.9] | 0.9° |
+| `both_lr1e5` | 10.3° [7.0, 14.2] | 1.3° | 16.2° [11.6, 22.4] | 1.8° |
+| `zoom_xattn` | 9.3° [6.4, 12.9] | 1.2° | 16.6° [12.5, 22.4] | 2.2° |
+| `grasp_zoom_xattn` | 10.5° [7.3, 14.1] | 2.3° | 17.6° [12.5, 23.9] | 3.1° |
+
+- **What the offline errors show:**
+  - In the demos the pre-grasp hover is already at the grasp yaw (0.08°). The grasp step is therefore easy offline: the gripper's current yaw is the answer.
+  - The kf-0 approach error matches the closed-loop grasp error (`baseline_lr1e5`: 10.4° mean / 8.6° median offline vs 7.4° median closed loop on insert).
+  - On insert the zoom models' approach error equals the baseline's. On sort it is higher (16–18° vs 12–14°).
+
+### R6a.3 Linear probe: is the object's angle in the features? (`results/diag_probe_yaw.md`)
+
+**Setup.**
+- **Features:** frozen encoders, pooled over tokens inside the grasped object's box (+1 cm).
+- **Fit:** ridge regression to sin/cos(2πθ/P), fit on train (100 insert, 80 sort episodes without cylinder), tested on val (20, 17), with 95% bootstrap CIs over val episodes. Also 5-fold CV over train ∪ val.
+- **Headline keyframe:** kf 0, the observation the approach is predicted from.
+
+| keyframe 0 | insert peg (mean abs err) | sort shape (mean abs err) |
+|---|---|---|
+| **CLIP coarse** (the policy's own tokens, `baseline_lr1e5`) | **3.4°** [2.5, 4.4] (CV 2.5°) | **9.7°** [5.2, 16.3] (CV 11.7°) |
+| **CLIP zoom** (128-px crops of the object box) | **3.6°** [2.7, 4.6] (CV 2.6°) | **9.1°** [6.5, 11.8] (CV 9.4°) |
+| **SAM2 zoom** (Hiera-B+ multi-scale, same crops at 256 px) | **2.5°** [1.6, 3.8] (CV 2.3°) | **9.0°** [6.5, 11.5] (CV 13.2°) |
+| SAM2Act (RLBench LoRA) zoom | 2.1° [1.5, 2.8] | 10.0° [6.9, 13.3] |
+| CLIP zoom / SAM2 zoom, 8 angular sectors | 1.3° / 1.0° | 7.3° / 7.7° |
+| policy's own approach error (offline, same val demos) | 10.4° | 12.0° |
+| controls: box extents / geometry only / shuffled labels | 9.8° / 17.7° / 22.6° | 12.5° / 16.8° / 17.0° |
+
+- **SAM2 − CLIP zoom (paired):** −1.1° [−2.4, +0.3] on insert and 0.0° [−2.3, +2.6] on sort. With sector pooling, −0.3° [−0.9, +0.3] on insert.
+- **Resolution:** CLIP zoom − CLIP coarse is +0.2° [−1.0, +1.5] on insert, so zoom resolution does not add angle information either.
+- **Pre-grasp keyframe** (secondary, because the hovering gripper is visible): 1.8° (CLIP coarse) and 1.7° (SAM2) on insert. CLIP zoom is worse there (6.5°), where the gripper fills the crop.
+- **Caveat:** SAM2 runs at 256 px, while it was trained at 1024 px. Its stride-8 maps show the periodic stripes of Hiera's windowed position embedding (`figs/probe_sam2_pca.png`).
+
+**Reading (rule stated before running).** At kf 0 on insert, all three encoders give the ring's yaw linearly to 2–4°, three times better than the policy's own approach (10.4°). SAM2 is not significantly better than CLIP, and zoom is not better than coarse. **Neither the encoder nor the resolution is the bottleneck: the policy has the angle in its tokens and does not use it.** At the grasp step it copies the hovering gripper's yaw, a perfect shortcut in the demos. The next step is therefore to remove the shortcut (round 6b, "de-copying"), not to change the encoder. On sort shape all probes sit near 9–10° (normalised 0.3) and yaw is not the main failure (R6a.1).
 
 ## 1. Protocol
 

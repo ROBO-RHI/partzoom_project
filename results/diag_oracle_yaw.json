@@ -1,0 +1,312 @@
+{
+ "success": {
+  "control/insert_onto_square_peg": [
+   56,
+   100
+  ],
+  "control/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "control/sort_nocyl": [
+   33,
+   83
+  ],
+  "round4/insert_onto_square_peg": [
+   52,
+   100
+  ],
+  "round4/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "round4/sort_nocyl": [
+   33,
+   83
+  ],
+  "oracle_grasp/insert_onto_square_peg": [
+   75,
+   100
+  ],
+  "oracle_grasp/place_shape_in_shape_sorter": [
+   50,
+   100
+  ],
+  "oracle_grasp/sort_nocyl": [
+   39,
+   83
+  ],
+  "oracle_pregrasp/insert_onto_square_peg": [
+   80,
+   100
+  ],
+  "oracle_pregrasp/place_shape_in_shape_sorter": [
+   53,
+   100
+  ],
+  "oracle_pregrasp/sort_nocyl": [
+   42,
+   83
+  ]
+ },
+ "paired": {
+  "oracle_grasp-control/insert_onto_square_peg": {
+   "d_pts": 19.0,
+   "a_only": 25,
+   "b_only": 6,
+   "p": 0.0008779102936387062,
+   "n": 100
+  },
+  "oracle_grasp-control/place_shape_in_shape_sorter": {
+   "d_pts": 4.0,
+   "a_only": 11,
+   "b_only": 7,
+   "p": 0.480682373046875,
+   "n": 100
+  },
+  "oracle_grasp-control/nocyl": {
+   "d_pts": 7.228915662650603,
+   "a_only": 11,
+   "b_only": 5,
+   "p": 0.210113525390625,
+   "n": 83
+  },
+  "oracle_pregrasp-control/insert_onto_square_peg": {
+   "d_pts": 24.0,
+   "a_only": 30,
+   "b_only": 6,
+   "p": 6.960169412195683e-05,
+   "n": 100
+  },
+  "oracle_pregrasp-control/place_shape_in_shape_sorter": {
+   "d_pts": 7.0,
+   "a_only": 16,
+   "b_only": 9,
+   "p": 0.2295229434967041,
+   "n": 100
+  },
+  "oracle_pregrasp-control/nocyl": {
+   "d_pts": 10.843373493975903,
+   "a_only": 15,
+   "b_only": 6,
+   "p": 0.0783538818359375,
+   "n": 83
+  },
+  "oracle_pregrasp-oracle_grasp/insert_onto_square_peg": {
+   "d_pts": 5.0,
+   "a_only": 10,
+   "b_only": 5,
+   "p": 0.30175781249999994,
+   "n": 100
+  },
+  "oracle_pregrasp-oracle_grasp/place_shape_in_shape_sorter": {
+   "d_pts": 3.0,
+   "a_only": 11,
+   "b_only": 8,
+   "p": 0.6476058959960938,
+   "n": 100
+  },
+  "oracle_pregrasp-oracle_grasp/nocyl": {
+   "d_pts": 3.6144578313253013,
+   "a_only": 9,
+   "b_only": 6,
+   "p": 0.6072387695312499,
+   "n": 83
+  },
+  "oracle_grasp-round4/insert_onto_square_peg": {
+   "d_pts": 23.0,
+   "a_only": 32,
+   "b_only": 9,
+   "p": 0.000430857042374555,
+   "n": 100
+  },
+  "oracle_grasp-round4/place_shape_in_shape_sorter": {
+   "d_pts": 4.0,
+   "a_only": 13,
+   "b_only": 9,
+   "p": 0.5234670639038086,
+   "n": 100
+  },
+  "oracle_grasp-round4/nocyl": {
+   "d_pts": 7.228915662650603,
+   "a_only": 13,
+   "b_only": 7,
+   "p": 0.26317596435546875,
+   "n": 83
+  },
+  "oracle_pregrasp-round4/insert_onto_square_peg": {
+   "d_pts": 28.0,
+   "a_only": 35,
+   "b_only": 7,
+   "p": 1.5097200957825409e-05,
+   "n": 100
+  },
+  "oracle_pregrasp-round4/place_shape_in_shape_sorter": {
+   "d_pts": 7.0,
+   "a_only": 17,
+   "b_only": 10,
+   "p": 0.24778856337070465,
+   "n": 100
+  },
+  "oracle_pregrasp-round4/nocyl": {
+   "d_pts": 10.843373493975903,
+   "a_only": 17,
+   "b_only": 8,
+   "p": 0.10775214433670044,
+   "n": 83
+  },
+  "control-round4/insert_onto_square_peg": {
+   "d_pts": 4.0,
+   "a_only": 10,
+   "b_only": 6,
+   "p": 0.454498291015625,
+   "n": 100
+  },
+  "control-round4/place_shape_in_shape_sorter": {
+   "d_pts": 0.0,
+   "a_only": 7,
+   "b_only": 7,
+   "p": 1.0,
+   "n": 100
+  },
+  "control-round4/nocyl": {
+   "d_pts": 0.0,
+   "a_only": 6,
+   "b_only": 6,
+   "p": 1.0,
+   "n": 83
+  }
+ },
+ "yaw": {
+  "control/insert_onto_square_peg": {
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 6.4525324494537415,
+   "aligned": 67
+  },
+  "control/place_shape_in_shape_sorter": {
+   "held": 93,
+   "yaw_n": 76,
+   "median_abs": 9.923389632589945,
+   "aligned": 35
+  },
+  "round4/insert_onto_square_peg": {
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 7.382096058714694,
+   "aligned": 64
+  },
+  "round4/place_shape_in_shape_sorter": {
+   "held": 90,
+   "yaw_n": 74,
+   "median_abs": 9.70311335959903,
+   "aligned": 39
+  },
+  "oracle_grasp/insert_onto_square_peg": {
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 0.033568063131866666,
+   "aligned": 98
+  },
+  "oracle_grasp/place_shape_in_shape_sorter": {
+   "held": 92,
+   "yaw_n": 75,
+   "median_abs": 0.023973433486560225,
+   "aligned": 75
+  },
+  "oracle_pregrasp/insert_onto_square_peg": {
+   "held": 100,
+   "yaw_n": 100,
+   "median_abs": 0.5988231657839407,
+   "aligned": 100
+  },
+  "oracle_pregrasp/place_shape_in_shape_sorter": {
+   "held": 93,
+   "yaw_n": 77,
+   "median_abs": 0.9390463752842209,
+   "aligned": 76
+  }
+ },
+ "split": {
+  "oracle_grasp/control/insert_onto_square_peg/aligned": [
+   48,
+   52,
+   67
+  ],
+  "oracle_grasp/control/insert_onto_square_peg/misaligned": [
+   8,
+   23,
+   33
+  ],
+  "oracle_grasp/control/place_shape_in_shape_sorter/aligned": [
+   17,
+   21,
+   35
+  ],
+  "oracle_grasp/control/place_shape_in_shape_sorter/misaligned": [
+   16,
+   16,
+   41
+  ],
+  "oracle_grasp/round4/insert_onto_square_peg/aligned": [
+   40,
+   49,
+   64
+  ],
+  "oracle_grasp/round4/insert_onto_square_peg/misaligned": [
+   12,
+   26,
+   36
+  ],
+  "oracle_grasp/round4/place_shape_in_shape_sorter/aligned": [
+   19,
+   22,
+   39
+  ],
+  "oracle_grasp/round4/place_shape_in_shape_sorter/misaligned": [
+   14,
+   14,
+   35
+  ],
+  "oracle_pregrasp/control/insert_onto_square_peg/aligned": [
+   48,
+   53,
+   67
+  ],
+  "oracle_pregrasp/control/insert_onto_square_peg/misaligned": [
+   8,
+   27,
+   33
+  ],
+  "oracle_pregrasp/control/place_shape_in_shape_sorter/aligned": [
+   17,
+   21,
+   35
+  ],
+  "oracle_pregrasp/control/place_shape_in_shape_sorter/misaligned": [
+   16,
+   18,
+   41
+  ],
+  "oracle_pregrasp/round4/insert_onto_square_peg/aligned": [
+   40,
+   50,
+   64
+  ],
+  "oracle_pregrasp/round4/insert_onto_square_peg/misaligned": [
+   12,
+   30,
+   36
+  ],
+  "oracle_pregrasp/round4/place_shape_in_shape_sorter/aligned": [
+   19,
+   23,
+   39
+  ],
+  "oracle_pregrasp/round4/place_shape_in_shape_sorter/misaligned": [
+   14,
+   14,
+   35
+  ]
+ }
+}

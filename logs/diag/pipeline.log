@@ -1,0 +1,21 @@
+EVAL_START oracle_grasp/place_shape_in_shape_sorter worker1 Thu Nov 26 16:10:03 UTC 2026
+EVAL_START oracle_pregrasp/place_shape_in_shape_sorter worker2 Thu Nov 26 16:10:23 UTC 2026
+OFFLINE_DONE baseline_lr1e5 Thu Nov 26 16:23:19 UTC 2026
+OFFLINE_DONE baseline_lr1e5_s1 Thu Nov 26 16:34:00 UTC 2026
+OFFLINE_DONE both_lr1e5 Thu Nov 26 16:45:13 UTC 2026
+OFFLINE_DONE zoom_xattn Thu Nov 26 16:57:09 UTC 2026
+OFFLINE_DONE grasp_zoom_xattn Thu Nov 26 17:08:32 UTC 2026
+OFFLINEQ_DONE Thu Nov 26 17:08:32 UTC 2026
+EVAL_DONE oracle_pregrasp/place_shape_in_shape_sorter worker2 Thu Nov 26 17:28:24 UTC 2026
+EVAL_START control/place_shape_in_shape_sorter worker2 Thu Nov 26 17:28:24 UTC 2026
+EVAL_DONE oracle_grasp/place_shape_in_shape_sorter worker1 Thu Nov 26 17:29:03 UTC 2026
+EVAL_START oracle_grasp/insert_onto_square_peg worker1 Thu Nov 26 17:29:03 UTC 2026
+EVAL_DONE oracle_grasp/insert_onto_square_peg worker1 Thu Nov 26 18:08:33 UTC 2026
+EVAL_START oracle_pregrasp/insert_onto_square_peg worker1 Thu Nov 26 18:08:33 UTC 2026
+EVAL_DONE control/place_shape_in_shape_sorter worker2 Thu Nov 26 18:19:14 UTC 2026
+EVAL_START control/insert_onto_square_peg worker2 Thu Nov 26 18:19:14 UTC 2026
+EVAL_DONE oracle_pregrasp/insert_onto_square_peg worker1 Thu Nov 26 18:46:02 UTC 2026
+EVALQ_DONE worker1 Thu Nov 26 18:46:02 UTC 2026
+EVAL_DONE control/insert_onto_square_peg worker2 Thu Nov 26 18:59:36 UTC 2026
+EVALQ_DONE worker2 Thu Nov 26 18:59:36 UTC 2026
+PROBE_EXTRACT_EXIT 0 Thu Nov 26 21:22:41 UTC 2026

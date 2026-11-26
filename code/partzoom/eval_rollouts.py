@@ -91,9 +91,14 @@ def main():
     p.add_argument("--grasp_metrics", type=int, default=0,
                    help="log grasp-yaw events (partzoom/grasp_metrics.py) and the "
                         "initial pose of every task shape")
+    p.add_argument("--oracle_grasp_yaw", type=int, default=0,
+                   help="diagnostic (needs --grasp_metrics 1): replace the predicted yaw by the "
+                        "object's grasp-frame yaw, modulo symmetry. 1 = at the closing keypose; "
+                        "2 = at open keyposes before the target is first held (pre-grasp/approach)")
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
     a = p.parse_args()
+    assert not (a.oracle_grasp_yaw and not a.grasp_metrics), "--oracle_grasp_yaw needs --grasp_metrics 1"
 
     random.seed(a.seed)
     torch.manual_seed(a.seed)
@@ -147,7 +152,7 @@ def main():
             move = Mover(task, max_tries=a.max_tries)
             grippers = []
             reward, success, fail_type = 0.0, False, "timeout"
-            steps, infer_times, stats_log, pred_log = 0, [], [], []
+            steps, infer_times, stats_log, pred_log, oracle_log = 0, [], [], [], []
             for step_id in range(a.max_steps):
                 rgb, pcd, grip = obs_inputs(obs)
                 grippers.append(grip)
@@ -188,6 +193,15 @@ def main():
                 try:
                     for act in action:
                         prev_open = float(obs.gripper_open)
+                        if a.oracle_grasp_yaw and tracker is not None and prev_open > 0.5:
+                            # 1: closing keypose; 2: open keyposes before the target is first held
+                            hit = (act[7] < 0.5) if a.oracle_grasp_yaw == 1 else \
+                                (act[7] > 0.5 and not tracker.target_held_before())
+                            if hit:
+                                e = tracker.oracle_fix(act)
+                                if e is not None:
+                                    oracle_log.append({"step": step_id, "removed_deg": e,
+                                                       "executed": [float(v) for v in act]})
                         if tracker is not None:
                             tracker.before_step()
                         obs, reward, terminate, _ = move(act)
@@ -213,6 +227,9 @@ def main():
             if a.grasp_metrics:
                 rec["init_poses"] = init_poses
                 rec["grasp"] = tracker.summary() if tracker is not None else None
+                if a.oracle_grasp_yaw:
+                    rec["oracle"] = {"mode": "grasp" if a.oracle_grasp_yaw == 1 else "pregrasp",
+                                     "events": oracle_log}
                 g = rec["grasp"] and rec["grasp"]["first_target_grasp"]
                 if g and "yaw_err_deg" in g:
                     yaw_msg = f" yaw_err={g['yaw_err_deg']:+.1f}"

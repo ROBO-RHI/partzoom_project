@@ -131,6 +131,24 @@ class GraspTracker:
         self.events.append(ev)
         return ev
 
+    def target_held_before(self):
+        return any(e["target_grasped"] for e in self.events)
+
+    def oracle_fix(self, act):
+        """Remove the symmetry-wrapped yaw error of keypose `act` (xyz, quat xyzw, grip)
+        against the object's current grasp frame, in place: R_new = R_pred Rz(-e), so the
+        twist about the reference z becomes a multiple of P while tilt and position are kept.
+        Returns the removed error (deg), or None if the object's yaw is undefined."""
+        if self.period is None:
+            return None
+        R_ref = self.ref_matrix()[:3, :3]
+        q = np.asarray(act[3:7], dtype=np.float64)
+        R_pred = Rotation.from_quat(q / np.linalg.norm(q)).as_matrix()
+        e = wrap(twist_tilt_deg(R_ref, R_pred)[0], self.period)
+        R_new = R_pred @ Rotation.from_euler("z", -e, degrees=True).as_matrix()
+        act[3:7] = Rotation.from_matrix(R_new).as_quat()
+        return e
+
     def summary(self):
         first_target = next((e for e in self.events if e["target_grasped"]), None)
         return {

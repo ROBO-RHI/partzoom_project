@@ -113,6 +113,18 @@ def main():
                            "kf": t, "T": T, "pos_cm": float(pos[t]),
                            "rot_deg": float(rot[t]),
                            "grip_ok": bool(grp[t])}
+                    if (tr is not None and per is not None and t + 1 < T and grasp_kf[t + 1]
+                            and g_open[t] and gt[t, 7] > 0.5):
+                        # pre-grasp (approach) step: open now, demo action stays open and the
+                        # next keyframe is the grasp; the prediction is made from this observation
+                        Rp = Rotation.from_quat(pred[t, 3:7]).as_matrix()
+                        Rpre = Rotation.from_quat(gt[t, 3:7]).as_matrix()
+                        Rgr = Rotation.from_quat(gt[t + 1, 3:7]).as_matrix()
+                        row.update({"pregrasp_kf": True, "variation": var, "grasp_object": tr[0],
+                                    "grasp_period": per,
+                                    "pre_yaw_err_vs_demo_pre_deg": wrap(twist_tilt_deg(Rpre, Rp)[0], per),
+                                    "pre_yaw_err_vs_demo_grasp_deg": wrap(twist_tilt_deg(Rgr, Rp)[0], per),
+                                    "demo_pre_vs_grasp_deg": wrap(twist_tilt_deg(Rgr, Rpre)[0], per)})
                     if grasp_kf[t] and tr is not None:
                         # predicted grasp yaw vs the demo grasp (quaternions xyzw), mod symmetry
                         tw, tilt = twist_tilt_deg(
