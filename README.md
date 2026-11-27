@@ -45,6 +45,15 @@ results/
   diag_approach_yaw.md round 6a: approach (pre-grasp) vs grasp yaw, round 4-5 logs + offline val (approach_yaw.py)
   diag_probe_yaw.md    round 6a: linear probe of object yaw from frozen CLIP coarse / CLIP zoom / SAM2 zoom (probe_yaw.py)
   offline_diag/<model>.json, rollouts_diag/<condition>/<task>.jsonl   round-6a raw files (logs in logs/diag/)
+  r6_copy_slope.md     round 6b: grasp-step yaw from re-rendered wrong-yaw hovers ("copy slope"), val (decopy_eval.py)
+  r6_copy_slope_train.md  the same on the de-copy models' own training hovers
+  r6_offline_approach.md  round 6b: offline approach (kf 0) and grasp-step yaw, de-copy vs baselines (r6_offline.py)
+  r6_closed_loop.md    round 6b: de-copy (2 seeds) and probe-guided approach, 100 insert + 100 sort (r6_summary.py)
+  r6_probe_variants_<model>.md  round 6b: kf-0 probe with box / all-token / radius pooling, val (probe_variants.py)
+  r6_probe_robust.md   round 6b: probe-guided approach with a shifted box, without a box, on seed 1 (r6_robust.py)
+  offline_r6/, perturbed_r6/, perturbed_train_r6/, probe_var_r6/, rollouts_r6/, rollouts_r6_robust/
+                       round-6b raw files (logs in logs/r6/). rollouts_r6/decopy_lr1e5/
+                       place_shape_in_shape_sorter.both_runs.jsonl = the duplicated run (RESULTS.md R6b.6)
   summary.json         machine-readable success counts + validation curves
   rollouts/<variant>/<task>.jsonl   one line per test episode: success, steps, failure type,
                                     per-step predicted keyposes, token statistics, inference time
@@ -82,6 +91,11 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 | `r5_summary.py`, `tmux/r5_train.sh`, `tmux/r5_eval.sh` | round 5 (`--zoom_phase`, `--zoom_xattn`): closed-loop tables (`results/r5_closed_loop.md`), training + offline queue, 2-worker eval queue |
 | `approach_yaw.py`, `diag_summary.py`, `tmux/diag_eval.sh`, `tmux/diag_offline.sh` | round 6a: approach-vs-grasp yaw (`results/diag_approach_yaw.md`), oracle tables (`results/diag_oracle_yaw.md`; `eval_rollouts.py --oracle_grasp_yaw 1/2`), closed-loop and offline queues |
 | `probe_yaw.py`, `third_party/sam2/` | round 6a: linear yaw probe on frozen CLIP and SAM2 features (`results/diag_probe_yaw.md`, `figs/probe_sam2_pca.png`); vendored SAM2 encoder (Apache-2.0, see its README) |
+| `perturb_hover.py`, `tmux/decopy_render.sh` | round 6b: re-renders the insert-peg pre-grasp hover rotated by δ about the gripper axis (IK, render-matched arm configuration) as extra training samples, target = demo grasp (`data/partzoom_decopy/`, not in git) |
+| `main_partzoom.py --extra_dataset --extra_prob` | round 6b: appends one perturbed-hover frame to a train item with probability p (off by default; p = 0 is identical to the old loader) |
+| `decopy_eval.py`, `r6_offline.py`, `r6_summary.py`, `tmux/r6_train.sh`, `tmux/r6_eval.sh`, `tmux/copy_base.sh`, `tmux/copy_train.sh` | round 6b: copy slope, offline approach table, closed-loop tables, training / eval queues |
+| `probe_yaw.py export`, `probe_variants.py`, `r6_robust.py`, `tmux/pg_eval.sh`, `tmux/probe_var.sh`, `tmux/pg_robust.sh` | round 6b: probe-guided approach (`eval_rollouts.py --oracle_grasp_yaw 3 --probe_params … [--probe_pool box/all/radius --probe_box_noise σ]`), pooling variants and robustness runs |
+| `tmux/claim.sh` | job claims for the eval queues (flock + mkdir; `eval_rollouts.py` also locks its `--output`) |
 | `check_r5_model.py` | round-5 checks: default path bit-identical to the old code; phase rule and cross-attention token counts |
 | `check_scene_repro.py`, `check_scene_repro_compare.py` | rebuild test scenes and compare every object pose (DATASET.md §3, *Reproducibility check*) |
 

@@ -1,0 +1,136 @@
+Gripper workspace size: [0.75823578 1.07414986 0.79873248]
+missing [] unexpected []
+train insert_onto_square_peg+0 ep31 theta -43.4 approach err 0.1 cm
+train insert_onto_square_peg+0 ep35 theta +38.9 approach err 0.1 cm
+train insert_onto_square_peg+0 ep38 theta +3.5 approach err 0.1 cm
+train insert_onto_square_peg+0 ep39 theta -39.9 approach err 0.1 cm
+train insert_onto_square_peg+0 ep40 theta +26.3 approach err 0.1 cm
+train insert_onto_square_peg+0 ep45 theta -26.3 approach err 0.0 cm
+train insert_onto_square_peg+0 ep72 theta +13.0 approach err 0.2 cm
+train insert_onto_square_peg+0 ep75 theta -10.0 approach err 0.1 cm
+train insert_onto_square_peg+0 ep81 theta -28.2 approach err 0.1 cm
+train insert_onto_square_peg+0 ep94 theta -9.8 approach err 0.1 cm
+train insert_onto_square_peg+0 ep96 theta +11.9 approach err 0.1 cm
+train insert_onto_square_peg+1 ep12 theta -41.7 approach err 0.3 cm
+train insert_onto_square_peg+1 ep16 theta +32.2 approach err 0.1 cm
+train insert_onto_square_peg+1 ep30 theta +28.1 approach err 1.9 cm
+train insert_onto_square_peg+1 ep70 theta +35.8 approach err 0.2 cm
+train insert_onto_square_peg+1 ep95 theta +14.0 approach err 0.2 cm
+train insert_onto_square_peg+1 ep97 theta -20.8 approach err 0.1 cm
+train insert_onto_square_peg+10 ep14 theta +0.6 approach err 0.2 cm
+train insert_onto_square_peg+10 ep27 theta -5.7 approach err 0.1 cm
+train insert_onto_square_peg+10 ep29 theta -11.4 approach err 0.2 cm
+train insert_onto_square_peg+10 ep32 theta -13.8 approach err 0.0 cm
+train insert_onto_square_peg+10 ep54 theta +44.5 approach err 0.1 cm
+train insert_onto_square_peg+10 ep55 theta -30.4 approach err 0.2 cm
+train insert_onto_square_peg+11 ep11 theta +20.4 approach err 0.1 cm
+train insert_onto_square_peg+11 ep61 theta -0.8 approach err 0.1 cm
+train insert_onto_square_peg+11 ep74 theta -22.2 approach err 0.2 cm
+train insert_onto_square_peg+12 ep22 theta +32.5 approach err 0.1 cm
+train insert_onto_square_peg+12 ep42 theta +42.7 approach err 0.1 cm
+train insert_onto_square_peg+12 ep99 theta -8.0 approach err 0.1 cm
+train insert_onto_square_peg+13 ep1 theta -43.6 approach err 0.1 cm
+train insert_onto_square_peg+13 ep63 theta +38.6 approach err 0.1 cm
+train insert_onto_square_peg+14 ep37 theta +31.2 approach err 0.1 cm
+train insert_onto_square_peg+14 ep60 theta -30.6 approach err 0.0 cm
+train insert_onto_square_peg+15 ep50 theta +1.7 approach err 0.0 cm
+train insert_onto_square_peg+15 ep52 theta -28.0 approach err 0.1 cm
+train insert_onto_square_peg+15 ep53 theta -41.6 approach err 0.1 cm
+train insert_onto_square_peg+15 ep67 theta +3.2 approach err 0.1 cm
+train insert_onto_square_peg+15 ep9 theta +39.5 approach err 0.2 cm
+train insert_onto_square_peg+15 ep98 theta -12.0 approach err 0.1 cm
+train insert_onto_square_peg+16 ep57 theta +34.6 approach err 0.1 cm
+train insert_onto_square_peg+16 ep71 theta -28.4 approach err 0.1 cm
+train insert_onto_square_peg+17 ep21 theta -14.8 approach err 0.0 cm
+train insert_onto_square_peg+17 ep24 theta +21.3 approach err 0.1 cm
+train insert_onto_square_peg+17 ep48 theta -35.1 approach err 0.1 cm
+train insert_onto_square_peg+17 ep59 theta -0.4 approach err 0.2 cm
+train insert_onto_square_peg+17 ep6 theta -5.5 approach err 0.0 cm
+train insert_onto_square_peg+17 ep82 theta -6.4 approach err 0.5 cm
+train insert_onto_square_peg+18 ep25 theta +15.4 approach err 0.1 cm
+train insert_onto_square_peg+18 ep64 theta -4.2 approach err 0.1 cm
+train insert_onto_square_peg+18 ep7 theta +24.6 approach err 0.1 cm
+train insert_onto_square_peg+18 ep76 theta +11.9 approach err 0.1 cm
+train insert_onto_square_peg+19 ep0 theta -5.7 approach err 0.2 cm
+train insert_onto_square_peg+19 ep26 theta +27.2 approach err 0.0 cm
+train insert_onto_square_peg+19 ep36 theta +2.2 approach err 0.1 cm
+train insert_onto_square_peg+19 ep51 theta -41.1 approach err 0.1 cm
+train insert_onto_square_peg+19 ep62 theta -19.3 approach err 0.2 cm
+train insert_onto_square_peg+19 ep87 theta +43.3 approach err 0.3 cm
+train insert_onto_square_peg+19 ep89 theta +14.1 approach err 0.1 cm
+train insert_onto_square_peg+2 ep4 theta +27.3 approach err 0.2 cm
+train insert_onto_square_peg+2 ep47 theta -28.2 approach err 0.1 cm
+train insert_onto_square_peg+2 ep65 theta -21.3 approach err 0.1 cm
+train insert_onto_square_peg+2 ep68 theta -40.6 approach err 0.1 cm
+train insert_onto_square_peg+2 ep73 theta +29.2 approach err 0.1 cm
+train insert_onto_square_peg+3 ep5 theta -16.3 approach err 0.1 cm
+train insert_onto_square_peg+3 ep79 theta -30.8 approach err 0.1 cm
+train insert_onto_square_peg+4 ep10 theta -28.8 approach err 0.1 cm
+train insert_onto_square_peg+4 ep58 theta +33.1 approach err 0.1 cm
+train insert_onto_square_peg+4 ep69 theta -24.8 approach err 0.1 cm
+train insert_onto_square_peg+5 ep15 theta -44.5 approach err 0.3 cm
+train insert_onto_square_peg+5 ep19 theta -26.9 approach err 0.3 cm
+train insert_onto_square_peg+5 ep3 theta +39.0 approach err 0.1 cm
+train insert_onto_square_peg+5 ep80 theta +19.4 approach err 0.1 cm
+train insert_onto_square_peg+5 ep86 theta +15.6 approach err 0.1 cm
+train insert_onto_square_peg+5 ep91 theta +22.1 approach err 0.1 cm
+train insert_onto_square_peg+6 ep34 theta -28.5 approach err 0.2 cm
+train insert_onto_square_peg+6 ep46 theta +14.8 approach err 0.1 cm
+train insert_onto_square_peg+6 ep49 theta +44.0 approach err 0.0 cm
+train insert_onto_square_peg+6 ep77 theta +24.6 approach err 0.2 cm
+train insert_onto_square_peg+6 ep85 theta -4.7 approach err 0.1 cm
+train insert_onto_square_peg+6 ep88 theta +34.7 approach err 0.0 cm
+train insert_onto_square_peg+6 ep90 theta -36.7 approach err 0.1 cm
+train insert_onto_square_peg+6 ep93 theta +5.9 approach err 0.0 cm
+train insert_onto_square_peg+7 ep17 theta -17.1 approach err 0.1 cm
+train insert_onto_square_peg+7 ep2 theta +21.9 approach err 0.1 cm
+train insert_onto_square_peg+7 ep20 theta +27.6 approach err 0.1 cm
+train insert_onto_square_peg+7 ep23 theta -12.8 approach err 0.1 cm
+train insert_onto_square_peg+7 ep28 theta -29.6 approach err 0.1 cm
+train insert_onto_square_peg+7 ep33 theta +4.4 approach err 0.1 cm
+train insert_onto_square_peg+7 ep44 theta +33.8 approach err 0.0 cm
+train insert_onto_square_peg+7 ep56 theta +16.4 approach err 0.1 cm
+train insert_onto_square_peg+7 ep66 theta +29.7 approach err 0.1 cm
+train insert_onto_square_peg+7 ep78 theta -7.4 approach err 0.2 cm
+train insert_onto_square_peg+7 ep83 theta +18.9 approach err 0.1 cm
+train insert_onto_square_peg+8 ep13 theta +31.4 approach err 0.1 cm
+train insert_onto_square_peg+9 ep18 theta +44.1 approach err 0.1 cm
+train insert_onto_square_peg+9 ep41 theta -36.2 approach err 0.1 cm
+train insert_onto_square_peg+9 ep43 theta -17.4 approach err 0.1 cm
+train insert_onto_square_peg+9 ep8 theta -11.9 approach err 0.1 cm
+train insert_onto_square_peg+9 ep84 theta -41.6 approach err 0.2 cm
+train insert_onto_square_peg+9 ep92 theta +39.7 approach err 0.1 cm
+val insert_onto_square_peg+0 ep1 theta +13.1 approach err 0.1 cm
+val insert_onto_square_peg+0 ep10 theta +6.0 approach err 0.2 cm
+val insert_onto_square_peg+11 ep11 theta +6.3 approach err 0.1 cm
+val insert_onto_square_peg+11 ep16 theta +13.7 approach err 0.2 cm
+val insert_onto_square_peg+11 ep8 theta -7.4 approach err 0.1 cm
+val insert_onto_square_peg+13 ep7 theta -5.9 approach err 0.6 cm
+val insert_onto_square_peg+13 ep9 theta -23.7 approach err 0.1 cm
+val insert_onto_square_peg+14 ep13 theta +43.0 approach err 0.1 cm
+val insert_onto_square_peg+14 ep4 theta +31.1 approach err 0.1 cm
+val insert_onto_square_peg+16 ep14 theta +41.4 approach err 0.3 cm
+val insert_onto_square_peg+17 ep2 theta -12.1 approach err 0.1 cm
+val insert_onto_square_peg+2 ep12 theta -1.5 approach err 0.2 cm
+val insert_onto_square_peg+2 ep15 theta +44.8 approach err 0.1 cm
+val insert_onto_square_peg+4 ep6 theta -22.8 approach err 0.1 cm
+val insert_onto_square_peg+6 ep18 theta +10.0 approach err 0.1 cm
+val insert_onto_square_peg+8 ep0 theta -22.5 approach err 0.1 cm
+val insert_onto_square_peg+8 ep19 theta +36.0 approach err 0.2 cm
+val insert_onto_square_peg+8 ep3 theta +31.6 approach err 0.1 cm
+val insert_onto_square_peg+9 ep17 theta +30.4 approach err 0.0 cm
+val insert_onto_square_peg+9 ep5 theta +37.8 approach err 0.1 cm
+# Probe variants (insert peg, kf 0, `baseline_lr1e5`)
+
+Generated by `code/partzoom/probe_variants.py`. Linear (ridge) probe on the policy's CLIP-coarse tokens of the first observation, fit on train episodes, scored on val episodes (yaw error modulo 90°, 95% bootstrap CI over episodes). The radius for closed loop is the one with the lowest val error (**12 cm**). The policy's predicted approach position is a median 0.1 cm from the demo's approach and 10.0 cm from the object-box centre.
+
+| pooling | val mean abs error (°) [95% CI] | median (°) | aligned ≤ 11.25° | tokens pooled (median) |
+|---|---|---|---|---|
+| box | 3.39 [2.48, 4.40] | 3.05 | 100% |  |
+| all | 16.37 [11.16, 21.46] | 15.42 | 45% |  |
+| radius_0.03 | 4.12 [3.04, 5.23] | 3.92 | 100% | 0.0 |
+| radius_0.05 | 4.12 [3.04, 5.23] | 3.92 | 100% | 0.0 |
+| radius_0.08 | 4.32 [3.13, 5.62] | 3.91 | 95% | 0.0 |
+| radius_0.12 | 3.20 [2.15, 4.39] | 2.97 | 100% | 41.5 |
+| box, shifted σ = 1 cm | 3.56 [2.84, 4.38] | 3.18 | 100% |  |
+| box, shifted σ = 2 cm | 5.46 [4.31, 6.71] | 4.79 | 95% |  |

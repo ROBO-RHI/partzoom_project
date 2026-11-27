@@ -1,0 +1,82 @@
+{
+ "baseline_lr1e5/insert_onto_square_peg": {
+  "approach_mean": 10.421880573634349,
+  "approach_ci": [
+   7.457835268386606,
+   13.753995919144643
+  ],
+  "approach_median": 8.601284233849782,
+  "grasp_step_mean": 0.8448236312868367,
+  "n": 20
+ },
+ "baseline_lr1e5/place_shape_in_shape_sorter": {
+  "approach_mean": 12.000438853334495,
+  "approach_ci": [
+   8.989445277441675,
+   15.668080945600519
+  ],
+  "approach_median": 11.325773837088121,
+  "grasp_step_mean": 0.9732032508547469,
+  "n": 17
+ },
+ "baseline_lr1e5_s1/insert_onto_square_peg": {
+  "approach_mean": 9.844959855339763,
+  "approach_ci": [
+   6.620035428890651,
+   13.634596464289993
+  ],
+  "approach_median": 7.485811574912365,
+  "grasp_step_mean": 0.8505230057974472,
+  "n": 20
+ },
+ "baseline_lr1e5_s1/place_shape_in_shape_sorter": {
+  "approach_mean": 14.024940287505679,
+  "approach_ci": [
+   10.016417911161637,
+   18.97676390340024
+  ],
+  "approach_median": 10.441637510942371,
+  "grasp_step_mean": 0.949914887333419,
+  "n": 17
+ },
+ "decopy_lr1e5/insert_onto_square_peg": {
+  "approach_mean": 10.226473081868974,
+  "approach_ci": [
+   7.15393495596866,
+   13.762347447238042
+  ],
+  "approach_median": 8.061624194352802,
+  "grasp_step_mean": 0.934296707134672,
+  "n": 20
+ },
+ "decopy_lr1e5/place_shape_in_shape_sorter": {
+  "approach_mean": 16.714785135475747,
+  "approach_ci": [
+   10.61060411794207,
+   25.041268124232488
+  ],
+  "approach_median": 13.27806358929972,
+  "grasp_step_mean": 1.169504708002202,
+  "n": 17
+ },
+ "decopy_lr1e5_s1/insert_onto_square_peg": {
+  "approach_mean": 9.265150556991596,
+  "approach_ci": [
+   6.671217864746304,
+   12.320414103220877
+  ],
+  "approach_median": 7.3690086826501044,
+  "grasp_step_mean": 0.9405014992996854,
+  "n": 20
+ },
+ "decopy_lr1e5_s1/place_shape_in_shape_sorter": {
+  "approach_mean": 13.934013142188956,
+  "approach_ci": [
+   10.044666372263357,
+   19.015032040500163
+  ],
+  "approach_median": 11.76055945721356,
+  "grasp_step_mean": 1.0805679660811771,
+  "n": 17
+ }
+}

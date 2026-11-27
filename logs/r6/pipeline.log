@@ -1,0 +1,73 @@
+RENDER_START train0 Thu Nov 26 22:00:02 UTC 2026
+RENDER_START train50 Thu Nov 26 22:00:02 UTC 2026
+PG_START place_shape_in_shape_sorter_0-50 worker1 Thu Nov 26 22:06:00 UTC 2026
+PG_START place_shape_in_shape_sorter_50-100 worker2 Thu Nov 26 22:06:00 UTC 2026
+RENDER_DONE train50 exit=0 Thu Nov 26 22:15:00 UTC 2026
+RENDER_START val Thu Nov 26 22:15:00 UTC 2026
+RENDER_DONE train0 exit=0 Thu Nov 26 22:15:05 UTC 2026
+RENDER_DONE val exit=0 Thu Nov 26 22:19:09 UTC 2026
+COPYEVAL_START baseline_lr1e5 Thu Nov 26 22:20:00 UTC 2026
+COPYEVAL_FAILED baseline_lr1e5 Thu Nov 26 22:20:20 UTC 2026
+COPYEVAL_START baseline_lr1e5_s1 Thu Nov 26 22:20:20 UTC 2026
+COPYEVAL_FAILED baseline_lr1e5_s1 Thu Nov 26 22:20:38 UTC 2026
+COPY_DONE Thu Nov 26 22:20:38 UTC 2026
+PG_DONE place_shape_in_shape_sorter_0-50 n=50 worker1 Thu Nov 26 22:34:19 UTC 2026
+PG_START insert_onto_square_peg_0-100 worker1 Thu Nov 26 22:34:19 UTC 2026
+PG_DONE place_shape_in_shape_sorter_50-100 n=50 worker2 Thu Nov 26 22:35:12 UTC 2026
+PGQ_WORKER_DONE worker2 Thu Nov 26 22:35:12 UTC 2026
+PG_DONE insert_onto_square_peg_0-100 n=100 worker1 Thu Nov 26 23:00:20 UTC 2026
+PGQ_WORKER_DONE worker1 Thu Nov 26 23:00:20 UTC 2026
+TRAIN_START decopy_lr1e5 Thu Nov 26 23:00:39 UTC 2026
+TRAIN_DONE decopy_lr1e5 Fri Nov 27 01:02:27 UTC 2026
+OFFLINE_START decopy_lr1e5 Fri Nov 27 01:02:27 UTC 2026
+COPYEVAL_START baseline_lr1e5 Fri Nov 27 01:03:00 UTC 2026
+COPYEVAL_START baseline_lr1e5_s1 Fri Nov 27 01:03:00 UTC 2026
+OFFLINE_DONE decopy_lr1e5 Fri Nov 27 01:17:28 UTC 2026
+COPYEVAL_START decopy_lr1e5 Fri Nov 27 01:17:28 UTC 2026
+COPYEVAL_DONE baseline_lr1e5_s1 Fri Nov 27 01:40:30 UTC 2026
+COPYEVAL_DONE baseline_lr1e5 Fri Nov 27 01:40:42 UTC 2026
+COPYBASE_DONE Fri Nov 27 01:40:42 UTC 2026
+COPYEVAL_DONE decopy_lr1e5 Fri Nov 27 01:45:02 UTC 2026
+TRAIN_START decopy_lr1e5_s1 Fri Nov 27 01:45:02 UTC 2026
+TRAIN_DONE decopy_lr1e5_s1 Fri Nov 27 03:46:56 UTC 2026
+OFFLINE_START decopy_lr1e5_s1 Fri Nov 27 03:46:56 UTC 2026
+OFFLINE_DONE decopy_lr1e5_s1 Fri Nov 27 03:55:01 UTC 2026
+COPYEVAL_START decopy_lr1e5_s1 Fri Nov 27 03:55:01 UTC 2026
+COPYEVAL_DONE decopy_lr1e5_s1 Fri Nov 27 04:08:38 UTC 2026
+TRAINQ_DONE Fri Nov 27 04:08:38 UTC 2026
+EVAL_START decopy_lr1e5/place_shape_in_shape_sorter worker2 Fri Nov 27 04:10:01 UTC 2026
+EVAL_START decopy_lr1e5/place_shape_in_shape_sorter worker1 Fri Nov 27 04:10:01 UTC 2026
+EVAL_DONE decopy_lr1e5/place_shape_in_shape_sorter worker1 Fri Nov 27 05:04:06 UTC 2026
+EVAL_START decopy_lr1e5_s1/place_shape_in_shape_sorter worker1 Fri Nov 27 05:04:06 UTC 2026
+EVAL_DONE decopy_lr1e5/place_shape_in_shape_sorter worker2 Fri Nov 27 05:04:17 UTC 2026
+EVAL_START decopy_lr1e5/insert_onto_square_peg worker2 Fri Nov 27 05:04:17 UTC 2026
+EVAL_DONE decopy_lr1e5/insert_onto_square_peg worker2 Fri Nov 27 05:51:11 UTC 2026
+EVAL_START decopy_lr1e5_s1/insert_onto_square_peg worker2 Fri Nov 27 05:51:11 UTC 2026
+EVAL_DONE decopy_lr1e5_s1/place_shape_in_shape_sorter worker1 Fri Nov 27 05:57:20 UTC 2026
+EVALQ_DONE worker1 Fri Nov 27 05:57:20 UTC 2026
+EVAL_DONE decopy_lr1e5_s1/insert_onto_square_peg worker2 Fri Nov 27 06:25:40 UTC 2026
+EVALQ_DONE worker2 Fri Nov 27 06:25:40 UTC 2026
+COPYTRAIN_START decopy_lr1e5_s1 Fri Nov 27 10:03:21 UTC 2026
+COPYTRAIN_START baseline_lr1e5 Fri Nov 27 10:03:21 UTC 2026
+COPYTRAIN_START decopy_lr1e5 Fri Nov 27 10:03:21 UTC 2026
+PROBEVAR_START baseline_lr1e5 Fri Nov 27 10:08:21 UTC 2026
+COPYTRAIN_DONE decopy_lr1e5 Fri Nov 27 10:25:25 UTC 2026
+COPYTRAIN_DONE baseline_lr1e5 Fri Nov 27 10:25:25 UTC 2026
+COPYTRAIN_DONE decopy_lr1e5_s1 Fri Nov 27 10:25:26 UTC 2026
+COPYTRAIN_ALL_DONE Fri Nov 27 10:25:26 UTC 2026
+RB_START noise1 worker2 --probe_params eval_logs/partzoom/r6/probe_guided/probe_clip_coarse_kf0.npz --probe_pool box --probe_box_noise 0.01 Fri Nov 27 10:25:59 UTC 2026
+RB_START noise2 worker3 --probe_params eval_logs/partzoom/r6/probe_guided/probe_clip_coarse_kf0.npz --probe_pool box --probe_box_noise 0.02 Fri Nov 27 10:25:59 UTC 2026
+PROBEVAR_START baseline_lr1e5 Fri Nov 27 10:29:11 UTC 2026
+PROBEVAR_DONE baseline_lr1e5 Fri Nov 27 10:38:36 UTC 2026
+PROBEVAR_START baseline_lr1e5_s1 Fri Nov 27 10:38:36 UTC 2026
+PROBEVAR_DONE baseline_lr1e5_s1 Fri Nov 27 10:47:43 UTC 2026
+RB_DONE noise1 worker2 Fri Nov 27 11:09:23 UTC 2026
+RB_START all worker2 --probe_params eval_logs/partzoom/r6/probe_var/baseline_lr1e5/probe_all.npz --probe_pool all Fri Nov 27 11:09:23 UTC 2026
+RB_DONE noise2 worker3 Fri Nov 27 11:09:55 UTC 2026
+RB_START radius worker3 --probe_params eval_logs/partzoom/r6/probe_var/baseline_lr1e5/probe_radius.npz --probe_pool radius --probe_radius 0.12 Fri Nov 27 11:09:55 UTC 2026
+RB_DONE radius worker3 Fri Nov 27 11:48:48 UTC 2026
+RB_START s1 worker3 --probe_params eval_logs/partzoom/r6/probe_var/baseline_lr1e5_s1/probe_box.npz --probe_pool box Fri Nov 27 11:48:48 UTC 2026
+RB_DONE all worker2 Fri Nov 27 11:55:56 UTC 2026
+RBQ_WORKER_DONE worker2 Fri Nov 27 11:55:56 UTC 2026
+RB_DONE s1 worker3 Fri Nov 27 12:16:27 UTC 2026
+RBQ_WORKER_DONE worker3 Fri Nov 27 12:16:27 UTC 2026

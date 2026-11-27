@@ -35,6 +35,8 @@ class Arguments(BaseArguments):
     use_regions: int = 1
     zoom_phase: int = 0              # round 5: zoom on object while open, target once closed
     zoom_xattn: int = 0              # round 5: fine tokens also in the full-scene cross-attention
+    extra_dataset: Optional[Path] = None  # round 6b: perturbed-hover samples (perturb_hover.py)
+    extra_prob: float = 0.0          # round 6b: chance of appending one extra frame to a train item
 
 
 def random_regions(regions, bounds):
@@ -50,14 +52,35 @@ def random_regions(regions, bounds):
 class RegionRLBenchDataset(RLBenchDataset):
     """Same sampling as upstream, plus per-keyframe oracle region boxes."""
 
-    def __init__(self, *args, region_source='part', bounds=None, **kwargs):
+    def __init__(self, *args, region_source='part', bounds=None, extra_dataset=None,
+                 extra_prob=0.0, **kwargs):
         super().__init__(*args, **kwargs)
         self._region_source = region_source
         self._bounds = bounds
+        # round 6b: with probability extra_prob, one perturbed-hover frame (a packaged file whose
+        # episode[0] = [1]) is appended to the sampled item; the original items are unchanged.
+        self._extra_prob = extra_prob if extra_dataset is not None else 0.0
+        self._extra = []
+        if self._extra_prob > 0:
+            for d in sorted(Path(extra_dataset).glob("*+*")):
+                task, var = d.name.split("+")
+                if task in self._instructions and int(var) in self._instructions[task]:
+                    self._extra += [(task, int(var), f) for f in sorted(d.glob("*.dat"))]
+            assert self._extra, f"no extra samples in {extra_dataset}"
+            print(f"extra dataset {extra_dataset}: {len(self._extra)} samples, p = {self._extra_prob}")
 
     def __getitem__(self, episode_id):
         episode_id %= self._num_episodes
         task, variation, file = self._episodes[episode_id]
+        item = self._item(task, variation, file)
+        if item is not None and self._extra_prob > 0 and random.random() < self._extra_prob:
+            ex = self._item(*random.choice(self._extra))
+            if ex is not None:
+                item = {k: (item[k] + ex[k]) if isinstance(item[k], list) else torch.cat([item[k], ex[k]])
+                        for k in item}
+        return item
+
+    def _item(self, task, variation, file):
         episode = self.read_from_cache(file)
         if episode is None:
             return None
@@ -136,6 +159,7 @@ class PartZoomTrainTester(TrainTester):
             region_source=a.region_source, bounds=a.gripper_loc_bounds)
         train = RegionRLBenchDataset(root=a.dataset, cache_size=a.cache_size,
                                      num_iters=a.train_iters, training=True,
+                                     extra_dataset=a.extra_dataset, extra_prob=a.extra_prob,
                                      **common)
         val = RegionRLBenchDataset(root=a.valset, cache_size=a.cache_size_val,
                                    training=False, **common)

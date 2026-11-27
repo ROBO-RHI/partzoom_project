@@ -104,6 +104,45 @@ def interp_pos(pcd_w, hw):
 
 
 # ----------------------------------------------------------------------------- extract
+@torch.no_grad()
+def coarse_tokens(m, rgb, pcd_w, instr):
+    """All CLIP coarse tokens after vision-language attention and their world positions:
+    (N, C), (N, 3). Same tokens as coarse_feature, before pooling."""
+    enc = m.encoder
+    pcd_n = m.normalize_pos(pcd_w.permute(0, 1, 3, 4, 2)).permute(0, 1, 4, 2, 3)
+    instr_feats, _ = enc.encode_instruction(instr)
+    fp, _ = enc.encode_images(rgb, pcd_n)
+    cf = fp[0].permute(0, 1, 3, 4, 2).reshape(1, -1, fp[0].shape[2])
+    cf = enc.vision_language_attention(cf, instr_feats)[0]
+    return cf, interp_pos(pcd_w[0], fp[0].shape[-2:])
+
+
+def radius_pool(feats, pos, centre, r):
+    """Mean of the tokens within r (m) of centre (falls back to the 8 nearest); returns (mean, count)."""
+    d = (pos - centre).norm(dim=-1)
+    inb = d <= r
+    n = int(inb.sum())
+    if n == 0:
+        inb = torch.zeros_like(inb)
+        inb[torch.topk(-d, min(8, len(d))).indices] = True
+    return feats[inb].mean(0), n
+
+
+@torch.no_grad()
+def coarse_feature(m, rgb, pcd_w, box, instr):
+    """CLIP coarse tokens after vision-language attention (what the policy reads), mean-pooled over
+    tokens inside the padded object box. rgb (1, ncam, 3, H, W) in [0, 1]; pcd_w world (1, ncam, 3, H, W);
+    box (2, 3) padded; instr (1, L, 512). Used by `extract` and by eval_rollouts.py's probe-guided mode."""
+    enc = m.encoder
+    pcd_n = m.normalize_pos(pcd_w.permute(0, 1, 3, 4, 2)).permute(0, 1, 4, 2, 3)
+    instr_feats, _ = enc.encode_instruction(instr)
+    fp, _ = enc.encode_images(rgb, pcd_n)
+    cf = fp[0].permute(0, 1, 3, 4, 2).reshape(1, -1, fp[0].shape[2])
+    cf = enc.vision_language_attention(cf, instr_feats)[0]
+    cpos = interp_pos(pcd_w[0], fp[0].shape[-2:])
+    return pool(cf, cpos, box, box.mean(0)), pcd_n, instr_feats, fp
+
+
 def grasp_yaw(q_xyzw, P):
     from scipy.spatial.transform import Rotation
     tw = twist_tilt_deg(REF_DOWN, Rotation.from_quat(q_xyzw).as_matrix())[0]
@@ -153,14 +192,8 @@ def extract(a):
                     rec = {}
                     for mname, m in clip_models.items():
                         enc = m.encoder
-                        pcd_n = m.normalize_pos(pcd_w.permute(0, 1, 3, 4, 2)).permute(0, 1, 4, 2, 3)
-                        instr_feats, _ = enc.encode_instruction(instr)
                         # coarse (what the policy reads)
-                        fp, _ = enc.encode_images(rgb, pcd_n)
-                        cf = fp[0].permute(0, 1, 3, 4, 2).reshape(1, -1, fp[0].shape[2])
-                        cf = enc.vision_language_attention(cf, instr_feats)[0]
-                        cpos = interp_pos(pcd_w[0], fp[0].shape[-2:])
-                        mu, sec, n, geo = pool(cf, cpos, box, centre)
+                        (mu, sec, n, geo), pcd_n, instr_feats, fp = coarse_feature(m, rgb, pcd_w, box, instr)
                         rec[f"{mname}/clip_coarse/mean"], rec[f"{mname}/clip_coarse/sector"] = mu, sec
                         rec[f"{mname}/clip_coarse/n"] = torch.tensor(float(n))
                         rec["geo_coarse"] = geo
@@ -433,12 +466,44 @@ def probe(a):
     print("\n".join(L))
 
 
+def export(a):
+    """Fit the kf-0 CLIP-coarse probe on train only (per task) and save it for eval_rollouts.py
+    --oracle_grasp_yaw 3 (probe-guided approach). Also reports its val error (must match the table)."""
+    D = np.load(a.features)
+    meta = json.loads(Path(a.features).with_suffix(".meta.json").read_text())
+    split = np.array([m["split"] for m in meta]); task = np.array([m["task"] for m in meta])
+    theta = np.array([m["theta"] for m in meta]); P = np.array([m["period"] for m in meta])
+    from sklearn.linear_model import RidgeCV
+    from sklearn.preprocessing import StandardScaler
+    X = D["kf0|baseline_lr1e5/clip_coarse/mean"]
+    out = {}
+    for t in TASKS:
+        tr, te = (task == t) & (split == "train"), (task == t) & (split == "val")
+        sc = StandardScaler().fit(X[tr])
+        r = RidgeCV(alphas=np.logspace(-2, 6, 17)).fit(sc.transform(X[tr]), target(theta[tr], P[tr]))
+        e = np.abs(decode_err(r.predict(sc.transform(X[te])), theta[te], P[te]))
+        print(f"{t}: train n={tr.sum()} alpha={r.alpha_:g} val mean abs err {e.mean():.2f} deg (n={te.sum()})")
+        out.update({f"{t}/mean": sc.mean_, f"{t}/scale": sc.scale_, f"{t}/coef": r.coef_,
+                    f"{t}/intercept": r.intercept_, f"{t}/alpha": np.array(r.alpha_),
+                    f"{t}/val_mean_abs_err": np.array(e.mean())})
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    np.savez(a.out, **out)
+    print("saved", a.out)
+
+
+def probe_predict(params, task, feat, P):
+    """theta (deg, wrapped mod P) from a pooled coarse feature (C,), with an exported probe."""
+    x = (np.asarray(feat, np.float64) - params[f"{task}/mean"]) / params[f"{task}/scale"]
+    y = params[f"{task}/coef"] @ x + params[f"{task}/intercept"]
+    return wrap(float(np.degrees(np.arctan2(y[0], y[1]))) * P / 360.0, P)
+
+
 def main():
     global REF_DOWN
     from scipy.spatial.transform import Rotation
     REF_DOWN = Rotation.from_euler("x", 180, degrees=True).as_matrix()
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=["extract", "probe", "check", "pca"])
+    p.add_argument("stage", choices=["extract", "probe", "check", "pca", "export"])
     p.add_argument("--out")
     p.add_argument("--features")
     p.add_argument("--approach_json", default="../results/diag_approach_yaw.json",
@@ -459,6 +524,8 @@ def main():
         return
     if a.stage == "pca":
         return pca_fig(a)
+    if a.stage == "export":
+        return export(a)
     extract(a) if a.stage == "extract" else probe(a)
 
 

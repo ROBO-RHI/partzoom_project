@@ -10,6 +10,8 @@
 >
 > > **Round 6a (2026-11-26): yaw diagnostics, no training.** Oracle grasp yaw in closed loop (`baseline_lr1e5`, 100 insert + 100 sort, three conditions), approach-vs-grasp yaw from the round 4–5 logs and offline val, and a linear probe of object yaw from frozen CLIP and SAM2 features. Its numbers come from `results/diag_oracle_yaw.md`, `results/diag_approach_yaw.md` and `results/diag_probe_yaw.md`; see the round-6a section and the bullets marked **[r6a]**.
 >
+> > **Round 6b (2026-11-27): de-copying and the probe-guided approach.** Two de-copy models (`decopy_lr1e5`, `_s1`: `baseline_lr1e5`'s recipe plus re-rendered wrong-yaw hovers), their copy slope, offline val and 100 insert + 100 sort closed loop; and the probe-guided approach (approach yaw from a linear probe on the policy's own kf-0 tokens) with robustness runs. Its numbers come from the `results/r6_*.md` files; see the round-6b section and the bullets marked **[r6b]**.
+>
 > Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`), except the round-4 section and the bullets marked **[yaw]**, which come from `results/grasp_yaw.md` (`code/partzoom/grasp_yaw_summary.py`), and the round-5 section and bullets marked **[r5]**, which come from the three `results/r5_*.md` files (`val_grasp_yaw.py`, `r5_summary.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
 
 ## Key findings
@@ -39,6 +41,9 @@ Results on 100 scenes per task (round 3) are marked **[100]**. All others use th
   - **Oracle:** with `baseline_lr1e5`, making the yaw exact at the approach (pre-grasp) keypose raises insert-peg success from 56% to **80%** (+24, p < 0.001; same-session control). Making it exact at the closing keypose gives **75%** (+19, p = 0.001). On sort shape the gains are small and not significant (+7 and +4).
   - **Copying:** the policy copies the hover yaw at the grasp step. In 7 models' closed-loop logs the grasp yaw follows the approach yaw with circular correlation 0.84–0.99 and slope ≈ 1. Offline, the approach keypose predicted from kf 0 is off by 10.4° (insert) and 12.0° (sort), while the grasp step is off by 0.8° and 1.0°. Rounds 4–5's offline grasp-yaw metric measured the easy step.
   - **Probe:** at kf 0 a linear probe reads the ring's yaw from the policy's own CLIP tokens to 3.4° on insert (SAM2: 2.5°; difference not significant). The encoder is not the bottleneck; the policy does not use what its tokens contain.
+- **[r6b] Training on wrong-yaw hovers does not stop the copying; reading the angle out of the policy's own tokens fixes insert peg.**
+  - **De-copying:** copy slope 0.98 on val and 1.00 on the de-copy models' own training hovers (baselines 0.98–1.00), and closed loop is unchanged (−1.0 insert, −1.5 sort; p ≥ 0.74). The policy is not relative and the gripper history's rotation is not an input at all, so the copy is visual.
+  - **Probe-guided approach:** setting the approach yaw from a linear probe on the kf-0 CLIP-coarse tokens raises insert peg to **78%** (+22 vs 56%, p < 0.001; approach oracle 80%). It also gives 80% with the box shifted by 1 cm, 78% at 2 cm, **76% with no object box** (tokens within 12 cm of the policy's own predicted approach) and **80% on the second training seed** (+26). Sort shape is unchanged (46%).
 - **Cost is small.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged.
 
 ![success rates](figs/success_rates.png)
@@ -366,6 +371,131 @@ Before training, the four zoom configurations were run offline on the released c
 - **Caveat:** SAM2 runs at 256 px, while it was trained at 1024 px. Its stride-8 maps show the periodic stripes of Hiera's windowed position embedding (`figs/probe_sam2_pca.png`).
 
 **Reading (rule stated before running).** At kf 0 on insert, all three encoders give the ring's yaw linearly to 2–4°, three times better than the policy's own approach (10.4°). SAM2 is not significantly better than CLIP, and zoom is not better than coarse. **Neither the encoder nor the resolution is the bottleneck: the policy has the angle in its tokens and does not use it.** At the grasp step it copies the hovering gripper's yaw, a perfect shortcut in the demos. The next step is therefore to remove the shortcut (round 6b, "de-copying"), not to change the encoder. On sort shape all probes sit near 9–10° (normalised 0.3) and yaw is not the main failure (R6a.1).
+
+## Round 6b: de-copying and the probe-guided approach (2026-11-27)
+
+**Question.** Round 6a showed that insert-peg grasps inherit the approach (hover) yaw: the policy copies it at the grasp step, while its own kf-0 tokens hold the ring's angle to 3.4°. Round 6b tests two fixes:
+1. **De-copying (training):** remove the shortcut by adding grasp-step samples whose hover yaw is wrong while the target stays the demo grasp.
+2. **Probe-guided approach (no training):** set the approach yaw from a linear probe on the policy's own kf-0 tokens.
+
+**Code.**
+- `perturb_hover.py` re-renders the insert-peg pre-grasp hover rotated by δ about the gripper axis, kinematically (IK, no physics step).
+  - The arm configuration is matched to the packaged δ = 0 frame, which leaves a 0.15–0.7% point-cloud mismatch.
+  - Train: 100 episodes × 8 stratified offsets in ±25° plus δ = 0, 897 samples. Val: 20 episodes × 11 offsets in {0, ±5, …, ±25}, 220 samples. Every sample is within 0.04° of its target δ (4.2 GB, `code/data/partzoom_decopy/`, not in git).
+- `main_partzoom.py --extra_dataset --extra_prob 0.25` appends one such frame to a train item with probability 0.25. Its history is [kf0, kf0, hover] and its target is the demo grasp.
+- `decopy_lr1e5` and `decopy_lr1e5_s1` use `baseline_lr1e5`'s recipe (lr 1e-5, 4000 it, batch 4, FPS tokens, from the released checkpoint), plus this stream, with training seeds 0 and 1.
+- `decopy_eval.py` measures the **copy slope**: the OLS slope of the predicted grasp-yaw error on the hover yaw error. 1 means it copies the hover, 0 means it corrects it.
+- `eval_rollouts.py --oracle_grasp_yaw 3` is the probe-guided approach. It works like the round-6a approach oracle, but the reference yaw is the probe's estimate `Rx(180)·Rz(θ_probe)`, made once from the first observation.
+- `probe_yaw.py export` fits the probe on train only (ridge to sin/cos(2πθ/90°)). Val error is 3.39°.
+- Queues: `tmux/r6_train.sh`, `r6_eval.sh`, `pg_eval.sh`, `copy_base.sh`, `copy_train.sh`, `probe_var.sh`, `pg_robust.sh`. Raw files are in `results/{rollouts_r6, rollouts_r6_robust, offline_r6, perturbed_r6, perturbed_train_r6, probe_var_r6}/`; logs are in `logs/r6/`.
+
+### R6b.1 Copy slope (`results/r6_copy_slope.md`, `results/r6_copy_slope_train.md`)
+
+| model | val hovers: copy slope [95% CI] | val: abs grasp error with the hover 20° off | own training hovers: copy slope |
+|---|---|---|---|
+| `baseline_lr1e5` | 0.99 [0.97, 1.00] | 19.6° | 1.00 [0.98, 1.02] |
+| `baseline_lr1e5_s1` | 0.98 [0.96, 1.00] | 19.4° | – |
+| `decopy_lr1e5` | 0.98 [0.96, 1.00] | 19.4° | 1.00 [0.98, 1.02] |
+| `decopy_lr1e5_s1` | 0.98 [0.97, 1.00] | 19.6° | 1.00 [0.98, 1.02] |
+
+- **The copying is direct and total.** Offset the hover by δ and the predicted grasp is off by δ, for every model. At δ = 0 the error is 0.7–1.0°.
+- **The de-copy models did not fit their own training samples.** On 268 of the 897 hovers they were trained on (first 30 episodes, 1 seed), the slope is 1.00, the same as `baseline_lr1e5`, which never saw them. So this is a fitting failure, not a generalisation failure.
+
+### R6b.2 Why: the copying is visual, not a relative-action shortcut
+
+- **The policy is not relative.** `relative=False`; it predicts absolute positions and absolute 6D rotations, sampled from pure noise (no start-pose conditioning).
+- **The gripper history's rotation is not an input at all.** `Encoder._encode_gripper` uses only `gripper[..., :3]` (positions, for the rotary encoding of learned gripper queries).
+  - Numerical check: with the observation and noise fixed, rotating the whole history by 20° leaves the prediction bit-identical (max difference 0.0).
+- **So the policy reads the hover yaw from the observation**, i.e. the gripper fingers in the point cloud and the wrist camera, which rotates with the gripper.
+- **The loader was checked.** With p = 1 an item gains exactly one extra frame with target = demo grasp, history [kf0, kf0, hover] and the same camera order. The extra frames therefore reached the loss.
+- **Dose:** at p = 0.25 that is about one extra frame per batch (4 items of up to 5 keyframes), so about 4.5 visits per sample over 4000 steps at lr 1e-5. That was not enough to move the visual shortcut even on the training samples.
+- **Untested:** a larger dose (p, steps or lr). This round shows that this dose does nothing, not that de-copying by data is impossible.
+
+### R6b.3 Offline approach and grasp step (`results/r6_offline_approach.md`)
+
+Mean abs yaw error vs the demo grasp, val (2 seeds per episode), [95% CI] / median:
+
+| model | insert: approach from kf 0 | insert: grasp step | sort: approach from kf 0 | sort: grasp step |
+|---|---|---|---|---|
+| `baseline_lr1e5` | 10.4° [7.5, 13.8] / 8.6 | 0.8° | 12.0° [9.0, 15.7] / 11.3 | 1.0° |
+| `baseline_lr1e5_s1` | 9.8° [6.6, 13.6] / 7.5 | 0.9° | 14.0° [10.0, 19.0] / 10.4 | 0.9° |
+| `decopy_lr1e5` | 10.2° [7.2, 13.8] / 8.1 | 0.9° | 16.7° [10.6, 25.0] / 13.3 | 1.2° |
+| `decopy_lr1e5_s1` | 9.3° [6.7, 12.3] / 7.4 | 0.9° | 13.9° [10.0, 19.0] / 11.8 | 1.1° |
+
+The approach error is unchanged, as expected: the extra data only touches the grasp step.
+
+### R6b.4 Closed loop (`results/r6_closed_loop.md`, test episodes 0–99)
+
+| run | insert peg | sort shape | sort, no cylinder |
+|---|---|---|---|
+| control (`baseline_lr1e5`, round 6a) | 56% | 46% | 40% |
+| `baseline_lr1e5_s1` (round 5) | 54% | 39% | 33% |
+| `decopy_lr1e5` | 55% | 41% | 35% |
+| `decopy_lr1e5_s1` | 53% | 41% | 36% |
+| **probe-guided approach** (`baseline_lr1e5`) | **78%** | 46% | 41% |
+| closing-step oracle (round 6a): **expected ceiling for de-copying** | 75% | 50% | 47% |
+| approach oracle (round 6a): ceiling for the probe-guided approach | 80% | 53% | 51% |
+
+**De-copying.**
+- **vs the baseline**, pooling the 2 seeds (seed 0 vs `control`, seed 1 vs `baseline_lr1e5_s1`): −1.0 points on insert (30/32, p = 0.90) and −1.5 on sort (17/20, p = 0.74).
+- **vs its ceiling:** 21 points below the closing-step oracle on insert (p < 0.001).
+- **Executed grasp yaw still follows the approach:** median Δ is 0.8–1.1°, with circular correlation 0.98–0.99.
+- **One slope looks different but isn't evidence:** the grasp-on-approach slope is 0.79 for `decopy_lr1e5` on insert, but 0.99 for seed 1, and its offline copy slope is 0.98.
+
+**Probe-guided approach.**
+- **Insert:**
+  - vs control: +22 points (25/3, p < 0.001); vs round 4's run of the same checkpoint, +26.
+  - vs the approach oracle: −2 (5/7, p = 0.77), i.e. **92% of the oracle's headroom**.
+  - The probe's closed-loop error is 1.6° median, all 100 approaches are aligned, and the executed grasp yaw is 1.8° median.
+  - The model's grasp step then copies the corrected approach: Δ = 7.3° median, which is the size of the removed error.
+- **Sort:**
+  - +0 points (7/7, p = 1.0).
+  - The probe is good on cube (4.5° median) and star (6.9°) but poor on moon (18.4°) and triangular prism (16.7°, success 1/23).
+  - As in round 6a, yaw is not what limits sort.
+
+### R6b.5 Probe-guided approach: robustness (`results/r6_probe_robust.md`, `results/r6_probe_variants_*.md`; insert peg)
+
+| run | condition | success | vs its control | vs clean box (78%) | approach yaw error, median / mean (°) | aligned ≤ 11.25° |
+|---|---|---|---|---|---|---|
+| clean box (R6b.4) | padded oracle object box | 78% | +22 (p < 0.001) | – | 1.6 / 2.0 | 100% |
+| `noise1` | box shifted by N(0, 1 cm) per axis | **80%** | +24 (29/5, p < 0.001) | +2 (8/6, p = 0.79) | 2.2 / 2.4 | 100% |
+| `noise2` | box shifted by N(0, 2 cm) per axis | **78%** | +22 (25/3, p < 0.001) | +0 (5/5, p = 1.0) | 3.1 / 3.5 | 96% |
+| `all` | no box: mean of all 4096 coarse tokens (probe refit) | 54% | −2 (22/24, p = 0.88) | −24 (8/32, p < 0.001) | 11.9 / 15.0 | 48% |
+| `radius` | **no box**: tokens within 12 cm of the policy's own predicted approach position (probe refit) | **76%** | +20 (26/6, p = 0.001) | −2 (5/7, p = 0.77) | 1.4 / 2.3 | 100% |
+| `s1` | `baseline_lr1e5_s1` with its own box probe (refit on its tokens) | **80%** | +26 vs `baseline_lr1e5_s1` 54% (33/7, p < 0.001) | +2 (8/6, p = 0.79) | 1.5 / 2.0 | 100% |
+
+Approach yaw error here is the executed approach yaw vs the ring, i.e. the probe's error. Without a fix, the controls' own approach is off by 7.0 / 9.1° (`baseline_lr1e5`) and 7.3 / 9.1° (`_s1`).
+
+- **Box shifts:** a 1–2 cm shift costs nothing in closed loop. Offline val error goes from 3.4° (clean) to 3.5° (σ = 1 cm) and 5.5° (σ = 2 cm). Even at 2 cm, 96% of approaches stay within the ring's alignment tolerance.
+- **No oracle box:**
+  - Pooling over every token is useless: val 16.4°, closed loop 11.9° median, success equal to the control. The angle is local.
+  - Pooling around the policy's own predicted approach position needs no object box and no simulator information at test time, and matches the clean-box result (76% vs 78%).
+  - Offline, the predicted approach is 0.1 cm from the demo approach, a median 10 cm above the object-box centre.
+  - **How the radius was chosen:** on val, from {3, 5, 8, 12} cm. At 3–8 cm no token lies in the sphere (the approach hovers above the ring), so those fall back to the 8 nearest tokens (val 3.9–4.3°). 12 cm (median 41 tokens) gave 3.2° and was used. It is the largest radius on the grid.
+- **Second training seed:** the probe works the same on `baseline_lr1e5_s1` (val 3.39°, closed loop 80%, +26). It holds across training seeds.
+- **What remains privileged:**
+  - The probe is fit with demo grasp labels, on train only.
+  - It uses the task's symmetry period (90° for the ring).
+  - The fix is applied at the open keyposes before the ring is first held. That timing comes from the simulator's grasp state, although on insert peg it equals "open keyposes before the first close".
+
+### R6b.6 Process notes
+
+- **The copy-slope eval crashed, and training started early.** The baseline copy-slope eval crashed at 22:20 on a file-name parsing bug (names contain "+"), and the queue still marked the step done. `decopy_lr1e5` training therefore started at 23:00, before the baseline copy slope existed, contrary to the planned order. The baseline slopes were measured after that training (01:40). No number depends on the order.
+- **One closed-loop job ran twice.** Both eval workers ran the `decopy_lr1e5` sort job at the same moment and appended to one file (2 rollouts per episode).
+  - The cause was not found: ext4, `mkdir` not overridden, script not edited while running.
+  - The two runs are interleaved and can't be separated. One record per episode was kept by a seeded coin that ignores the outcome: 41/100, against a 40% mean over all 200. The raw file is `rollouts_r6/decopy_lr1e5/place_shape_in_shape_sorter.both_runs.jsonl`.
+  - The two runs disagree on 14 of 100 episodes, despite per-episode seeding. That matches round 4's run-to-run agreement.
+  - **Fix:**
+    - `tmux/claim.sh` does the check-and-mkdir under an exclusive `flock`; in a race test, 2 workers × 300 jobs gave each job exactly once.
+    - `eval_rollouts.py` holds an exclusive lock on `<output>.lock` and exits if another process holds it.
+    - A job is marked done only if its file has 100 unique episodes.
+- **The probe-variant extraction ran out of memory.** At 10:12 the kernel killed it (system RAM, while 3 copy-slope evals and a smoke test ran). It was rerun unchanged.
+
+**Reading.**
+- **De-copying with this dose of perturbed data does nothing.** The policy keeps copying the yaw of the gripper it sees, even on its training samples, so closed loop is unchanged.
+- **The angle the policy ignores is usable.** A linear readout of its own kf-0 tokens, used only to set the approach yaw, recovers 92% of the approach oracle's insert-peg gain. It survives 2 cm box errors, works without the oracle box when pooled around the policy's own approach prediction (76%), and works on a second training seed (80%).
+- **Sort shape is not helped,** because there yaw is not the limiting factor.
+- **Next step:** build the readout into the policy, e.g. a yaw head trained on the approach keypose, instead of attaching it after training.
 
 ## 1. Protocol
 

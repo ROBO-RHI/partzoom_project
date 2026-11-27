@@ -1,0 +1,413 @@
+{
+ "success": {
+  "control/insert_onto_square_peg": [
+   56,
+   100
+  ],
+  "control/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "control/sort_nocyl": [
+   33,
+   83
+  ],
+  "round4/insert_onto_square_peg": [
+   52,
+   100
+  ],
+  "round4/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "round4/sort_nocyl": [
+   33,
+   83
+  ],
+  "baseline_s1/insert_onto_square_peg": [
+   54,
+   100
+  ],
+  "baseline_s1/place_shape_in_shape_sorter": [
+   39,
+   100
+  ],
+  "baseline_s1/sort_nocyl": [
+   27,
+   83
+  ],
+  "decopy_lr1e5/insert_onto_square_peg": [
+   55,
+   100
+  ],
+  "decopy_lr1e5/place_shape_in_shape_sorter": [
+   41,
+   100
+  ],
+  "decopy_lr1e5/sort_nocyl": [
+   29,
+   83
+  ],
+  "decopy_lr1e5_s1/insert_onto_square_peg": [
+   53,
+   100
+  ],
+  "decopy_lr1e5_s1/place_shape_in_shape_sorter": [
+   41,
+   100
+  ],
+  "decopy_lr1e5_s1/sort_nocyl": [
+   30,
+   83
+  ],
+  "probe_guided/insert_onto_square_peg": [
+   78,
+   100
+  ],
+  "probe_guided/place_shape_in_shape_sorter": [
+   46,
+   100
+  ],
+  "probe_guided/sort_nocyl": [
+   34,
+   83
+  ],
+  "oracle_grasp/insert_onto_square_peg": [
+   75,
+   100
+  ],
+  "oracle_grasp/place_shape_in_shape_sorter": [
+   50,
+   100
+  ],
+  "oracle_grasp/sort_nocyl": [
+   39,
+   83
+  ],
+  "oracle_pregrasp/insert_onto_square_peg": [
+   80,
+   100
+  ],
+  "oracle_pregrasp/place_shape_in_shape_sorter": [
+   53,
+   100
+  ],
+  "oracle_pregrasp/sort_nocyl": [
+   42,
+   83
+  ]
+ },
+ "paired": {
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `control`)/insert_onto_square_peg": {
+   "d_pts": -1.0,
+   "a_only": 30,
+   "b_only": 32,
+   "p": 0.8990763136528589,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `control`)/place_shape_in_shape_sorter": {
+   "d_pts": -1.5,
+   "a_only": 17,
+   "b_only": 20,
+   "p": 0.7428293587290682,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `control`)/nocyl": {
+   "d_pts": -0.6024096385542169,
+   "a_only": 15,
+   "b_only": 16,
+   "p": 1.0,
+   "n": 166
+  },
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `round4`)/insert_onto_square_peg": {
+   "d_pts": 1.0,
+   "a_only": 35,
+   "b_only": 33,
+   "p": 0.9035973456835127,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `round4`)/place_shape_in_shape_sorter": {
+   "d_pts": -1.5,
+   "a_only": 17,
+   "b_only": 20,
+   "p": 0.7428293587290682,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs baseline (2 seeds; seed 0 = `round4`)/nocyl": {
+   "d_pts": -0.6024096385542169,
+   "a_only": 15,
+   "b_only": 16,
+   "p": 1.0,
+   "n": 166
+  },
+  "`decopy_lr1e5` vs `control`/insert_onto_square_peg": {
+   "d_pts": -1.0,
+   "a_only": 15,
+   "b_only": 16,
+   "p": 1.0,
+   "n": 100
+  },
+  "`decopy_lr1e5` vs `control`/place_shape_in_shape_sorter": {
+   "d_pts": -5.0,
+   "a_only": 8,
+   "b_only": 13,
+   "p": 0.38331031799316406,
+   "n": 100
+  },
+  "`decopy_lr1e5` vs `control`/nocyl": {
+   "d_pts": -4.819277108433735,
+   "a_only": 7,
+   "b_only": 11,
+   "p": 0.480682373046875,
+   "n": 83
+  },
+  "`decopy_lr1e5_s1` vs `baseline_s1`/insert_onto_square_peg": {
+   "d_pts": -1.0,
+   "a_only": 15,
+   "b_only": 16,
+   "p": 1.0,
+   "n": 100
+  },
+  "`decopy_lr1e5_s1` vs `baseline_s1`/place_shape_in_shape_sorter": {
+   "d_pts": 2.0,
+   "a_only": 9,
+   "b_only": 7,
+   "p": 0.803619384765625,
+   "n": 100
+  },
+  "`decopy_lr1e5_s1` vs `baseline_s1`/nocyl": {
+   "d_pts": 3.6144578313253013,
+   "a_only": 8,
+   "b_only": 5,
+   "p": 0.5810546875,
+   "n": 83
+  },
+  "`decopy_lr1e5` vs `decopy_lr1e5_s1` (seed noise)/insert_onto_square_peg": {
+   "d_pts": 2.0,
+   "a_only": 18,
+   "b_only": 16,
+   "p": 0.8641662404406816,
+   "n": 100
+  },
+  "`decopy_lr1e5` vs `decopy_lr1e5_s1` (seed noise)/place_shape_in_shape_sorter": {
+   "d_pts": 0.0,
+   "a_only": 10,
+   "b_only": 10,
+   "p": 1.0,
+   "n": 100
+  },
+  "`decopy_lr1e5` vs `decopy_lr1e5_s1` (seed noise)/nocyl": {
+   "d_pts": -1.2048192771084338,
+   "a_only": 8,
+   "b_only": 9,
+   "p": 1.0,
+   "n": 83
+  },
+  "de-copy (2 seeds) vs closing-step oracle (\u00d72)/insert_onto_square_peg": {
+   "d_pts": -21.0,
+   "a_only": 18,
+   "b_only": 60,
+   "p": 1.9730209111390334e-06,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs closing-step oracle (\u00d72)/place_shape_in_shape_sorter": {
+   "d_pts": -9.0,
+   "a_only": 17,
+   "b_only": 35,
+   "p": 0.017533235299084904,
+   "n": 200
+  },
+  "de-copy (2 seeds) vs closing-step oracle (\u00d72)/nocyl": {
+   "d_pts": -11.44578313253012,
+   "a_only": 11,
+   "b_only": 30,
+   "p": 0.00432400493446039,
+   "n": 166
+  },
+  "`probe_guided` vs `control`/insert_onto_square_peg": {
+   "d_pts": 22.0,
+   "a_only": 25,
+   "b_only": 3,
+   "p": 2.744048833847046e-05,
+   "n": 100
+  },
+  "`probe_guided` vs `control`/place_shape_in_shape_sorter": {
+   "d_pts": 0.0,
+   "a_only": 7,
+   "b_only": 7,
+   "p": 1.0,
+   "n": 100
+  },
+  "`probe_guided` vs `control`/nocyl": {
+   "d_pts": 1.2048192771084338,
+   "a_only": 6,
+   "b_only": 5,
+   "p": 1.0,
+   "n": 83
+  },
+  "`probe_guided` vs `round4`/insert_onto_square_peg": {
+   "d_pts": 26.0,
+   "a_only": 30,
+   "b_only": 4,
+   "p": 6.16488978266716e-06,
+   "n": 100
+  },
+  "`probe_guided` vs `round4`/place_shape_in_shape_sorter": {
+   "d_pts": 0.0,
+   "a_only": 9,
+   "b_only": 9,
+   "p": 1.0,
+   "n": 100
+  },
+  "`probe_guided` vs `round4`/nocyl": {
+   "d_pts": 1.2048192771084338,
+   "a_only": 8,
+   "b_only": 7,
+   "p": 1.0,
+   "n": 83
+  },
+  "`probe_guided` vs approach oracle/insert_onto_square_peg": {
+   "d_pts": -2.0,
+   "a_only": 5,
+   "b_only": 7,
+   "p": 0.7744140625,
+   "n": 100
+  },
+  "`probe_guided` vs approach oracle/place_shape_in_shape_sorter": {
+   "d_pts": -7.0,
+   "a_only": 8,
+   "b_only": 15,
+   "p": 0.21003961563110352,
+   "n": 100
+  },
+  "`probe_guided` vs approach oracle/nocyl": {
+   "d_pts": -9.63855421686747,
+   "a_only": 6,
+   "b_only": 14,
+   "p": 0.11531829833984375,
+   "n": 83
+  }
+ },
+ "yaw": {
+  "control/insert_onto_square_peg": {
+   "median_abs": 6.4525324494537415,
+   "aligned": 67,
+   "n": 100
+  },
+  "control/place_shape_in_shape_sorter": {
+   "median_abs": 9.923389632589945,
+   "aligned": 35,
+   "n": 76
+  },
+  "round4/insert_onto_square_peg": {
+   "median_abs": 7.382096058714694,
+   "aligned": 64,
+   "n": 100
+  },
+  "round4/place_shape_in_shape_sorter": {
+   "median_abs": 9.70311335959903,
+   "aligned": 39,
+   "n": 74
+  },
+  "baseline_s1/insert_onto_square_peg": {
+   "median_abs": 7.361165519646526,
+   "aligned": 68,
+   "n": 100
+  },
+  "baseline_s1/place_shape_in_shape_sorter": {
+   "median_abs": 12.20360667801657,
+   "aligned": 32,
+   "n": 76
+  },
+  "decopy_lr1e5/insert_onto_square_peg": {
+   "median_abs": 7.5895572305092855,
+   "aligned": 66,
+   "n": 99
+  },
+  "decopy_lr1e5/place_shape_in_shape_sorter": {
+   "median_abs": 11.391887390277986,
+   "aligned": 31,
+   "n": 74
+  },
+  "decopy_lr1e5_s1/insert_onto_square_peg": {
+   "median_abs": 8.19539809669493,
+   "aligned": 66,
+   "n": 99
+  },
+  "decopy_lr1e5_s1/place_shape_in_shape_sorter": {
+   "median_abs": 8.13438626615958,
+   "aligned": 38,
+   "n": 74
+  },
+  "probe_guided/insert_onto_square_peg": {
+   "median_abs": 1.7812099398410055,
+   "aligned": 100,
+   "n": 100
+  },
+  "probe_guided/place_shape_in_shape_sorter": {
+   "median_abs": 9.18515651134038,
+   "aligned": 39,
+   "n": 74
+  },
+  "oracle_grasp/insert_onto_square_peg": {
+   "median_abs": 0.033568063131866666,
+   "aligned": 98,
+   "n": 100
+  },
+  "oracle_grasp/place_shape_in_shape_sorter": {
+   "median_abs": 0.023973433486560225,
+   "aligned": 75,
+   "n": 75
+  },
+  "oracle_pregrasp/insert_onto_square_peg": {
+   "median_abs": 0.5988231657839407,
+   "aligned": 100,
+   "n": 100
+  },
+  "oracle_pregrasp/place_shape_in_shape_sorter": {
+   "median_abs": 0.9390463752842209,
+   "aligned": 76,
+   "n": 77
+  }
+ },
+ "gap": {
+  "decopy_lr1e5/insert_onto_square_peg": -0.05263157894736848,
+  "decopy_lr1e5/place_shape_in_shape_sorter": -1.2500000000000018,
+  "decopy_lr1e5_s1/insert_onto_square_peg": -0.04761904761904767,
+  "decopy_lr1e5_s1/place_shape_in_shape_sorter": 0.1818181818181815,
+  "probe_guided/insert_onto_square_peg": 0.9166666666666666,
+  "probe_guided/place_shape_in_shape_sorter": 0.0
+ },
+ "probe": {
+  "insert_onto_square_peg/square_ring": {
+   "n": 100,
+   "median_abs": 1.6225798936833549,
+   "mean_abs": 2.0334943995597383
+  },
+  "place_shape_in_shape_sorter/cube": {
+   "n": 21,
+   "median_abs": 4.4664172092548355,
+   "mean_abs": 5.211147901759986
+  },
+  "place_shape_in_shape_sorter/moon": {
+   "n": 20,
+   "median_abs": 18.356617069358194,
+   "mean_abs": 26.021672406534652
+  },
+  "place_shape_in_shape_sorter/star": {
+   "n": 19,
+   "median_abs": 6.94189527397133,
+   "mean_abs": 7.394656026226847
+  },
+  "place_shape_in_shape_sorter/triangular_prism": {
+   "n": 23,
+   "median_abs": 16.679052566041108,
+   "mean_abs": 16.149876620410986
+  },
+  "place_shape_in_shape_sorter/all": {
+   "n": 83,
+   "median_abs": 9.2471814224118,
+   "mean_abs": 13.75678531127007
+  }
+ }
+}

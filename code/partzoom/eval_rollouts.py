@@ -6,6 +6,7 @@ max_tries 2, 100 diffusion steps), but episodes are restored from our own
 seed files and oracle regions are read from the live simulator each step.
 """
 import argparse
+import fcntl
 import glob
 import json
 import os
@@ -36,7 +37,7 @@ from partzoom.generate_demos import make_obs_config, CAMERAS
 from partzoom.model import PartZoomDiffuserActor, load_released_weights
 from partzoom.regions import install_region_hook
 from partzoom.main_partzoom import random_regions
-from partzoom.grasp_metrics import GraspTracker, scene_poses, target_and_ref
+from partzoom.grasp_metrics import GraspTracker, scene_poses, target_and_ref, wrap
 
 
 def build_model(a, bounds):
@@ -94,11 +95,37 @@ def main():
     p.add_argument("--oracle_grasp_yaw", type=int, default=0,
                    help="diagnostic (needs --grasp_metrics 1): replace the predicted yaw by the "
                         "object's grasp-frame yaw, modulo symmetry. 1 = at the closing keypose; "
-                        "2 = at open keyposes before the target is first held (pre-grasp/approach)")
+                        "2 = at open keyposes before the target is first held (pre-grasp/approach); "
+                        "3 = as 2, but the yaw comes from a linear probe on the policy's CLIP-coarse "
+                        "features of the first observation (--probe_params), not from the simulator")
+    p.add_argument("--probe_params", default=None,
+                   help="probe_yaw.py export output (needed for --oracle_grasp_yaw 3)")
+    p.add_argument("--probe_pool", default="box", choices=["box", "all", "radius"],
+                   help="mode 3: tokens the probe pools over. box = inside the padded oracle object box "
+                        "(as fit by probe_yaw.py); all = every coarse token; radius = tokens within "
+                        "--probe_radius of the policy's own predicted approach position (no oracle box)")
+    p.add_argument("--probe_radius", type=float, default=0.08, help="m, for --probe_pool radius")
+    p.add_argument("--probe_box_noise", type=float, default=0.0,
+                   help="mode 3, box pooling: std (m) of a Gaussian shift of the object box, per axis, "
+                        "drawn once per episode (seeded by the episode index)")
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
     a = p.parse_args()
+    # one writer per output file: a second process on the same --output exits here (round-6b race fix;
+    # the lock is released by the OS when this process ends, however it ends)
+    Path(a.output).parent.mkdir(parents=True, exist_ok=True)
+    lock_f = open(str(a.output) + ".lock", "w")
+    try:
+        fcntl.flock(lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(f"OUTPUT_LOCKED: {a.output} is being written by another process")
     assert not (a.oracle_grasp_yaw and not a.grasp_metrics), "--oracle_grasp_yaw needs --grasp_metrics 1"
+    assert a.oracle_grasp_yaw != 3 or a.probe_params, "--oracle_grasp_yaw 3 needs --probe_params"
+    probe_params = dict(np.load(a.probe_params)) if a.oracle_grasp_yaw == 3 else None
+    if probe_params is not None and "pool" in probe_params:  # probe_variants.py exports record their pooling
+        assert str(probe_params["pool"]) == a.probe_pool, (str(probe_params["pool"]), a.probe_pool)
+        if a.probe_pool == "radius":
+            assert abs(float(probe_params["radius"]) - a.probe_radius) < 1e-6, "probe fit with another radius"
 
     random.seed(a.seed)
     torch.manual_seed(a.seed)
@@ -153,6 +180,34 @@ def main():
             grippers = []
             reward, success, fail_type = 0.0, False, "timeout"
             steps, infer_times, stats_log, pred_log, oracle_log = 0, [], [], [], []
+            probe_info = None
+            if probe_params is not None and tracker is not None and tracker.period is not None:
+                # probe-guided approach: object yaw from the first observation, once per episode
+                from partzoom.probe_yaw import PAD, coarse_tokens, pool, probe_predict
+                rgb0, pcd0, _ = obs_inputs(obs)
+                i0 = list(instructions[task_str][var])[0][None].cuda()  # as in probe_yaw.py extract
+                toks, tpos = coarse_tokens(model, rgb0.cuda(), pcd0.cuda(), i0)
+                tru = tracker.true_yaw_down()
+                probe_info = {"pool": a.probe_pool, "theta_true": tru}
+
+                def probe_from(feat):
+                    th = probe_predict(probe_params, task_str, feat.float().cpu().numpy(), tracker.period)
+                    probe_info.update({"theta_probe": th, "probe_err": wrap(th - tru, tracker.period)})
+
+                if a.probe_pool == "box":
+                    b = torch.as_tensor(np.asarray(obs.misc["object_regions"])[0]).float().cuda()
+                    b = torch.stack([b[0] - PAD, b[1] + PAD])
+                    if a.probe_box_noise > 0:
+                        sh = np.random.RandomState(a.seed * 100003 + ep + 17).normal(0, a.probe_box_noise, 3)
+                        b = b + torch.as_tensor(sh).float().cuda()
+                        probe_info["box_shift_m"] = sh.tolist()
+                    mu, _, n, _ = pool(toks, tpos, b, b.mean(0))
+                    probe_info["n_tokens"] = n
+                    probe_from(mu)
+                elif a.probe_pool == "all":
+                    probe_info["n_tokens"] = len(toks)
+                    probe_from(toks.mean(0))
+                # radius: pooled at the first approach keypose, around its predicted position (below)
             for step_id in range(a.max_steps):
                 rgb, pcd, grip = obs_inputs(obs)
                 grippers.append(grip)
@@ -198,7 +253,15 @@ def main():
                             hit = (act[7] < 0.5) if a.oracle_grasp_yaw == 1 else \
                                 (act[7] > 0.5 and not tracker.target_held_before())
                             if hit:
-                                e = tracker.oracle_fix(act)
+                                if a.oracle_grasp_yaw == 3 and probe_info is not None \
+                                        and "theta_probe" not in probe_info:  # radius pooling
+                                    from partzoom.probe_yaw import radius_pool
+                                    c = torch.as_tensor(np.asarray(act[:3], np.float64)).float().cuda()
+                                    mu, n = radius_pool(toks, tpos, c, a.probe_radius)
+                                    probe_info.update({"n_tokens": n, "centre": [float(v) for v in act[:3]]})
+                                    probe_from(mu)
+                                e = tracker.oracle_fix(act) if a.oracle_grasp_yaw != 3 else \
+                                    tracker.probe_fix(act, probe_info and probe_info.get("theta_probe"))
                                 if e is not None:
                                     oracle_log.append({"step": step_id, "removed_deg": e,
                                                        "executed": [float(v) for v in act]})
@@ -228,8 +291,8 @@ def main():
                 rec["init_poses"] = init_poses
                 rec["grasp"] = tracker.summary() if tracker is not None else None
                 if a.oracle_grasp_yaw:
-                    rec["oracle"] = {"mode": "grasp" if a.oracle_grasp_yaw == 1 else "pregrasp",
-                                     "events": oracle_log}
+                    rec["oracle"] = {"mode": {1: "grasp", 2: "pregrasp", 3: "probe_pregrasp"}[a.oracle_grasp_yaw],
+                                     "events": oracle_log, "probe": probe_info}
                 g = rec["grasp"] and rec["grasp"]["first_target_grasp"]
                 if g and "yaw_err_deg" in g:
                     yaw_msg = f" yaw_err={g['yaw_err_deg']:+.1f}"

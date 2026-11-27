@@ -134,6 +134,27 @@ class GraspTracker:
     def target_held_before(self):
         return any(e["target_grasped"] for e in self.events)
 
+    def true_yaw_down(self):
+        """Yaw of the live grasp frame vs a fixed top-down frame (Rx(180)), wrapped mod P: the
+        quantity the yaw probe predicts (probe_yaw.py, theta)."""
+        if self.period is None:
+            return None
+        down = Rotation.from_euler("x", 180, degrees=True).as_matrix()
+        return wrap(twist_tilt_deg(down, self.ref_matrix()[:3, :3])[0], self.period)
+
+    def probe_fix(self, act, theta):
+        """As oracle_fix, but the reference is the probe's estimate: R_ref = Rx(180) Rz(theta)."""
+        if self.period is None or theta is None:
+            return None
+        R_ref = Rotation.from_euler("x", 180, degrees=True).as_matrix() @ \
+            Rotation.from_euler("z", theta, degrees=True).as_matrix()
+        q = np.asarray(act[3:7], dtype=np.float64)
+        R_pred = Rotation.from_quat(q / np.linalg.norm(q)).as_matrix()
+        e = wrap(twist_tilt_deg(R_ref, R_pred)[0], self.period)
+        R_new = R_pred @ Rotation.from_euler("z", -e, degrees=True).as_matrix()
+        act[3:7] = Rotation.from_matrix(R_new).as_quat()
+        return e
+
     def oracle_fix(self, act):
         """Remove the symmetry-wrapped yaw error of keypose `act` (xyz, quat xyzw, grip)
         against the object's current grasp frame, in place: R_new = R_pred Rz(-e), so the
