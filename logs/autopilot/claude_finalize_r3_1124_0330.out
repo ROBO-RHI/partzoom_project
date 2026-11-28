@@ -1,0 +1,43 @@
+Round 3 is written up and committed locally in `~/harsh/partzoom_project` as `ab07ef8`. I have not pushed it.
+
+**Result:** nothing beats the released 3DDA checkpoint, and part sampling + zoom does not beat its matched baseline on the 100-scene set.
+
+**Completeness:** all 6 round-3 variants have 3 tasks × 100 unique episodes (ids 0–99), and both lr-1e-5 offline JSONs exist, so nothing needed rerunning. Checks I made:
+- The lr-1e-5 pair's settings differ from the lr-2e-5 pair only in learning rate.
+- The episode 0–49 rollouts are unchanged from round 2; only episodes 50–99 were added.
+- I reran the four table/figure commands. The paired-test numbers I quote match an independent recomputation from the raw jsonl.
+
+**Results on 100 scenes (300 episodes per variant)**
+
+| comparison | pooled Δ | p |
+|---|---|---|
+| released checkpoint alone | 63% (189/300) | |
+| `baseline_lr1e5` vs released | +1.7 (65%) | 0.60 |
+| `released_part` vs released | +0.3 | 1.00 |
+| `baseline_lr2e5` vs released | 0.0 | 1.00 |
+| `both_lr1e5` vs released | −1.3 | 0.72 |
+| `both_lr2e5` vs released | −1.7 | 0.64 |
+| `both_lr2e5` vs `baseline_lr2e5` | −1.7 | 0.64 |
+| `both_lr1e5` vs `baseline_lr1e5` | −3.0 | 0.33 |
+
+- **Insert peg:** the methods are worse at both learning rates, −13 points (p = 0.060) and −17 (p = 0.009). The 0.009 is the only nominal p < 0.05 of the 36 tests on 100 scenes, and it does not survive correction (Holm adjusted p = 0.076). The effect has the same sign at both learning rates and in both halves of the test set.
+- **lr 1e-5 vs lr 2e-5:** no measurable difference (+1.7 for the baseline, +0.3 for the methods).
+- **Round 2 claims that did not hold up:**
+  - "+2 over the matched baseline at lr 2e-5" is now −1.7.
+  - "`both_lr2e5` is the best fine-tuned model": it now ranks last of the six.
+  - "−4 remaining fine-tuning regression" is now 0.0. The released checkpoint scored 65% on episodes 0–49 but 61% on 50–99.
+- **Offline vs closed loop:** `both_lr1e5` halves the insert-peg interaction-keyframe position error (0.27 vs 0.54 cm), yet succeeds 17 points less often on insert peg. Its rotation error there is twice the baseline's (5.5° vs 2.7°). RESULTS.md presents this as a possible explanation, not a tested one.
+
+**What changed**
+- **RESULTS.md:**
+  - New section "Round 3: 100 test scenes and lr 1e-5" with the 100-scene table, a split by episode half, the paired tests, a multiple-comparison note, and the lr-1e-5 pair's 50-scene and offline results.
+  - Rewritten key findings.
+  - lr-1e-5 rows added to the existing tables, and statements the new data made wrong corrected in §1–§11.
+  - It states that episodes 0–49 are shared between the 50- and 100-scene results.
+- **`extra_tables.py`:** I added the lr-1e-5 pair to the offline bootstrap and token-retention tables. Existing rows are unchanged.
+- **README.md:** new status line, a note on the learning-rate pairs, and the layout and rerun commands. Its method table lists token-selection methods, not training runs, so I described the lr pairs in a paragraph instead.
+- **DATASET.md:** its test-set note said only the first 50 test seeds are used; I updated it.
+- **Memory:** added the round-3 outcome to `partzoom-project.md`. I also corrected `MEMORY.md`, which still pointed to the old `~/partzoom_project` copy.
+- **Autopilot log:** dated summary appended.
+
+`MEMORY.md` lists `use-tmux-for-jobs.md`, but that file doesn't exist. I left the entry alone.

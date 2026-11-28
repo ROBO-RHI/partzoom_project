@@ -1,23 +1,28 @@
 # Results: part-aware sampling and part zoom for 3D Diffuser Actor
 
-> **Status: final after round 3 (2026-11-24).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Every run completed, so nothing had to be rerun.
+> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. Every run completed, so nothing had to be rerun.
 >
-> **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes.
+> **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes. **The round-4 `c2f_*` models do not**: their crops are centred on the current gripper and on the model's own predicted keypose.
 >
-> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`) or `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`). All three are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half split in the round-3 section is the 100-scene counts minus the 50-scene counts, and the per-half insert-peg deltas were computed from the same rollout files.
+> Every number below comes from `results/tables.md` (`code/partzoom/make_package.py`), `results/tables_extra.md` (`code/partzoom/extra_tables.py`), `results/tables_100scenes.md` (`code/partzoom/ext_tables.py`) or `results/rotation_symmetry.md` (`code/partzoom/sym_rot.py`). All of them are computed from the raw per-episode files in `results/rollouts/` and `results/offline/`. The per-half splits, the per-task inference times, the c2f gate values and the 1-pass vs 2-pass prediction differences in the round-3 and round-4 sections were computed directly from the same raw files or from the checkpoint, as stated where they appear.
 
 ## Key findings
 
-Results on 100 scenes per task (round 3) are marked **[100]**. All others use the 50 scenes per task of the main tables (episodes 0–49), which are also the first half of the 100-scene set.
+Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others use the 50 scenes per task of the main tables (episodes 0–49), which are also the first half of the 100-scene set.
 
-- **No configuration beats the released 3DDA checkpoint.** [100] All six configurations evaluated on 300 episodes are within 2 points of the released checkpoint's **63% (189/300)**, and none differs significantly from it (paired McNemar):
+- **No configuration beats the released 3DDA checkpoint.** [100] All eight configurations evaluated on 300 episodes are within 2 points of the released checkpoint's **63% (189/300)**, and none differs significantly from it (paired McNemar):
   - `baseline_lr1e5`: 65% (194/300), +1.7, p = 0.60
+  - `c2f_lr1e5` (round 4, no oracle): 65% (194/300), +1.7, p = 0.60
   - `released_part`: 63% (190/300), +0.3, p = 1.00
   - `baseline_lr2e5`: 63% (189/300), 0.0, p = 1.00
+  - `c2f_lr1e5_1pass` (round 4, no oracle): 63% (188/300), −0.3, p = 1.00 (29/30; computed from the rollout files, not in `tables_100scenes.md`)
   - `both_lr1e5`: 62% (185/300), −1.3, p = 0.72
   - `both_lr2e5`: 61% (184/300), −1.7, p = 0.64
 
-  On the 50-scene set the released checkpoint still has the top pooled result (98/150), one episode ahead of `baseline_lr1e5` (97/150).
+  On the 50-scene set the released checkpoint still has the top pooled result (98/150), one episode ahead of `baseline_lr1e5` and `c2f_lr1e5_1pass` (97/150).
+- **Round 4: coarse-to-fine zoom without oracle regions exactly ties its matched baseline.** [100] `c2f_lr1e5` and `baseline_lr1e5` both solve 194/300 (65%), with 28 wins and 28 losses (p = 1.00). Per task the gaps are −2 (insert peg), +3 (sort shape) and −1 (slide block), none significant. With only the first pass, `c2f_lr1e5_1pass` is −2.0 (p = 0.52). The second pass adds +2.0 over the first (p = 0.46). The method does not show the insert-peg drop of the oracle part-zoom models (57% vs 42% for `both_lr1e5`).
+- **The c2f model learned to almost ignore its fine tokens.** The zero-initialised gate that blends in the fine cross-attention ends training at |tanh(gate)| = 0.004 on average (maximum 0.02 over 120 channels), so the fine path contributes at most about 2% of any feature channel. Offline, the 2-pass and 1-pass predictions differ by a median of 0.05 cm, and their position errors are identical (Δ 0.00 cm, CI [−0.01, +0.01]). In effect, c2f as trained is the lr 1e-5 baseline at twice the inference cost.
+- **Rotation is not the bottleneck on held-out demo states once symmetry is accounted for.** Scoring rotation modulo the ring's and shapes' symmetry and the gripper's 180° symmetry cuts the all-keyframe error from 14.8–16.1° to 3.3–3.9° for every model. At interaction keyframes the symmetry-aware error is 2.2–2.8° on average, with a median of 0.9–1.4°, and at most 1% of them (pooled) are more than 20° off. The round-3 observation that the zoom models had twice the insert-peg rotation error (5.5° vs 2.7°) is mostly symmetry-equivalent orientations: symmetry-aware it is 2.9° vs 2.2°. These are teacher-forced, single-step errors; they do not rule out rotation errors in the states the policy reaches on its own in closed loop.
 - **Part sampling + part zoom does not beat its matched baseline. On 100 scenes it is slightly behind at both low learning rates.** [100] `both_lr2e5` vs `baseline_lr2e5`: −1.7 points pooled (p = 0.64). `both_lr1e5` vs `baseline_lr1e5`: −3.0 (p = 0.33). Round 2 reported +2.0 for the lr 2e-5 pair on 50 scenes (p = 0.74). That did not hold up: on the 50 new scenes (episodes 50–99) alone, the pair is −5.3.
 - **At low learning rates the methods consistently do worse on insert peg.** [100] −13 points at lr 2e-5 (p = 0.060) and −17 at lr 1e-5 (p = 0.009), against small, non-significant gains on sort shape (+5 and +7). p = 0.009 is the only nominal p < 0.05 among round 3's 36 tests on 100 scenes, and it does **not survive a multiple-comparison correction** (Holm over the 8 matched-pair tests: adjusted p = 0.076). Still, the direction is the same at both learning rates and in both halves of the test set.
 - **lr 1e-5 is no better than lr 2e-5.** [100] Baseline +1.7 (p = 0.60), part sampling + zoom +0.3 (p = 1.00).
@@ -25,12 +30,141 @@ Results on 100 scenes per task (round 3) are marked **[100]**. All others use th
 - **Against the matched baseline at lr 1e-4, every method is ahead, but none significantly.** Pooled gains: part-aware sampling +5.3 points (p = 0.22), part zoom +3.3 (p = 0.50), both +5.3 (p = 0.26), mostly on insert peg (+8 to +12). At lr 2e-5 and 1e-5 the gap disappears or reverses (see above). So the lr 1e-4 "gain" most likely reflects the methods partly compensating for a poorly tuned recipe, not a genuine improvement.
 - **Applied zero-shot to the released weights, the methods do not help.** Part sampling −3.3 (p = 0.38) and part zoom −6.0 (p = 0.14), both not significant. [100] Zero-shot part sampling is level with the released checkpoint (+0.3, p = 1.00).
 - **Focused zoom beats random-region zoom, but there is no evidence that focusing on the *part* beats focusing on the whole object.** Pooled success: whole-object zoom 58%, part zoom 55%, random-region zoom 49%. Only object vs random is significant (+9.3, p = 0.029). Part vs random is +6.0 (p = 0.19). Part vs object is −3.3 (p = 0.54).
-- **Offline, zoom clearly lowers the position error of interaction keyframes, but this does not carry over to closed loop.** Pooled error at lr 1e-4: both 0.35 cm vs baseline 0.57 cm, with a paired bootstrap CI that excludes 0. On insert peg the error falls from 0.63 to 0.23 cm (lr 1e-4) and from 0.54 to 0.27 cm (lr 1e-5). Yet `both_lr1e5` is 17 points *worse* than `baseline_lr1e5` on insert peg in closed loop. A possible explanation: the zoom models have about twice the interaction-keyframe rotation error on insert peg (5.5° vs 2.7° at lr 1e-5). The effect also fades once region localisation is off by more than about 1 cm (see the sweeps).
-- **Cost is small.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged.
+- **Offline, zoom clearly lowers the position error of interaction keyframes, but this does not carry over to closed loop.** Pooled error at lr 1e-4: both 0.35 cm vs baseline 0.57 cm, with a paired bootstrap CI that excludes 0. On insert peg the error falls from 0.63 to 0.23 cm (lr 1e-4) and from 0.54 to 0.27 cm (lr 1e-5). Yet `both_lr1e5` is 17 points *worse* than `baseline_lr1e5` on insert peg in closed loop. Round 3 suggested the zoom models' higher insert-peg rotation error (5.5° vs 2.7° at lr 1e-5) as an explanation. Round 4 weakens this considerably: scored with the symmetries taken into account, the offline gap is 2.9° vs 2.2°. The insert-peg drop therefore remains unexplained. The effect also fades once region localisation is off by more than about 1 cm (see the sweeps).
+- **Cost is small for the oracle methods; c2f doubles it.** On an idle T4, part sampling adds 9% to the time per step, zoom adds 1% and both add 8% (1.86 → 2.01 s/step). Peak GPU memory is unchanged. The 2-pass c2f model runs the full 100-step denoising twice per step: under identical GPU sharing it took 6.51 s/step vs 3.42 s/step for one pass (1.9×; round 4, not a clean benchmark).
 
 ![success rates](figs/success_rates.png)
 
-*Figure: closed-loop success per task and variant on the 50-scene main test set (episodes 0–49), with Wilson 95% CIs. The dashed line is the released checkpoint. The 100-scene results are in the round-3 section below. Regenerate with `python partzoom/make_fig.py`.*
+*Figure: closed-loop success per task and variant on the 50-scene main test set (episodes 0–49), with Wilson 95% CIs. The dashed line is the released checkpoint. The 100-scene results are in the round-3 and round-4 sections below. Regenerate with `python partzoom/make_fig.py`.*
+
+## Round 4: symmetry-aware rotation and coarse-to-fine zoom (no oracle)
+
+Round 3 found that part sampling and part zoom with oracle regions tie with 3D Diffuser Actor. Round 4 tested two ideas that came out of it.
+1. **Is rotation really the bottleneck?** Rounds 2–3 suspected that rotation error, especially gripper yaw on insert peg, was what the zoom models' better positions could not fix. The plain quaternion metric, however, counts physically equivalent orientations as errors. `code/partzoom/sym_rot.py` re-scores the held-out offline predictions modulo those symmetries.
+2. **Can zoom work without oracle regions?** A new method, coarse-to-fine zoom (`c2f_lr1e5`), places its crops using only the current gripper pose and the model's own prediction. **It uses no oracle information at training or test time**, apart from the ground-truth next keypose that every model is trained on as its target.
+
+The scripts are `code/partzoom/tmux/r4_sym.sh`, `r4_train.sh`, `r4_eval.sh` and `r4_final.sh`.
+
+### R4.1 Symmetry-aware rotation error (offline)
+
+The raw error is the geodesic angle between the predicted and the demonstrated gripper rotation. The symmetry-aware error is the minimum of that angle over all physically equivalent demonstrated orientations: rotations about the world vertical axis by the object's symmetry (square ring and cube 4-fold, triangular prism 3-fold, star 5-fold, cylinder continuous, approximated as 72-fold; moon none; slide block none), each combined with the parallel gripper's 180° symmetry about its own approach axis. Same validation keyframes as §5 (60 episodes × 2 seeds, 520 predictions per model; interaction keyframes are `kf ≥ T/2`, 306 per model).
+
+The five models were re-run offline for this analysis because the original offline files did not store raw poses (`results/offline_sym/`). The raw-error columns therefore match `tables.md` to within 0.1°, not exactly (new diffusion samples). The `c2f` rows in `tables.md` come from these same files.
+
+Pooled over the three tasks, from `results/rotation_symmetry.md` (mean; "median" and the threshold columns use the symmetry-aware error):
+
+| model | all kf: raw → **sym** (°) | interaction kf: raw → **sym** (°) | interaction kf, sym median (°) | interaction kf sym > 10° | interaction kf sym > 20° | insert peg, interaction kf: raw → sym (°) | sort shape, interaction kf: raw → sym (°) |
+|---|---|---|---|---|---|---|---|
+| `released` | 16.1 → **3.4** | 2.4 → **2.4** | 0.9 | 5% | 1% | 2.3 → 2.3 | 3.6 → 3.4 |
+| `baseline_lr1e5` | 14.8 → **3.3** | 2.7 → **2.5** | 1.1 | 7% | 1% | 2.7 → 2.2 | 3.7 → 3.6 |
+| `both_lr1e5` (oracle) | 15.2 → **3.9** | 4.0 → **2.8** | 1.4 | 7% | 1% | 5.5 → 2.9 | 4.2 → 3.8 |
+| `c2f_lr1e5_1pass` (no oracle) | 15.4 → **3.6** | 2.4 → **2.3** | 1.0 | 4% | 1% | 1.9 → 1.9 | 3.7 → 3.5 |
+| `c2f_lr1e5` (no oracle) | 15.6 → **3.5** | 2.6 → **2.2** | 1.0 | 4% | 1% | 3.0 → 1.9 | 3.4 → 3.2 |
+
+Slide block is unaffected (0.6–0.9° interaction-keyframe error, raw and symmetry-aware alike, for every model). Per-task rows for all keyframes are in `rotation_symmetry.md`.
+
+What this implies:
+- **The 14–17° all-keyframe rotation errors were a metric artefact.** Taking symmetry into account brings them down to 3.3–3.9° for every model. This confirms the explanation offered in §5: the errors sat almost entirely on the grasp keyframe, where the ring and shapes can be picked up in several equivalent orientations.
+- **On held-out demo states, rotation accuracy is already good.** At interaction keyframes (place, insert, push) the symmetry-aware mean is 2.2–2.8°, the median is about 1°, and pooled at most 1% of predictions are more than 20° off (0% on insert peg for every model). Sort shape has the largest residual: 7–12% of its interaction keyframes are more than 10° off, against 2–8% on insert peg.
+- **The zoom models' rotation "deficit" on insert peg mostly disappears.** For `both_lr1e5` the insert-peg interaction error falls from 5.5° to 2.9°, against 2.2° for `baseline_lr1e5`. Part of the round-3 deficit consisted of symmetric-equivalent orientations. A 0.7° gap remains, and the median is 1.5° vs 1.2° (`rotation_symmetry.md`). That gap is too small to explain the 17-point closed-loop drop with any confidence.
+- **So, is rotation the bottleneck? Not in teacher-forced, single-step predictions.** Position errors there are 0.3–0.6 cm and rotation errors about 2°, yet 41–62% of insert-peg and sort-shape episodes fail, depending on model and task (100 scenes). The failures most likely arise in closed loop, from states the demos do not cover or from compounding errors, or from tolerances tighter than these average errors suggest. The large yaw errors seen by hand in closed-loop failures (§8) would be consistent with that. This analysis does not measure closed-loop rotation, so it does not rule rotation out there.
+
+### R4.2 The coarse-to-fine model
+
+- **Crops.** Two 128-px crop regions per camera, each a cube with a 6 cm half-width (`c2f_half = 0.06`): one around the current gripper position and one around a *target* point. This gives 2 regions × 4 cameras = 2048 fine tokens.
+  - In training the target is the ground-truth next keypose plus 2 cm Gaussian noise per axis. 25% of the time the gripper position is used instead, so the model also sees the first-pass setting.
+  - At inference, pass 1 centres both crops on the gripper. Pass 2 moves the target crop to pass 1's predicted keypose and predicts again, and pass 2's output is executed. `c2f_lr1e5_1pass` is the **same checkpoint**, executing pass 1's output.
+- **Gated fine cross-attention.** The coarse path is unchanged: upstream FPS over the coarse tokens and the full 4096-token cross-attention. The fine tokens go through a separate cross-attention in the prediction head, initialised as a copy of the pretrained one, and are blended in as `h + tanh(g) · (fine − h)` with a per-channel gate `g` initialised to zero. At initialisation the model is therefore exactly the released one. This was checked before training; no log of that check is in this folder.
+- **Training.** The recipe is matched to `baseline_lr1e5`: lr 1e-5, 4000 iterations, batch 4, same data. According to `hparams.json`, the only differences are the c2f settings and lr 1e-4 for the new parameters (`fine_level_embed`, `fine_cross_attn`, `fine_gate`). `baseline_lr1e5` also loads regions (`use_regions 1`), but FPS ignores them. Training took 2 h 47 min on the T4. The delta checkpoint `checkpoints/c2f_lr1e5/weights_delta.pth` was checked to rebuild `last.pth` bit for bit.
+- **Evaluation.** 100 test scenes per task (episodes 0–99, the same scenes as round 3), max 12 steps, as in §1. All 600 episodes completed, with 100 unique episodes per task and model.
+
+### R4.3 Success rate on 100 scenes per task
+
+From `results/tables_100scenes.md`; success % (successes/episodes) [Wilson 95% CI].
+
+| variant | oracle info? | insert peg | sort shape | slide block | pooled (300) |
+|---|---|---|---|---|---|
+| `released` (no fine-tuning) | no | 51 (51/100) [41–61] | 40 (40/100) [31–50] | 98 (98/100) [93–99] | 63 (189/300) [57–68] |
+| `baseline_lr1e5` (matched baseline) | no | **59** (59/100) [49–68] | 38 (38/100) [29–48] | 97 (97/100) [92–99] | **65** (194/300) [59–70] |
+| `both_lr1e5` | **yes** (part boxes) | 42 (42/100) [33–52] | **45** (45/100) [36–55] | **98** (98/100) [93–99] | 62 (185/300) [56–67] |
+| `c2f_lr1e5` (2 passes) | no | 57 (57/100) [47–66] | 41 (41/100) [32–51] | 96 (96/100) [90–98] | **65** (194/300) [59–70] |
+| `c2f_lr1e5_1pass` | no | 50 (50/100) [40–60] | 44 (44/100) [35–54] | 94 (94/100) [88–97] | 63 (188/300) [57–68] |
+
+**By episode half** (computed from the rollout files; pooled successes out of 150):
+
+| variant | episodes 0–49 (main tables) | episodes 50–99 | episodes 0–99 |
+|---|---|---|---|
+| `baseline_lr1e5` | 65% (97) | 65% (97) | 65% (194/300) |
+| `c2f_lr1e5` | 60% (90) | 69% (104) | 65% (194/300) |
+| `c2f_lr1e5_1pass` | 65% (97) | 61% (91) | 63% (188/300) |
+
+The halves disagree again. On the main 50-scene set, 2-pass c2f is 7 episodes behind its baseline and the 1-pass version ties it. On episodes 50–99, 2-pass c2f is 7 ahead. Only the 300-episode numbers should be read.
+
+**Paired tests** (exact two-sided McNemar on the same 100 scenes per task, `tables_100scenes.md`; Δ in points, w/l = wins/losses):
+
+| variant | reference | insert peg Δ (w/l, p) | sort shape Δ (w/l, p) | slide block Δ (w/l, p) | **pooled Δ (w/l, p)** |
+|---|---|---|---|---|---|
+| `c2f_lr1e5` | `baseline_lr1e5` (matched) | −2.0 (14/16, 0.856) | +3.0 (13/10, 0.678) | −1.0 (1/2, 1.000) | **0.0** (28/28, 1.000) |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` (matched) | −9.0 (10/19, 0.136) | +6.0 (15/9, 0.307) | −3.0 (2/5, 0.453) | **−2.0** (27/33, 0.519) |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` (2nd pass) | +7.0 (16/9, 0.230) | −3.0 (6/9, 0.607) | +2.0 (4/2, 0.688) | **+2.0** (26/20, 0.461) |
+| `c2f_lr1e5` | `released` | +6.0 (21/15, 0.405) | +1.0 (9/8, 1.000) | −2.0 (1/3, 0.625) | **+1.7** (31/26, 0.597) |
+| `c2f_lr1e5` | `both_lr1e5` (oracle) | +15.0 (29/14, 0.032 †) | −4.0 (8/12, 0.503) | −2.0 (2/4, 0.688) | **+3.0** (39/30, 0.336) |
+
+† Round 4 adds 20 tests (5 comparisons × 3 tasks + pooled), bringing `tables_100scenes.md` to 56. The one nominal p < 0.05 among the 20 is c2f vs the *oracle* `both_lr1e5` on insert peg (p = 0.032). It does not survive Holm over the 20 round-4 tests (adjusted p = 0.64). It reflects `both_lr1e5`'s known insert-peg weakness (R3.2), not a gain of c2f over the FPS baseline: c2f is −2 against `baseline_lr1e5` on insert peg.
+
+The main 50-scene tables (`tables.md`, §2) also list c2f against the lr 1e-4 `baseline`: +8.7 (p = 0.029) for 2 passes and +13.3 (p < 0.001) for 1 pass. **Those are not matched comparisons** (lr 1e-4 vs lr 1e-5). The lr 1e-5 FPS baseline itself is +13.3 over that baseline (p = 0.003), so these numbers say nothing about the method.
+
+### R4.4 Offline position and rotation errors
+
+Val set, 520 keyframe predictions per model (`tables.md`, offline section; rotation here is the raw metric, see R4.1 for the symmetry-aware version):
+
+| variant | oracle info? | pos err cm (all kf) | rot err ° (all kf) | pos err cm (interaction kf) | rot err ° (interaction kf) | insert-peg pos err cm (interaction kf) | pos < 1 cm | gripper acc |
+|---|---|---|---|---|---|---|---|---|
+| `released` | no | 0.44 | 16.1 | 0.58 | 2.4 | 0.71 | 96% | 99% |
+| `baseline_lr1e5` | no | 0.32 | 14.8 | 0.40 | 2.7 | 0.54 | 97% | 99% |
+| `both_lr1e5` | yes | 0.29 | 15.2 | 0.33 | 4.0 | **0.27** | 96% | 99% |
+| `c2f_lr1e5` | no | **0.28** | 15.6 | **0.33** | 2.6 | 0.44 | 97% | 99% |
+| `c2f_lr1e5_1pass` | no | **0.28** | 15.4 | **0.33** | 2.4 | 0.44 | 97% | 99% |
+
+Paired bootstrap differences in position error (cm, 95% CI over val episodes; `tables_extra.md`; `*` = CI excludes 0):
+
+| variant − reference | all keyframes | interaction keyframes |
+|---|---|---|
+| `c2f_lr1e5` − `baseline_lr1e5` | −0.04 [−0.13, +0.05] | −0.07 [−0.21, +0.08] |
+| `c2f_lr1e5_1pass` − `baseline_lr1e5` | −0.04 [−0.13, +0.05] | −0.07 [−0.22, +0.08] |
+| `c2f_lr1e5` − `c2f_lr1e5_1pass` | −0.00 [−0.01, +0.01] | +0.00 [−0.01, +0.01] |
+| `c2f_lr1e5` − `released` | **−0.15 [−0.33, −0.03]** * | **−0.25 [−0.55, −0.04]** * |
+| `c2f_lr1e5` − `both_lr1e5` | −0.00 [−0.07, +0.10] | +0.00 [−0.10, +0.19] |
+
+Training-time validation at the final iteration (`tables.md`, val): `c2f_lr1e5` 3.0 mm final-keypose error (97.7% < 1 cm), against 5.0 mm (94.9%) for `baseline_lr1e5` and 2.7 mm (97.8%) for `both_lr1e5`.
+
+How to read these:
+- **Pooled, c2f is as accurate offline as the oracle part-zoom model** (0.28 / 0.33 cm vs 0.29 / 0.33 cm), without using part boxes. On insert-peg interaction keyframes the oracle model is still better (0.27 vs 0.44 cm).
+- **Against its matched baseline the gain is small and not significant** (−0.04 / −0.07 cm, CIs include 0). It is the same size as `both_lr1e5`'s gain over that baseline (R3.3), and like that gain it does not show up in closed loop.
+- **The second pass does nothing measurable offline.** Its position error is identical to the first pass's to within ±0.01 cm. Per keyframe, the 2-pass and 1-pass predicted positions differ by a median of 0.05 cm (mean 0.08, 90th percentile 0.19), against a mean of 0.23 cm between `c2f_lr1e5` and `baseline_lr1e5` (computed from `results/offline_sym/`).
+- **The fine path is nearly closed.** In the final checkpoint, |tanh(g)| averages 0.0037 over the 120 gate channels (maximum 0.020; read from `checkpoints/c2f_lr1e5`). The gate started at 0 and its parameters were trained at lr 1e-4 for 4000 iterations, yet it stayed within 2% of closed. That fits the near-identical 1-pass and 2-pass predictions. It also means the small offline difference from `baseline_lr1e5` cannot be attributed to the fine tokens: the rest of the network was trained separately, and with one seed per variant, run-to-run variation of that size is not measured. An evaluation with the gate forced to 0 would settle this; it was not run.
+- Crop statistics in the rollouts (last pass, averaged over steps): 2048 fine tokens, 78% of crop pixels valid, 2.0× mean magnification (1-pass: 81%, 1.95×).
+
+### R4.5 Inference cost
+
+Each c2f pass is a full 100-step denoising with its own crop encoding, so 2 passes cost about twice as much per step. **No clean benchmark was run for c2f.** The only timings are the per-step wall-clock times logged during the rollouts (`infer_time_mean`, computed from the rollout files). The two c2f evaluations shared the T4 with each other, so only overlapping periods can be compared:
+
+| run | conditions | s/step |
+|---|---|---|
+| `c2f_lr1e5_1pass`, all tasks | sharing the GPU with the 2-pass eval throughout | 3.42 / 3.20 / 3.15 (peg / shape / block) |
+| `c2f_lr1e5`, insert peg | sharing the GPU with the 1-pass eval throughout | **6.51** |
+| `c2f_lr1e5`, slide block | alone on the GPU (after the 1-pass eval finished) | 3.88 |
+
+- **On insert peg, where both runs shared the GPU the whole time, 2 passes take 1.9× as long as 1 pass** (6.51 vs 3.42 s/step).
+- Alone on the GPU, 2-pass c2f ran at 3.88 s/step. For comparison, the clean FPS benchmark is 1.86 s/step (§9), a ratio of 2.1×, though the conditions differ: rollout vs benchmark, and different weights and tasks.
+- Mean steps per episode are unchanged (`tables.md`, fail section: 5.00 / 5.10 / 3.11 steps to success), so the cost per episode also roughly doubles.
+
+### R4.6 Conclusion
+
+- **Symmetry-aware rotation:** the alarming 15° rotation errors were a metric artefact. Single-step rotation on held-out demo states is accurate (about 2° mean, 1° median at interaction keyframes) for every model, and the oracle zoom models' insert-peg rotation deficit shrinks to 0.7°. Offline single-step rotation is therefore not the bottleneck. Whatever makes 41–62% of insert-peg and sort-shape episodes fail is not visible in these offline metrics, and most likely arises in closed loop.
+- **Coarse-to-fine zoom without oracle regions:** it ties its matched baseline exactly on 300 paired episodes (194 vs 194, 28/28), ties the released checkpoint (+1.7, p = 0.60), and the second pass adds nothing significant (+2.0, p = 0.46) at about twice the inference time. Offline it matches the oracle part-zoom model's pooled accuracy, but not its insert-peg accuracy. It also does not suffer that model's insert-peg drop.
+- The main reason it neither helps nor hurts is probably that **the model learned to almost ignore the fine tokens**: the gate stayed below 0.02. As trained here, c2f is effectively `baseline_lr1e5`. This round therefore does not show that non-oracle zoom cannot help. It shows that this gated design, trained with this recipe, did not learn to use the zoom.
+- Taken together with rounds 1–3, nothing tested so far, with or without oracle information, beats the released checkpoint or a gently fine-tuned FPS baseline in closed loop on these three tasks.
 
 ## Round 3: 100 test scenes and lr 1e-5
 
@@ -150,7 +284,7 @@ Training-time validation at the final iteration: `baseline_lr1e5` 5.0 mm final-k
 What the lr 1e-5 pair shows:
 - **The gentler baseline is the most accurate FPS model offline** (0.32 / 0.40 cm), and it has the lowest interaction-keyframe rotation error of any fine-tuned model (2.7°). In closed loop it also has the highest insert-peg success of the six models evaluated on 100 scenes (59%; +8 vs released, p = 0.24).
 - **`both_lr1e5` has the lowest all-keyframe position error of any model (0.29 cm)**, and its error is significantly lower than the released checkpoint's, but only just. Its advantage over its own baseline is small and not significant (−0.04 / −0.07 cm). On insert-peg interaction keyframes it still halves the position error (0.27 vs 0.54 cm).
-- **Offline position accuracy and closed-loop success point in opposite directions on insert peg.** The zoom model is twice as accurate in position there, yet 17 points worse in closed loop on 100 scenes. Its insert-peg interaction rotation error is twice the baseline's (5.5° vs 2.7°), and the same pattern holds at lr 2e-5 (5.5° vs 4.0°) and lr 1e-4 (3.4° vs 2.3°, `tables.md`). Together with the yaw failures seen in §8, this suggests insertion fails on rotation, not position, and that the zoom tokens trade some rotation accuracy for position accuracy. **This is a hypothesis; round 3 did not test it.**
+- **Offline position accuracy and closed-loop success point in opposite directions on insert peg.** The zoom model is twice as accurate in position there, yet 17 points worse in closed loop on 100 scenes. Its insert-peg interaction rotation error is twice the baseline's (5.5° vs 2.7°), and the same pattern holds at lr 2e-5 (5.5° vs 4.0°) and lr 1e-4 (3.4° vs 2.3°, `tables.md`). Together with the yaw failures seen in §8, this suggests insertion fails on rotation, not position, and that the zoom tokens trade some rotation accuracy for position accuracy. **This is a hypothesis; round 3 did not test it.** *Round 4 tested it offline (R4.1): symmetry-aware, the insert-peg gap is 2.9° vs 2.2°, so the offline evidence for it is weak.*
 
 ### R3.4 What round 3 changes in the round 1–2 conclusions
 
@@ -162,7 +296,7 @@ What the lr 1e-5 pair shows:
 
 ## 1. Protocol
 
-**Test scenes.** The main tables use 50 fixed scenes per task (`data/seeds/test`, episodes 0–49), 150 in total. Every variant runs on exactly the same scenes, restored with `reset_to_demo`. In round 3, six variants were evaluated on episodes 0–99 of the same seed set (100 scenes per task). Those results are in the round-3 section, and their first half is identical to the main tables.
+**Test scenes.** The main tables use 50 fixed scenes per task (`data/seeds/test`, episodes 0–49), 150 in total. Every variant runs on exactly the same scenes, restored with `reset_to_demo`. In round 3, six variants were evaluated on episodes 0–99 of the same seed set (100 scenes per task), and in round 4 two more (`c2f_lr1e5`, `c2f_lr1e5_1pass`). Those results are in the round-3 and round-4 sections, and their first half is identical to the main tables.
 
 **Closed loop.** At each step the model predicts the next keypose with 100 denoising steps. The controller is RLBench `EndEffectorPoseViaPlanning` without collision checking and with up to 2 planning tries per step. This mirrors upstream `online_evaluation_rlbench/evaluate_policy.py`. An episode ends when the task's success condition fires or after **12 steps**.
 - Upstream uses 25 steps. In a 25-step run of the released checkpoint on insert peg, every success happened by step 6, so 12 steps changes no outcome and halves the evaluation cost.
@@ -184,12 +318,13 @@ What the lr 1e-5 pair shows:
 | `baseline_lr2e5`, `both_lr2e5` | fine-tuned, lr 2e-5 | FPS / both |
 | `baseline_lr1e5`, `both_lr1e5` | fine-tuned, lr 1e-5 (round 3) | FPS / both |
 | `zoom_object`, `zoom_random` | fine-tuned, lr 1e-4 | zoom around the whole object / a random region of the same size (secondary controls) |
+| `c2f_lr1e5`, `c2f_lr1e5_1pass` | fine-tuned, lr 1e-5, new parameters at lr 1e-4 (round 4) | 819 FPS coarse tokens (upstream), plus 2048 fine tokens from crops at the gripper and at the predicted keypose, read through a separate gated cross-attention. **No oracle regions.** 2 passes / 1 pass at inference, same checkpoint (R4.2) |
 
 **Statistics.**
 - Success-rate intervals are Wilson 95% intervals.
 - Variant-to-variant comparisons are **paired** (same scenes) and use the exact two-sided McNemar test on discordant episodes. *wins* = scenes only the variant solved; *losses* = scenes only the reference solved.
 - With n = 50 per task, a difference has to be about 15–20 points to reach p < 0.05 on one task. The pooled 150-episode test is the more sensitive one. In the round-3 100-scene comparisons, the pooled test uses 300 paired episodes.
-- No correction for multiple comparisons is applied unless stated. Rounds 1–2 report about 75 paired tests (per task and pooled). Round 3 adds 36 on 100 scenes plus 20 for the lr 1e-5 pair on 50 scenes, about 130 in total. Even if no true differences existed, about 6 nominal p < 0.05 results would be expected by chance. Read isolated per-task "significant" results with that in mind. The round-3 section applies Holm and Bonferroni corrections to its one nominally significant result.
+- No correction for multiple comparisons is applied unless stated. Rounds 1–2 report about 75 paired tests (per task and pooled). Round 3 adds 36 on 100 scenes plus 20 for the lr 1e-5 pair on 50 scenes, and round 4 adds 20 on 100 scenes, about 150 in total. Even if no true differences existed, about 7 nominal p < 0.05 results would be expected by chance. Read isolated per-task "significant" results with that in mind. The round-3 and round-4 sections apply Holm (and, in round 3, Bonferroni) corrections to their one nominally significant result each.
 
 ## 2. Main result: success rate (50 scenes per task)
 
@@ -208,6 +343,8 @@ Values are success % (successes/episodes) [Wilson 95% CI], on test episodes 0–
 | `both_lr2e5` | 42 (21/50) [29–56] | **50** (25/50) [37–63] | 98 (49/50) [90–100] | 63 (95/150) [55–71] | 63.3 |
 | `baseline_lr1e5` (round 3) | **56** (28/50) [42–69] | 44 (22/50) [31–58] | 94 (47/50) [84–98] | 65 (97/150) [57–72] | 64.7 |
 | `both_lr1e5` (round 3) | 40 (20/50) [28–54] | 46 (23/50) [33–60] | 98 (49/50) [90–100] | 61 (92/150) [53–69] | 61.3 |
+| `c2f_lr1e5` (round 4, no oracle) | 48 (24/50) [35–61] | 40 (20/50) [28–54] | 92 (46/50) [81–97] | 60 (90/150) [52–67] | 60.0 |
+| `c2f_lr1e5_1pass` (round 4, no oracle) | 54 (27/50) [40–67] | 48 (24/50) [35–61] | 92 (46/50) [81–97] | 65 (97/150) [57–72] | 64.7 |
 | `zoom_object` | 44 (22/50) [31–58] | 38 (19/50) [26–52] | 92 (46/50) [81–97] | 58 (87/150) [50–66] | 58.0 |
 | `zoom_random` | 24 (12/50) [14–37] | 26 (13/50) [16–40] | 96 (48/50) [87–99] | 49 (73/150) [41–57] | 48.7 |
 
@@ -303,7 +440,9 @@ Pooled over the three tasks:
 | `baseline_lr2e5` | 0.38 | 15.3 | 0.49 | 3.1 | 0.74 | 96% | 99% |
 | `both_lr2e5` | 0.33 | 15.9 | **0.33** | 4.0 | 0.27 | 96% | 99% |
 | `baseline_lr1e5` | 0.32 | 14.8 | 0.40 | 2.7 | 0.54 | 97% | 99% |
-| `both_lr1e5` | **0.29** | 15.2 | **0.33** | 4.0 | 0.27 | 96% | 99% |
+| `both_lr1e5` | 0.29 | 15.2 | **0.33** | 4.0 | 0.27 | 96% | 99% |
+| `c2f_lr1e5` (round 4, no oracle) | **0.28** | 15.6 | **0.33** | 2.6 | 0.44 | 97% | 99% |
+| `c2f_lr1e5_1pass` (round 4, no oracle) | **0.28** | 15.4 | **0.33** | 2.4 | 0.44 | 97% | 99% |
 | `zoom_object` | 0.42 | 14.5 | 0.43 | 3.5 | 0.37 | 95% | 99% |
 | `zoom_random` | 0.57 | 14.9 | 0.71 | 3.5 | 0.74 | 93% | 98% |
 
@@ -326,7 +465,7 @@ Paired differences in position error (cm), with 95% CIs from an episode-level bo
 How to read these:
 - **Zoom reduces position error where the proposal predicts it should.** On insert-peg interaction keyframes, error falls from 0.63 cm (baseline) to 0.30 (zoom) and 0.23 (both). It is 0.27 for `both_lr2e5` vs 0.74 for `baseline_lr2e5`, and 0.27 for `both_lr1e5` vs 0.54 for `baseline_lr1e5`. Pooled, only `both` vs `baseline`, `both_lr2e5` vs `released` and `both_lr1e5` vs `released` have CIs that exclude 0, and only just. The gentler lr 1e-5 baseline closes much of the pooled gap by itself: `both_lr1e5` − `baseline_lr1e5` is only −0.04 / −0.07 cm, not significant.
 - **Part-aware sampling alone does not improve offline accuracy**, although it is ahead in closed loop at lr 1e-4.
-- **Rotation is not improved.** Interaction-keyframe rotation error is 2.4° for the released model and 2.7–4.0° for every fine-tuned model. The lowest is `baseline_lr1e5` (2.7°), and the zoom variants are among the highest. On insert peg the zoom models are consistently worse than their matched FPS baselines at interaction keyframes: 3.4° vs 2.3° (lr 1e-4), 5.5° vs 4.0° (lr 2e-5) and 5.5° vs 2.7° (lr 1e-5) (`tables.md`, offline section). The large all-keyframe rotation errors (14–17°) come almost entirely from the first keyframe, the grasp: in the variants checked (`released`, `baseline`, `both`), its mean error is 74–114° on insert peg and sort shape, while every later keyframe averages ≤ 11°. This most likely reflects the 90° symmetry of the ring and shapes, which the quaternion metric does not account for. It should not be read as a real 15° error.
+- **Rotation is not improved.** Interaction-keyframe rotation error is 2.4° for the released model and 2.7–4.0° for every fine-tuned model. The lowest is `baseline_lr1e5` (2.7°), and the zoom variants are among the highest. On insert peg the zoom models are consistently worse than their matched FPS baselines at interaction keyframes: 3.4° vs 2.3° (lr 1e-4), 5.5° vs 4.0° (lr 2e-5) and 5.5° vs 2.7° (lr 1e-5) (`tables.md`, offline section). The large all-keyframe rotation errors (14–17°) come almost entirely from the first keyframe, the grasp: in the variants checked (`released`, `baseline`, `both`), its mean error is 74–114° on insert peg and sort shape, while every later keyframe averages ≤ 11°. This most likely reflects the 90° symmetry of the ring and shapes, which the quaternion metric does not account for. It should not be read as a real 15° error. **Round 4 confirmed this** (R4.1): symmetry-aware, the all-keyframe error is 3.3–3.9°, and the insert-peg interaction-keyframe gap between `both_lr1e5` and `baseline_lr1e5` shrinks from 5.5° vs 2.7° to 2.9° vs 2.2°.
 - **The offline gains do not carry over to closed loop.** `both` has the lowest offline error at lr 1e-4 but is only +5 points (n.s.) in closed loop. `both_lr2e5` and `both_lr1e5` are the most accurate models offline at interaction keyframes (0.33 cm each), yet both trail the released checkpoint on insert peg: 42% and 40% vs 56% here, and 40% and 42% vs 51% on 100 scenes. On 100 scenes `both_lr1e5` is also 17 points below its own baseline on insert peg, although its insert-peg position error is half the baseline's.
 
 **Training-time validation** (8 val batches at the final iteration, from `logs/train_<name>.log`) is noisy. Over the four checkpoints, the baseline's final-keypose error ranged from 5.5 to 9.3 mm, so it is shown only for completeness.
@@ -439,12 +578,14 @@ No effect on accuracy.
 | `both_lr2e5` | 21 / 27 / 2 | 25 / 25 / 0 | 49 / 1 / 0 | 5.00 / 5.04 / 3.22 |
 | `baseline_lr1e5` | 28 / 22 / 0 | 22 / 27 / 1 | 47 / 3 / 0 | 5.00 / 5.27 / 3.17 |
 | `both_lr1e5` | 20 / 30 / 0 | 23 / 27 / 0 | 49 / 1 / 0 | 5.00 / 5.04 / 3.22 |
+| `c2f_lr1e5` (round 4) | 24 / 26 / 0 | 20 / 30 / 0 | 46 / 4 / 0 | 5.00 / 5.10 / 3.11 |
+| `c2f_lr1e5_1pass` (round 4) | 27 / 22 / 1 | 24 / 26 / 0 | 46 / 4 / 0 | 5.00 / 5.04 / 3.11 |
 | `zoom_object` | 22 / 28 / 0 | 19 / 31 / 0 | 46 / 4 / 0 | 5.00 / 5.26 / 3.11 |
 | `zoom_random` | 12 / 37 / 1 | 13 / 37 / 0 | 48 / 2 / 0 | 5.00 / 4.92 / 3.19 |
 
-Almost every failure is a timeout: the arm reaches every predicted pose, but the poses are not accurate enough for the insertion or placement to register. On episodes 0–49 there are 10 planner errors out of 1950 episodes (13 variants × 150): 9 on insert peg and 1 on sort shape (`baseline_lr1e5`). On episodes 50–99 the round-3 variants add one more, for `both_lr2e5` on insert peg (3 in total over 100 scenes). Successful episodes take the same number of steps in every variant, so the methods change *whether* the task succeeds, not how quickly.
+Almost every failure is a timeout: the arm reaches every predicted pose, but the poses are not accurate enough for the insertion or placement to register. On episodes 0–49 there are 11 planner errors out of 2250 episodes (15 variants × 150): 10 on insert peg and 1 on sort shape (`baseline_lr1e5`). On episodes 50–99 the round-3 variants add one more, for `both_lr2e5` on insert peg (3 in total over 100 scenes), and the round-4 variants add none. Successful episodes take the same number of steps in every variant, so the methods change *whether* the task succeeds, not how quickly.
 
-In the released checkpoint's insert-peg smoke-test failures we inspected by hand, the grasp position was right to within about 2 mm but the gripper yaw was about 50° off relative to the ring. That yaw error is the fine-geometry error the methods target. Consistent with §5, zoom improves position but not rotation, which may explain why the offline gains do not show up as successes.
+In the released checkpoint's insert-peg smoke-test failures we inspected by hand, the grasp position was right to within about 2 mm but the gripper yaw was about 50° off relative to the ring. That yaw error is the fine-geometry error the methods target. Consistent with §5, zoom improves position but not rotation, which may explain why the offline gains do not show up as successes. Round 4 (R4.1) found that, once symmetry is accounted for, offline rotation errors are small for every model (about 2° at interaction keyframes), so this explanation holds at most for closed-loop states, which the offline metric does not cover.
 
 ## 9. Inference cost (clean benchmark)
 
@@ -460,6 +601,7 @@ The benchmark ran on an idle T4 at batch 1 with the released weights, on one ins
 - Part sampling adds two subset-FPS passes. Zoom adds one backbone pass over 8 crops of 128 × 128, about 50% of the full-image pixels, once per step rather than once per denoising step. That is why zoom is nearly free.
 - Peak allocated memory is the same in every configuration, to within 1 MiB. At batch 1 it is set by the weights and the full-image encoding, and the crop pass is smaller than that.
 - The per-step times recorded during the rollouts (5–6.5 s) are inflated because a training job shared the GPU. Use the clean numbers above.
+- The round-4 `c2f` models were not benchmarked here. Two passes run the full denoising twice per step: in the rollouts, under identical GPU sharing, 2 passes took 1.9× as long as 1 pass (R4.5).
 
 ## 10. Discussion
 
@@ -469,30 +611,34 @@ The benchmark ran on an idle T4 at batch 1 with the released weights, on one ins
 - *Against the released checkpoint*, nothing is better. On 100 scenes every configuration tested is within 2 points of it (pooled p ≥ 0.60). The nominal leader is `baseline_lr1e5` (+1.7). Of the two method models, `both_lr2e5` (−1.7) and `both_lr1e5` (−1.3) are ahead on sort shape (+6, +5) and behind on insert peg (−11, −9).
 - *Zero-shot* application to the released weights does not help (−3.3 and −6.0 on 50 scenes, n.s.; part sampling +0.3 on 100 scenes).
 
-**Best configuration overall:** no configuration beats the **released checkpoint** (65%, 98/150 on 50 scenes; 63%, 189/300 on 100 scenes). On 100 scenes it is statistically tied with `baseline_lr1e5` (65%), `baseline_lr2e5` (63%), `released_part` (63%), `both_lr1e5` (62%) and `both_lr2e5` (61%). Round 2 named `both_lr2e5` the best fine-tuned model (63% on 50 scenes). On 100 scenes it ranks last of these six, and the nominally best fine-tuned model is the plain FPS baseline at lr 1e-5. None of these orderings is significant. The method models are the most accurate offline at interaction keyframes (0.33 cm vs 0.58 cm for the released model), but that **does not translate into closed-loop success**.
+**Best configuration overall:** no configuration beats the **released checkpoint** (65%, 98/150 on 50 scenes; 63%, 189/300 on 100 scenes). On 100 scenes it is statistically tied with `baseline_lr1e5` (65%), `c2f_lr1e5` (65%, round 4, no oracle), `baseline_lr2e5` (63%), `released_part` (63%), `c2f_lr1e5_1pass` (63%), `both_lr1e5` (62%) and `both_lr2e5` (61%). Round 2 named `both_lr2e5` the best fine-tuned model (63% on 50 scenes). On 100 scenes it ranks last of these six, and the nominally best fine-tuned model is the plain FPS baseline at lr 1e-5. None of these orderings is significant. The method models are the most accurate offline at interaction keyframes (0.33 cm vs 0.58 cm for the released model), but that **does not translate into closed-loop success**.
 
 **The fine-tuning regression.** Fine-tuning the 18-task released model on 300 demos of 3 tasks at lr 1e-4 and batch 4 costs 14 points (p = 0.001), almost all on insert peg (56% → 26%). Lowering the learning rate removes it for the FPS baseline. `baseline_lr2e5` is +10 over `baseline` (p = 0.008, 50 scenes), and on 100 scenes it ties the released checkpoint (0.0), including on insert peg (+2). `baseline_lr1e5` is +1.7 pooled and +8 on insert peg (n.s.). Round 2's estimate of a −4 residual regression on 50 scenes came mostly from episodes 0–49 favouring the released checkpoint (R3.1). The methods' lr 1e-4 "gain" was therefore most likely recovered regression rather than a real improvement: with a poorly tuned recipe, the methods may have acted partly as a regulariser. With a gentle recipe they do not help, and on insert peg they appear to hurt.
 
 **Does the part matter?** Zoom that looks at the task-relevant area beats zoom at random locations, both offline (significant) and in closed loop (object vs random significant; part vs random not). Part-level crops do no better than whole-object crops, in closed loop or offline. The data therefore support "spend fine tokens on the relevant object". They do not support "spend them on the relevant *part*".
 
 **Offline vs closed loop.** Zoom consistently and substantially lowers position error at interaction keyframes, roughly halving it on insert peg. That gain does not show up as more successes; at low learning rates, insert peg success actually goes *down*. Two likely reasons, neither tested directly:
-- Rotation error, the dominant failure mode on insert peg, does not improve. It is higher for the zoom models than for their matched FPS baselines (insert-peg interaction keyframes: 5.5° vs 2.7° at lr 1e-5).
+- Rotation error, the dominant failure mode on insert peg, does not improve. It is higher for the zoom models than for their matched FPS baselines (insert-peg interaction keyframes: 5.5° vs 2.7° at lr 1e-5). *Round 4 update:* most of that gap is symmetry-equivalent orientations; scored with symmetry it is 2.9° vs 2.2° (R4.1). Offline, this reason is now weak.
 - The remaining position errors (about 0.3–0.6 cm) may already be below what matters for these tasks.
 
 Round 3 rules out a third explanation offered in round 2, that the sample size was too small. With 100 scenes per task the pooled matched-pair estimates are −1.7 and −3.0, not a hidden positive effect.
 
+**Without oracle regions (round 4).** Coarse-to-fine zoom centred on the gripper and on the model's own prediction ties its matched baseline exactly (194 vs 194 of 300). Its gate stayed nearly closed, so this tests a design that did not learn to use its zoom, rather than non-oracle zoom in general (R4.6).
+
 **Limitations.**
 - **Oracle regions.** All part, zoom and both results use ground-truth boxes from the simulator, which is privileged information a real robot does not have. The noise sweep shows that zoom's offline gain survives about 1 cm of localisation error, halves at 2 cm and reverses at 4 cm. A real part detector would need to localise parts to within about 1–2 cm.
-- **n = 50 scenes per task for most variants.** Per-task differences under about 15–20 points cannot be resolved at n = 50. Six variants have 100 scenes per task (round 3), which narrows the pooled CIs to about ±5–6 points. With about 130 uncorrected tests in total, a few nominal p < 0.05 results are expected by chance. The lr 1e-4 variants, zoom controls and zero-shot zoom were not extended to 100 scenes.
+- **n = 50 scenes per task for most variants.** Per-task differences under about 15–20 points cannot be resolved at n = 50. Eight variants have 100 scenes per task (rounds 3 and 4), which narrows the pooled CIs to about ±5–6 points. With about 150 uncorrected tests in total, a few nominal p < 0.05 results are expected by chance. The lr 1e-4 variants, zoom controls and zero-shot zoom were not extended to 100 scenes.
 - **One training seed per variant.** Seed-to-seed variance in fine-tuning is not measured, and could well be as large as the method effects reported here: the lr 1e-4 vs lr 2e-5 baselines alone differ by 10 points. The insert-peg drop for part sampling + zoom appears with two separately trained models (lr 2e-5 and lr 1e-5), which makes a single unlucky seed a less likely explanation, but it is not ruled out.
 - **Short fine-tuning.** 4000 iterations at batch 4 is about 16k episode samples, far less than the released model's training. Three learning rates were tried (1e-4, 2e-5, 1e-5), and `last.pth` is always used.
 - **Three tasks only.** Slide block is at ceiling for every variant and contributes little signal.
-- **Offline metrics.** The validation set is small (60 episodes), and the rotation metric is not symmetry-aware (§5).
+- **Offline metrics.** The validation set is small (60 episodes). The rotation metric in §5 and `tables.md` is not symmetry-aware; the symmetry-aware version (R4.1) exists for five models only. All offline metrics are teacher-forced on demo states and do not measure closed-loop errors.
+- **c2f was tried in one configuration.** One crop size (6 cm half-width), one gate design, one recipe and one seed. The gate barely opened (R4.4), and no gate-ablation or longer-training run was done, so the result is about this design and recipe, not about non-oracle zoom in general.
 
 ## 11. Where the numbers come from
 
 - `results/tables.md`: success, paired tests against `baseline` and `released`, failure types, rollout token statistics, training validation and offline errors. Built by `python partzoom/make_package.py`.
 - `results/tables_extra.md`: the lr 2e-5, lr 1e-5 and zoom-control paired tests, offline token retention, offline bootstrap CIs, sweeps and the benchmark. Built by `python partzoom/extra_tables.py`, run after `make_package.py`.
-- `results/tables_100scenes.md`: round 3, success on 100 scenes per task (episodes 0–99) and the paired McNemar tests on them. Built by `python partzoom/ext_tables.py`.
+- `results/tables_100scenes.md`: rounds 3–4, success on 100 scenes per task (episodes 0–99) and the paired McNemar tests on them. Built by `python partzoom/ext_tables.py`.
+- `results/rotation_symmetry.md`: round 4, raw vs symmetry-aware rotation errors, built by `python partzoom/sym_rot.py results/offline_sym/{released,baseline_lr1e5,both_lr1e5,c2f_lr1e5_1pass,c2f_lr1e5}.json`. `results/offline_sym/` holds the offline re-runs with raw predicted and demonstrated poses.
 - `figs/success_rates.png`: 50-scene success rates, built by `python partzoom/make_fig.py`.
-- Raw data: `results/rollouts/<variant>/<task>.jsonl` (one line per episode) and `results/offline/<name>.json` (one row per val keyframe and seed). The main tables read only episodes 0–49 (`analyze.load_rollouts` defaults to `episodes=(0, 50)`), even for variants whose files contain episodes 0–99. The exact commands are in `code/partzoom/pipeline*.sh`, `code/partzoom/tmux/eval_worker.sh` and, for round 3, `code/partzoom/tmux/r3_train.sh`, `r3_eval.sh` and `r3_final.sh`. `logs/pipeline.log` is the timeline.
+- Raw data: `results/rollouts/<variant>/<task>.jsonl` (one line per episode) and `results/offline/<name>.json` (one row per val keyframe and seed). The main tables read only episodes 0–49 (`analyze.load_rollouts` defaults to `episodes=(0, 50)`), even for variants whose files contain episodes 0–99. The exact commands are in `code/partzoom/pipeline*.sh`, `code/partzoom/tmux/eval_worker.sh` and, for rounds 3 and 4, `code/partzoom/tmux/r3_*.sh` and `r4_*.sh` (`r4_sym.sh`, `r4_train.sh`, `r4_eval.sh`, `r4_final.sh`). `logs/pipeline.log` is the timeline.

@@ -33,6 +33,12 @@ class Arguments(BaseArguments):
     region_source: str = 'part'      # part | object | random
     init_weights: Optional[Path] = None
     use_regions: int = 1
+    c2f: int = 0
+    c2f_half: float = 0.06
+    c2f_noise: float = 0.02
+    c2f_pgrip: float = 0.25
+    c2f_passes: int = 2
+    new_param_lr: float = 0.0     # >0: separate lr for newly added parameters
 
 
 def random_regions(regions, bounds):
@@ -157,7 +163,9 @@ class PartZoomTrainTester(TrainTester):
             lang_enhanced=bool(a.lang_enhanced),
             token_mode=a.token_mode, zoom=bool(a.zoom),
             zoom_tokens=a.zoom_tokens, rel_cap=a.rel_cap,
-            crop_size=a.crop_size, crop_margin=a.crop_margin)
+            crop_size=a.crop_size, crop_margin=a.crop_margin,
+            c2f=bool(a.c2f), c2f_half=a.c2f_half, c2f_noise=a.c2f_noise,
+            c2f_pgrip=a.c2f_pgrip, c2f_passes=a.c2f_passes)
         if a.init_weights is not None:
             missing, unexpected = load_released_weights(model, a.init_weights)
             print("init from", a.init_weights, "missing:", missing,
@@ -221,6 +229,23 @@ class PartZoomTrainTester(TrainTester):
                 f"{k}={v:.4f}" for k, v in vals.items()), flush=True)
         # lower is better: final keypose position error
         return vals.get('pos_l2_final')
+
+    def get_optimizer(self, model):
+        a = self.args
+        if a.new_param_lr <= 0:
+            return super().get_optimizer(model)
+        new_keys = PartZoomDiffuserActor.NEW_PARAM_KEYS
+        no_decay = ["bias", "LayerNorm.weight", "LayerNorm.bias"]
+        groups = {(n, d): {"params": [], "weight_decay": d and 5e-4 or 0.0,
+                           "lr": a.new_param_lr if n else a.lr}
+                  for n in (True, False) for d in (True, False)}
+        n_new = 0
+        for name, p in model.named_parameters():
+            is_new = any(k in name for k in new_keys)
+            n_new += p.numel() if is_new else 0
+            groups[(is_new, not any(nd in name for nd in no_decay))]["params"].append(p)
+        print(f"optimizer: {n_new} new params at lr {a.new_param_lr}, rest at {a.lr}")
+        return torch.optim.AdamW([g for g in groups.values() if g["params"]])
 
     def get_loaders(self, collate_fn=None):
         return super().get_loaders(collate)

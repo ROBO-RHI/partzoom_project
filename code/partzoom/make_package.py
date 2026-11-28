@@ -30,6 +30,7 @@ ORDER = ["released", "released_part", "released_zoom",
          "baseline", "part", "zoom", "both",
          "baseline_lr2e5", "both_lr2e5",
          "baseline_lr1e5", "both_lr1e5",
+         "c2f_lr1e5", "c2f_lr1e5_1pass",
          "zoom_object", "zoom_random"]
 DESC = {
     "released": "released 3DDA PerAct checkpoint, no fine-tuning (FPS tokens)",
@@ -43,6 +44,8 @@ DESC = {
     "both_lr2e5": "fine-tuned part sampling + zoom, lr 2e-5",
     "baseline_lr1e5": "fine-tuned baseline, lr 1e-5",
     "both_lr1e5": "fine-tuned part sampling + zoom, lr 1e-5",
+    "c2f_lr1e5": "coarse-to-fine zoom (gripper + predicted target, gated fine cross-attn, no oracle), lr 1e-5, 2 passes",
+    "c2f_lr1e5_1pass": "same model, 1 pass (gripper-centred crops only)",
     "zoom_object": "fine-tuned, whole-object zoom (secondary comparison)",
     "zoom_random": "fine-tuned, random-region zoom (secondary comparison)",
 }
@@ -277,6 +280,8 @@ def main():
     copy(REPO / "eval_logs/partzoom", out / "results/rollouts")
     if (REPO / "eval_logs/offline").exists():
         copy(REPO / "eval_logs/offline", out / "results/offline")
+    if (REPO / "eval_logs/offline_sym").exists():   # round 4: raw poses for sym_rot.py
+        copy(REPO / "eval_logs/offline_sym", out / "results/offline_sym")
     for f in glob.glob(str(REPO / "logs_partzoom/*")):
         name = Path(f).name
         if name.startswith("train_"):

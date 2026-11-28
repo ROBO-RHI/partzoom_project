@@ -19,6 +19,9 @@ zoom
   Fine tokens inside the region are preferred; others fill remaining slots.
   The coarse budget is reduced to S - K_f, so the total stays S.
 """
+import copy
+import types
+
 import dgl.geometry as dgl_geo
 import einops
 import torch
@@ -69,8 +72,29 @@ class PartZoomDiffuserActor(DiffuserActor):
 
     def __init__(self, *args, token_mode='fps', zoom=False, zoom_tokens=256,
                  rel_cap=0.5, crop_size=128, crop_margin=0.25,
-                 min_crop_px=24, region_pad=0.01, **kwargs):
+                 min_crop_px=24, region_pad=0.01, c2f=False, c2f_half=0.06,
+                 c2f_noise=0.02, c2f_pgrip=0.25, c2f_passes=2, **kwargs):
         super().__init__(*args, **kwargs)
+        # coarse-to-fine zoom (no oracle): crops around the current gripper and
+        # around a target point (GT + noise in training; the model's own
+        # previous prediction at inference); fine tokens join the full
+        # cross-attention context, the FPS self-attention set is unchanged.
+        self.c2f = c2f
+        self.c2f_half = c2f_half
+        self.c2f_noise = c2f_noise
+        self.c2f_pgrip = c2f_pgrip
+        self.c2f_passes = c2f_passes
+        if c2f:
+            # Flamingo-style gated cross-attention for the fine tokens: a copy
+            # of the pretrained cross-attention (weights copied after loading,
+            # see init_fine_from_coarse) whose output is blended in through a
+            # zero-initialised per-channel gate, so at init the model is
+            # exactly the pretrained one.
+            head = self.prediction_head
+            head.fine_cross_attn = copy.deepcopy(head.cross_attn)
+            head.fine_gate = nn.Parameter(torch.zeros(self.encoder.instruction_encoder.out_features))
+            head._fine = None
+            head.prediction_head = types.MethodType(_gated_prediction_head, head)
         assert token_mode in ('fps', 'part')
         self.token_mode = token_mode
         self.zoom = zoom
@@ -92,6 +116,9 @@ class PartZoomDiffuserActor(DiffuserActor):
                 instruction, curr_gripper, run_inference=False, regions=None):
         """regions: (B, R, 2, 3) world-frame AABBs (min, max), or None."""
         assert not self._relative
+        if self.c2f:
+            return self._forward_c2f(gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
+                                     instruction, curr_gripper, run_inference)
         if regions is not None:
             r = regions.clone().float()
             r[:, :, 0] -= self.region_pad
@@ -104,9 +131,76 @@ class PartZoomDiffuserActor(DiffuserActor):
                                pcd_obs, instruction, curr_gripper,
                                run_inference=run_inference)
 
+    # ---------------------------------------------------- coarse-to-fine zoom
+    def _set_c2f_boxes(self, grip_xyz, target_xyz):
+        h = self.c2f_half
+        boxes = torch.stack([torch.stack([grip_xyz - h, grip_xyz + h], 1),
+                             torch.stack([target_xyz - h, target_xyz + h], 1)], 1)
+        self._regions = self.normalize_pos(boxes.float())
+
+    def _forward_c2f(self, gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
+                     instruction, curr_gripper, run_inference):
+        base = DiffuserActor.forward
+        grip = curr_gripper[:, -1, :3].float()
+        if not run_inference:
+            tgt = gt_trajectory[:, -1, :3].float()
+            tgt = tgt + torch.randn_like(tgt) * self.c2f_noise
+            use_g = torch.rand(len(tgt), device=tgt.device) < self.c2f_pgrip
+            tgt = torch.where(use_g[:, None], grip, tgt)
+            self._set_c2f_boxes(grip, tgt)
+            return base(self, gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
+                        instruction, curr_gripper, run_inference=False)
+        # pass 1: target crop at the gripper (no guess yet); later passes:
+        # target crop at the previous pass's predicted keypose
+        self._set_c2f_boxes(grip, grip)
+        traj = base(self, gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
+                    instruction, curr_gripper, run_inference=True)
+        for _ in range(self.c2f_passes - 1):
+            self._set_c2f_boxes(grip, traj[:, -1, :3].float())
+            traj = base(self, gt_trajectory, trajectory_mask, rgb_obs, pcd_obs,
+                        instruction, curr_gripper, run_inference=True)
+        return traj
+
+    def _encode_c2f(self, visible_rgb, visible_pcd, instruction, curr_gripper):
+        enc = self.encoder
+        rgb_feats_pyramid, pcd_pyramid = enc.encode_images(visible_rgb, visible_pcd)
+        context_feats = einops.rearrange(
+            rgb_feats_pyramid[0], "b ncam c h w -> b (ncam h w) c")
+        context = pcd_pyramid[0]
+        instr_feats = None
+        if self.use_instruction:
+            instr_feats, _ = enc.encode_instruction(instruction)
+            context_feats = enc.vision_language_attention(context_feats, instr_feats)
+        # self-attention set: upstream FPS over the coarse tokens (unchanged)
+        fps_feats, fps_pos = enc.run_fps(context_feats.transpose(0, 1),
+                                         enc.relative_pe_layer(context))
+        # fine tokens from the two crops join the full cross-attention context
+        f_feats, f_pos, info = self.encode_crops(visible_rgb, visible_pcd, instr_feats)
+        # fine tokens go to the gated fine cross-attention in the head; the
+        # coarse context (and everything computed from it) is untouched
+        self.prediction_head._fine = (f_feats, f_pos)
+        adaln_gripper_feats, _ = enc.encode_curr_gripper(curr_gripper, context_feats, context)
+        with torch.no_grad():
+            self.last_stats = {
+                'fine_tokens': float(f_feats.shape[1]),
+                'crop_valid_frac': info['valid'].float().mean().item(),
+                'crop_zoom': info['zoom'].mean().item()}
+        if getattr(self, 'keep_debug', False):
+            self.debug = {'context_pos': context, 'f_pos': f_pos, 'theta': info['theta'],
+                          'valid': info['valid'], 'regions': self._regions}
+        return (context_feats, context, instr_feats, adaln_gripper_feats, fps_feats, fps_pos)
+
+    NEW_PARAM_KEYS = ('fine_level_embed', 'fine_cross_attn', 'fine_gate')
+
+    def init_fine_from_coarse(self):
+        head = self.prediction_head
+        head.fine_cross_attn.load_state_dict(head.cross_attn.state_dict())
+
     # ------------------------------------------------------------- encoding
     def encode_inputs(self, visible_rgb, visible_pcd, instruction,
                       curr_gripper):
+        if self.c2f:
+            return self._encode_c2f(visible_rgb, visible_pcd, instruction, curr_gripper)
         enc = self.encoder
         rgb_feats_pyramid, pcd_pyramid = enc.encode_images(
             visible_rgb, visible_pcd)
@@ -143,6 +237,8 @@ class PartZoomDiffuserActor(DiffuserActor):
             idx_rest = _fps_subset(context_feats, ~rel, S_c)
             idx_c = _merge(idx_rel, n_rel, idx_rest, S_c)
 
+        if getattr(self, 'keep_debug', False):  # visualisation only
+            self.debug = {'idx_c': idx_c, 'context_pos': context, 'rel': rel}
         sel_feats = torch.gather(context_feats, 1,
                                  idx_c[..., None].expand(-1, -1, C))
         sel_pos = torch.gather(context, 1, idx_c[..., None].expand(-1, -1, 3))
@@ -167,6 +263,10 @@ class PartZoomDiffuserActor(DiffuserActor):
             idx_frel = _fps_subset(f_feats, f_rel, K_f)
             idx_fall = _fps_subset(f_feats, ~f_rel, K_f)
             idx_f = _merge(idx_frel, n_frel, idx_fall, K_f)
+            if getattr(self, 'keep_debug', False):
+                self.debug.update({'idx_f': idx_f, 'f_pos': f_pos, 'f_rel': f_rel,
+                                   'theta': crop_info['theta'],
+                                   'valid': crop_info['valid']})
             Cf = f_feats.shape[-1]
             sel_feats = torch.cat([sel_feats, torch.gather(
                 f_feats, 1, idx_f[..., None].expand(-1, -1, Cf))], 1)
@@ -241,7 +341,41 @@ class PartZoomDiffuserActor(DiffuserActor):
         if self.use_instruction:
             f_feats = self.encoder.vision_language_attention(f_feats, instr_feats)
         return f_feats, pcd_pyr[0], {'valid': valid, 'zoom': zoom,
-                                     'rgb_crops': rgb_c}
+                                     'rgb_crops': rgb_c, 'theta': theta}
+
+
+def _gated_prediction_head(self, gripper_pcd, gripper_features, context_pcd,
+                           context_features, timesteps, curr_gripper_features,
+                           sampled_context_features, sampled_rel_context_pos,
+                           instr_feats):
+    """DiffusionHead.prediction_head + a gated cross-attention to fine tokens."""
+    time_embs = self.encode_denoising_timestep(timesteps, curr_gripper_features)
+    rel_gripper_pos = self.relative_pe_layer(gripper_pcd)
+    rel_context_pos = self.relative_pe_layer(context_pcd)
+    gripper_features = self.cross_attn(
+        query=gripper_features, value=context_features,
+        query_pos=rel_gripper_pos, value_pos=rel_context_pos, diff_ts=time_embs)[-1]
+    if self._fine is not None:
+        f_feats, f_pcd = self._fine
+        nrep = gripper_features.shape[1] // f_feats.shape[0]   # batch repeat, if any
+        if nrep > 1:
+            f_feats = f_feats.repeat_interleave(nrep, 0)
+            f_pcd = f_pcd.repeat_interleave(nrep, 0)
+        fine = self.fine_cross_attn(
+            query=gripper_features, value=einops.rearrange(f_feats, "b l c -> l b c"),
+            query_pos=rel_gripper_pos, value_pos=self.relative_pe_layer(f_pcd),
+            diff_ts=time_embs)[-1]
+        gripper_features = gripper_features + torch.tanh(self.fine_gate) * (fine - gripper_features)
+    features = torch.cat([gripper_features, sampled_context_features], 0)
+    rel_pos = torch.cat([rel_gripper_pos, sampled_rel_context_pos], 1)
+    features = self.self_attn(query=features, query_pos=rel_pos, diff_ts=time_embs,
+                              context=instr_feats, context_pos=None)[-1]
+    num_gripper = gripper_features.shape[0]
+    rotation = self.predict_rot(features, rel_pos, time_embs, num_gripper, instr_feats)
+    position, position_features = self.predict_pos(
+        features, rel_pos, time_embs, num_gripper, instr_feats)
+    openess = self.openess_predictor(position_features)
+    return position, rotation, openess
 
 
 def load_released_weights(model, path):
@@ -249,4 +383,6 @@ def load_released_weights(model, path):
     from partzoom.delta_ckpt import load_full_state_dict
     sd = load_full_state_dict(path)
     missing, unexpected = model.load_state_dict(sd, strict=False)
+    if getattr(model, 'c2f', False) and any('fine_cross_attn' in k for k in missing):
+        model.init_fine_from_coarse()   # start the fine cross-attention as a copy
     return missing, unexpected

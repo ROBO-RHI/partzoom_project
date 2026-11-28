@@ -2,7 +2,7 @@
 
 This folder holds the experiments for the 16-831 project proposal *"Part-aware sampling and part zoom for 3D Diffuser Actor"* (Harshvardhan Aditya, Ishita Srivastava, Raghav Mehta). Everything needed to read, check or rerun the results is here.
 
-- **Results:** [RESULTS.md](RESULTS.md). **Status: final after round 3 (2026-11-24).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe.
+- **Results:** [RESULTS.md](RESULTS.md). **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Round 4: symmetry-aware rotation errors, and coarse-to-fine zoom **without oracle regions** (`c2f_lr1e5`) on 100 scenes. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested, including c2f, is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe. **Round 4:** c2f ties its matched baseline exactly (194 vs 194 of 300, p = 1.00) at about 2× inference time; its fine-token gate stayed nearly closed (|tanh g| ≤ 0.02). Symmetry-aware scoring shows offline rotation errors are small (about 2° at interaction keyframes), so single-step rotation is not the bottleneck.
 - **How the data was made:** [DATASET.md](DATASET.md)
 
 ## What was tested
@@ -17,10 +17,11 @@ The base model is **3D Diffuser Actor (3DDA)** with its released 18-task PerAct 
 | **both** | part-aware coarse selection (563) + 256 fine zoom tokens |
 | whole-object zoom | zoom around the whole object (e.g. the full peg base) instead of the part |
 | random-region zoom | zoom crops with the same box sizes at random workspace locations |
+| **coarse-to-fine zoom (`c2f`, round 4, no oracle)** | 819 coarse tokens by FPS (upstream), plus 2048 fine tokens from 128-px crops around the current gripper and around a target point (training: ground-truth next keypose + 2 cm noise, or the gripper 25% of the time; inference: the model's own first-pass prediction, so 2 passes). The fine tokens are read by a separate copy of the pretrained cross-attention, blended in through a zero-initialised gate, so at initialisation the model is exactly the released one. `c2f_lr1e5_1pass` = same checkpoint, first pass only |
 
-The total token budget is identical (819) for every variant. Regions are **oracle (privileged) simulator information**; see DATASET.md §5.
+The budget of 819 tokens for the self-attention is identical for every variant; c2f's fine tokens enter only through its extra gated cross-attention. Regions for part / zoom / both and the zoom controls are **oracle (privileged) simulator information**; see DATASET.md §5. c2f uses no regions.
 
-Each method was fine-tuned from the released checkpoint with the same recipe. FPS, part, zoom, both and the two zoom controls were trained at lr 1e-4. Matched FPS/both pairs were also trained at lr 2e-5 (`baseline_lr2e5`, `both_lr2e5`) and lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`; round 3). The released weights were also run with part sampling or zoom applied zero-shot. The full list of runs is in RESULTS.md §1.
+Each method was fine-tuned from the released checkpoint with the same recipe. FPS, part, zoom, both and the two zoom controls were trained at lr 1e-4. Matched FPS/both pairs were also trained at lr 2e-5 (`baseline_lr2e5`, `both_lr2e5`) and lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`; round 3). `c2f_lr1e5` (round 4) uses the `baseline_lr1e5` recipe, with its new parameters at lr 1e-4. The released weights were also run with part sampling or zoom applied zero-shot. The full list of runs is in RESULTS.md §1.
 
 ## Visuals
 
@@ -75,12 +76,14 @@ results/
   tables.md            auto-generated tables, 50 test scenes per task (make_package.py)
   tables_extra.md      lr-2e-5 / lr-1e-5 / zoom-control paired tests, offline token retention,
                        bootstrap CIs, eval-time sweeps, benchmark (extra_tables.py)
-  tables_100scenes.md  round 3: 100 test scenes per task + paired McNemar tests (ext_tables.py)
-                       (all numbers in RESULTS.md come from these three files)
+  tables_100scenes.md  rounds 3-4: 100 test scenes per task + paired McNemar tests (ext_tables.py)
+  rotation_symmetry.md round 4: raw vs symmetry-aware rotation errors (sym_rot.py)
+                       (the tables in RESULTS.md come from these files)
   summary.json         machine-readable success counts + validation curves
   rollouts/<variant>/<task>.jsonl   one line per test episode: success, steps, failure type,
                                     per-step predicted keyposes, token statistics, inference time
   offline/<name>.json  per-keyframe val errors for every variant and sweep; bench_infer.json
+  offline_sym/<name>.json  round 4: offline re-runs with raw predicted/demo poses (input to sym_rot.py)
 checkpoints/released/diffuser_actor_peract.pth   released 3DDA PerAct checkpoint (git LFS, 161 MB)
 checkpoints/<variant>/weights_delta.pth          every fine-tuned model as a compact delta (git LFS, ~12 MB)
 checkpoints/<variant>/hparams.json               full training configuration and command line
@@ -100,16 +103,18 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 |---|---|
 | `regions.py` | oracle part/object boxes from the simulator, and the observation hook |
 | `generate_demos.py` | demo generation in 3DDA's packaged format, plus regions and seed files |
-| `model.py` | `PartZoomDiffuserActor`: token selection, crops, fine-token encoding, statistics |
+| `model.py` | `PartZoomDiffuserActor`: token selection, crops, fine-token encoding, coarse-to-fine gated zoom (`c2f=True`, round 4), statistics |
 | `main_partzoom.py` | fine-tuning entry point (dataset with regions, random-region control) |
 | `eval_rollouts.py` | closed-loop RLBench evaluation (mirrors upstream `evaluate_policy.py`) |
 | `offline_eval.py` | per-keyframe position and rotation errors on val demos |
 | `analyze.py`, `make_package.py` | tables, Wilson CIs, exact McNemar tests; rebuilds this folder |
 | `extra_tables.py`, `make_fig.py` | extra tables (`results/tables_extra.md`) and `figs/success_rates.png`; run after `make_package.py` |
-| `ext_tables.py` | round-3 100-scene table and paired tests (`results/tables_100scenes.md`) |
+| `ext_tables.py` | 100-scene table and paired tests (`results/tables_100scenes.md`) |
+| `sym_rot.py` | round 4: symmetry-aware rotation errors (`results/rotation_symmetry.md`) |
 | `bench_infer.py` | clean inference-time and memory benchmark |
 | `train_variant.sh`, `run_eval.sh`, `pipeline*.sh`, `gen_all.sh` | the exact commands that were run |
 | `tmux/r3_train.sh`, `tmux/r3_eval.sh`, `tmux/r3_final.sh` | round 3: lr-1e-5 training, 100-scene evals, offline evals + tables |
+| `tmux/r4_sym.sh`, `tmux/r4_train.sh`, `tmux/r4_eval.sh`, `tmux/r4_final.sh` | round 4: symmetry offline re-runs, c2f training (`--c2f 1 --new_param_lr 1e-4`), 100-scene evals (`--c2f_passes 2` / `1`), tables |
 
 ## Rerunning
 

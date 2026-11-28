@@ -15,12 +15,15 @@ sys.path.insert(0, str(REPO / "partzoom"))
 from analyze import TASKS, SHORT, wilson, mcnemar_exact, load_rollouts  # noqa
 
 ORDER = ["released", "released_part", "baseline_lr2e5", "both_lr2e5",
-         "baseline_lr1e5", "both_lr1e5"]
+         "baseline_lr1e5", "both_lr1e5", "c2f_lr1e5", "c2f_lr1e5_1pass"]
 PAIRS = [("both_lr2e5", "baseline_lr2e5"), ("both_lr1e5", "baseline_lr1e5"),
          ("both_lr2e5", "released"), ("both_lr1e5", "released"),
          ("baseline_lr2e5", "released"), ("baseline_lr1e5", "released"),
          ("released_part", "released"), ("both_lr1e5", "both_lr2e5"),
-         ("baseline_lr1e5", "baseline_lr2e5")]
+         ("baseline_lr1e5", "baseline_lr2e5"),
+         ("c2f_lr1e5", "baseline_lr1e5"), ("c2f_lr1e5", "released"),
+         ("c2f_lr1e5", "both_lr1e5"), ("c2f_lr1e5_1pass", "baseline_lr1e5"),
+         ("c2f_lr1e5", "c2f_lr1e5_1pass")]
 N = 100
 
 

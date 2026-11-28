@@ -17,6 +17,8 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr2e5` | **42** (21/50) [29–56] | **50** (25/50) [37–63] | **98** (49/50) [90–100] | **63** (95/150) [55–71] | 63.3 |
 | `baseline_lr1e5` | **56** (28/50) [42–69] | **44** (22/50) [31–58] | **94** (47/50) [84–98] | **65** (97/150) [57–72] | 64.7 |
 | `both_lr1e5` | **40** (20/50) [28–54] | **46** (23/50) [33–60] | **98** (49/50) [90–100] | **61** (92/150) [53–69] | 61.3 |
+| `c2f_lr1e5` | **48** (24/50) [35–61] | **40** (20/50) [28–54] | **92** (46/50) [81–97] | **60** (90/150) [52–67] | 60.0 |
+| `c2f_lr1e5_1pass` | **54** (27/50) [40–67] | **48** (24/50) [35–61] | **92** (46/50) [81–97] | **65** (97/150) [57–72] | 64.7 |
 | `zoom_object` | **44** (22/50) [31–58] | **38** (19/50) [26–52] | **92** (46/50) [81–97] | **58** (87/150) [50–66] | 58.0 |
 | `zoom_random` | **24** (12/50) [14–37] | **26** (13/50) [16–40] | **96** (48/50) [87–99] | **49** (73/150) [41–57] | 48.7 |
 
@@ -64,6 +66,14 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr1e5` | sort shape | +12.0 | 9 | 3 | 0.146 |
 | `both_lr1e5` | slide block | +4.0 | 3 | 1 | 0.625 |
 | `both_lr1e5` | pooled | +10.0 | 26 | 11 | 0.020 * |
+| `c2f_lr1e5` | insert peg | +22.0 | 14 | 3 | 0.013 * |
+| `c2f_lr1e5` | sort shape | +6.0 | 7 | 4 | 0.549 |
+| `c2f_lr1e5` | slide block | -2.0 | 1 | 2 | 1.000 |
+| `c2f_lr1e5` | pooled | +8.7 | 22 | 9 | 0.029 * |
+| `c2f_lr1e5_1pass` | insert peg | +28.0 | 16 | 2 | 0.001 * |
+| `c2f_lr1e5_1pass` | sort shape | +14.0 | 9 | 2 | 0.065 |
+| `c2f_lr1e5_1pass` | slide block | -2.0 | 0 | 1 | 1.000 |
+| `c2f_lr1e5_1pass` | pooled | +13.3 | 25 | 5 | 0.000 * |
 | `zoom_object` | insert peg | +18.0 | 15 | 6 | 0.078 |
 | `zoom_object` | sort shape | +4.0 | 7 | 5 | 0.774 |
 | `zoom_object` | slide block | -2.0 | 2 | 3 | 1.000 |
@@ -117,6 +127,14 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr1e5` | sort shape | +2.0 | 5 | 4 | 1.000 |
 | `both_lr1e5` | slide block | +2.0 | 2 | 1 | 1.000 |
 | `both_lr1e5` | pooled | -4.0 | 12 | 18 | 0.362 |
+| `c2f_lr1e5` | insert peg | -8.0 | 7 | 11 | 0.481 |
+| `c2f_lr1e5` | sort shape | -4.0 | 4 | 6 | 0.754 |
+| `c2f_lr1e5` | slide block | -4.0 | 1 | 3 | 0.625 |
+| `c2f_lr1e5` | pooled | -5.3 | 12 | 20 | 0.215 |
+| `c2f_lr1e5_1pass` | insert peg | -2.0 | 10 | 11 | 1.000 |
+| `c2f_lr1e5_1pass` | sort shape | +4.0 | 6 | 4 | 0.754 |
+| `c2f_lr1e5_1pass` | slide block | -4.0 | 1 | 3 | 0.625 |
+| `c2f_lr1e5_1pass` | pooled | -0.7 | 17 | 18 | 1.000 |
 | `zoom_object` | insert peg | -12.0 | 10 | 16 | 0.327 |
 | `zoom_object` | sort shape | -6.0 | 4 | 7 | 0.549 |
 | `zoom_object` | slide block | -4.0 | 2 | 4 | 0.688 |
@@ -163,6 +181,12 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr1e5` | insert peg | 20 | 30 | 0 | 5.00 |
 | `both_lr1e5` | sort shape | 23 | 27 | 0 | 5.04 |
 | `both_lr1e5` | slide block | 49 | 1 | 0 | 3.22 |
+| `c2f_lr1e5` | insert peg | 24 | 26 | 0 | 5.00 |
+| `c2f_lr1e5` | sort shape | 20 | 30 | 0 | 5.10 |
+| `c2f_lr1e5` | slide block | 46 | 4 | 0 | 3.11 |
+| `c2f_lr1e5_1pass` | insert peg | 27 | 22 | 1 | 5.00 |
+| `c2f_lr1e5_1pass` | sort shape | 24 | 26 | 0 | 5.04 |
+| `c2f_lr1e5_1pass` | slide block | 46 | 4 | 0 | 3.11 |
 | `zoom_object` | insert peg | 22 | 28 | 0 | 5.00 |
 | `zoom_object` | sort shape | 19 | 31 | 0 | 5.26 |
 | `zoom_object` | slide block | 46 | 4 | 0 | 3.11 |
@@ -196,6 +220,7 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr2e5` | 4000 | 2.8 | 96.3% | 0.158 | 61.1% | 95.7% |
 | `baseline_lr1e5` | 4000 | 5.0 | 94.9% | 0.166 | 71.9% | 95.7% |
 | `both_lr1e5` | 4000 | 2.7 | 97.8% | 0.145 | 60.4% | 95.7% |
+| `c2f_lr1e5` | 4000 | 3.0 | 97.7% | 0.165 | 73.5% | 94.9% |
 | `zoom_object` | 4000 | 5.0 | 92.7% | 0.135 | 54.9% | 95.7% |
 | `zoom_random` | 4000 | 6.4 | 90.6% | 0.130 | 48.0% | 95.7% |
 
@@ -247,6 +272,14 @@ Success rates: % (successes/episodes) [Wilson 95% CI]; max 12 steps per episode.
 | `both_lr1e5` | sort shape | 0.40 | 18.8 | 0.45 | 4.2 | 92% | 97% |
 | `both_lr1e5` | slide block | 0.25 | 1.0 | 0.24 | 0.9 | 98% | 100% |
 | `both_lr1e5` | pooled | 0.29 | 15.2 | 0.33 | 4.0 | 96% | 99% |
+| `c2f_lr1e5` | insert peg | 0.30 | 21.2 | 0.44 | 3.0 | 98% | 100% |
+| `c2f_lr1e5` | sort shape | 0.32 | 19.0 | 0.32 | 3.4 | 93% | 97% |
+| `c2f_lr1e5` | slide block | 0.18 | 0.8 | 0.18 | 0.7 | 100% | 100% |
+| `c2f_lr1e5` | pooled | 0.28 | 15.6 | 0.33 | 2.6 | 97% | 99% |
+| `c2f_lr1e5_1pass` | insert peg | 0.30 | 21.0 | 0.44 | 1.9 | 98% | 100% |
+| `c2f_lr1e5_1pass` | sort shape | 0.33 | 18.8 | 0.32 | 3.7 | 94% | 97% |
+| `c2f_lr1e5_1pass` | slide block | 0.17 | 0.9 | 0.16 | 0.8 | 100% | 100% |
+| `c2f_lr1e5_1pass` | pooled | 0.28 | 15.4 | 0.33 | 2.4 | 97% | 99% |
 | `zoom_object` | insert peg | 0.28 | 19.8 | 0.37 | 4.7 | 99% | 100% |
 | `zoom_object` | sort shape | 0.52 | 17.0 | 0.49 | 3.5 | 91% | 97% |
 | `zoom_object` | slide block | 0.48 | 1.6 | 0.42 | 1.4 | 93% | 100% |
