@@ -46,6 +46,13 @@ def objects(task, var):
     return Object.get_object(name), Object.get_object(f'{name}_drop_point'), name
 
 
+def _contact(obj, target):
+    try:
+        return bool(obj.check_collision(target))
+    except Exception:
+        return None
+
+
 def pose_in(T_ref, T):
     return np.linalg.inv(T_ref) @ T
 
@@ -109,13 +116,39 @@ def main():
                 rec["inhand_rotvec"] = Rot.from_matrix(rel[:3, :3]).as_rotvec().tolist()
                 rec["release_step"] = step + 1
                 rec["pred_release_pose"] = action[-1, :7].tolist()
+                rec["obj_before_release_xyz_mm"] = (To[:3, 3] * 1000).tolist()
+                rec["target_xyz_mm"] = (target.get_matrix()[:3, 3] * 1000).tolist()
+                if a.task == 'insert_onto_square_peg':
+                    from pyrep.objects.shape import Shape
+                    rec["spoke_xyz_mm"] = [(np.array(Shape('pillar%d' % i).get_position()) * 1000).tolist()
+                                           for i in range(3)]
             prev_open = int(action[-1, -1])
             reward = 0.0
+            snaps = []
+            if release:   # Mover moves the arm (gripper unchanged) and then opens: snapshot after each task.step
+                orig_step = task.step
+
+                def rec_step(x, _orig=orig_step):
+                    o = _orig(x)
+                    snaps.append((tip.get_matrix(), obj.get_matrix(), _contact(obj, target)))
+                    return o
+                task.step = rec_step
             try:
                 for act in action:
                     obs, reward, _, _ = move(act)
             except (IKError, ConfigurationPathError, InvalidActionError) as e:
                 rec["planner_error"] = type(e).__name__
+            finally:
+                if release:
+                    task.step = orig_step
+            if release and snaps:
+                Tg, To, touch = snaps[0]            # arm at release pose, gripper still closed
+                rec["tip_at_release_xyz_mm"] = (Tg[:3, 3] * 1000).tolist()
+                rec["obj_at_release_xyz_mm"] = (To[:3, 3] * 1000).tolist()
+                rec["obj_at_release_tilt_deg"] = float(np.degrees(np.arccos(np.clip(abs(To[2, 2]), 0, 1))))
+                rec["tip_at_release_tilt_deg"] = float(np.degrees(np.arccos(np.clip(abs(Tg[2, 2]), 0, 1))))
+                rec["obj_touching_target_at_release"] = touch
+                rec["inhand_at_release_xyz_mm"] = (pose_in(Tg, To)[:3, 3] * 1000).tolist()
             if release or reward == 1:
                 To, Tt = obj.get_matrix(), target.get_matrix()
                 rec["final_obj_minus_target_mm"] = ((To[:3, 3] - Tt[:3, 3]) * 1000).tolist()

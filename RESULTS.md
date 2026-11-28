@@ -1,6 +1,6 @@
 # Results: part-aware sampling and part zoom for 3D Diffuser Actor
 
-> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. Every run completed, so nothing had to be rerun.
+> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays (no new training). Every run completed, so nothing had to be rerun.
 >
 > **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes. **The round-4 `c2f_*` models do not**: their crops are centred on the current gripper and on the model's own predicted keypose.
 >
@@ -10,6 +10,7 @@
 
 Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others use the 50 scenes per task of the main tables (episodes 0–49), which are also the first half of the 100-scene set.
 
+- **Why episodes fail (failure analysis, no training):** in failed insert-peg and sort-shape episodes the policy aims the gripper as precisely as in successful ones (about 2–3 mm from the target). Only 4 of 44 insert-peg failures go to a wrong spoke. The failures come from **how the object sits in the gripper**, which the policy does not compensate for. On insert peg the ring is rotated in the gripper (in-hand yaw deviation 13.3° vs 3.6°, p = 2×10⁻⁶) and jams on the spoke, which stops the arm 8 mm short in 42/44 failures. On sort shape the shape is offset in the gripper; 38 of 60 failures jam on the sorter and 11 are failed grasps. Policies almost never recover (0–9 late successes per model per task). This is an imitation-learning gap, covariate shift away from the demos' consistent grasps, not a lack of visual precision. It explains why the methods in rounds 1–4, which sharpen single-step predictions, do not help. See **Failure analysis**.
 - **No configuration beats the released 3DDA checkpoint.** [100] All eight configurations evaluated on 300 episodes are within 2 points of the released checkpoint's **63% (189/300)**, and none differs significantly from it (paired McNemar):
   - `baseline_lr1e5`: 65% (194/300), +1.7, p = 0.60
   - `c2f_lr1e5` (round 4, no oracle): 65% (194/300), +1.7, p = 0.60
@@ -36,6 +37,110 @@ Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others
 ![success rates](figs/success_rates.png)
 
 *Figure: closed-loop success per task and variant on the 50-scene main test set (episodes 0–49), with Wilson 95% CIs. The dashed line is the released checkpoint. The 100-scene results are in the round-3 and round-4 sections below. Regenerate with `python partzoom/make_fig.py`.*
+
+## Failure analysis: why closed-loop episodes fail
+
+Rounds 1–4 found that no method beats the released checkpoint, while offline single-step errors on held-out demos are small (0.3–0.6 cm, about 2° symmetry-aware). This section asks what actually goes wrong in the 41–62% of insert-peg and sort-shape episodes that fail. It uses **no new training**:
+1. **Failure patterns in the existing rollout logs:** 8 models × 3 tasks × 100 scenes. The models are `released`, `released_part`, `baseline_lr2e5`, `both_lr2e5`, `baseline_lr1e5`, `both_lr1e5`, `c2f_lr1e5` and `c2f_lr1e5_1pass`.
+2. **Release replays in the simulator:** `baseline_lr1e5` on the same 100 test scenes per task, with the same seeds as the evaluation. At the policy's first release, the replay records:
+   - the predicted release pose;
+   - the object's pose in the gripper frame;
+   - the actual arm and object pose after the arm has moved to the release pose but **before the gripper opens**, together with whether the object touches its target;
+   - the spoke and slot positions.
+
+Raw tables: `results/failure_analysis.md`. Per-episode data: `results/diag/`. Scripts: `code/partzoom/fail_patterns.py`, `diag_inhand.py`, `diag_spokes_summary.py` and `diag_sorter_summary.py`, run by `code/partzoom/tmux/diag_spokes.sh`.
+
+**Replay fidelity.** The replays reproduce the logged outcome in 85/100 (insert peg) and 88/100 (sort shape) scenes, with 56 vs 59 and 40 vs 38 successes. The mismatches are borderline scenes that flip with GPU-level numerical noise, as in the videos. Each replay is analysed with its own outcome.
+
+### FA.1 What the failures look like in the rollout logs
+
+| | insert peg | sort shape | slide block |
+|---|---|---|---|
+| failures per model (of 100) | 41–60 | 54–62 | 0–6 |
+| failures that never grasp | 0 | 0 | – |
+| failures that grasp, carry and release (one or more grasps) | all | all but 1 (of 466) | – |
+| planner errors among failures, per model | 0–3 | 0–1 | 0 |
+| successes reached after the demo length (i.e. after a retry), per model | 0–3 | 6–9 | 0–1 |
+| failures whose last 6 predictions repeat the same pose ("stuck") | 4–6 | 53–61 | most |
+| scenes failed by all 8 models / by none | 12 / 8 | 27 / 14 | 0 / 87 |
+
+- **No failure is a missing step.** Every failing episode executes the demo's program: open, close (grasp), carry, open (release). The successful program `OCCCO` accounts for 397 of 403 insert-peg successes. Most failures continue as `OCCCOOOO…`: after the release the policy keeps predicting poses with an open gripper, and the task never completes.
+- **There is almost no recovery.** Re-grasps do occur on insert peg (10–37 failures per model have two or more grasps), but they nearly never succeed: 0–3 successes per model come after the demo length. On sort shape the policy releases and then re-predicts the same final pose for the rest of the episode (stuck, 53–61 of 54–62 failures). That is the behaviour a cloned policy would show: the demos contain no failed attempts, and none demonstrates a retry.
+- **The hard scenes are the same for all models.** On sort shape, 27 scenes fail for all 8 models. Per shape (pooled over models): triangular prism 96% failure, cube 83%, star 53%, moon 26%, cylinder 21%. On insert peg 12 scenes fail for all 8 models.
+
+### FA.2 Insert peg: the ring jams on the spoke because it is rotated in the gripper
+
+From `results/failure_analysis.md` §2; medians; p-values are two-sided Mann-Whitney, success vs failure:
+
+| | success (56) | failure (44) | p |
+|---|---|---|---|
+| predicted release position: xy distance to the **target** spoke | 2.0 mm | 1.9 mm | 0.57 |
+| predicted release height above the spoke origin | 47.4 mm | 47.5 mm | 0.22 |
+| released over a **wrong** spoke | 0 | 4 | |
+| arm stops above its commanded release height (gripper still closed) | 0.9 mm | **7.8 mm** | 4×10⁻¹¹ |
+| ring touching the target spoke before the gripper opens | 71% | 86% | |
+| ring tilt before the gripper opens | 1.1° | 8.2° | 0.002 |
+| ring in-hand planar offset from the gripper centre | 1.0 mm | 1.1 mm | 0.68 |
+| ring **in-hand yaw** deviation from the successful-grasp mean (mod 90°) | 3.6° | **13.3°** | 2×10⁻⁶ |
+
+Success by in-hand yaw deviation (same 100 replays):
+
+| in-hand yaw deviation | 0–3° | 3–6° | 6–10° | 10–20° | 20–45° |
+|---|---|---|---|---|---|
+| scenes | 29 | 16 | 16 | 26 | 13 |
+| success | **86%** | 62% | 56% | 38% | **15%** |
+| arm stops above commanded height (median) | 0.8 mm | 4.0 mm | 5.2 mm | 6.7 mm | 9.7 mm |
+
+- **The policy goes to the right place.** In failures, the predicted release pose is as close to the correct spoke as in successes: about 2 mm in xy, at the same height. Only 4 of 44 failures go to a wrong spoke. Insert-peg failures are therefore not a target-localisation or language-grounding problem. Earlier, from final ring positions, we suspected one (rings ending 5–30 cm from the target, worst on some target colours). Those positions are where the ring came to rest after falling off the spoke, not where it was released. The 100-scene replays show no colour effect on aim: the median release error is 1–3.5 mm for every colour. Per-colour success still varies (white 0/6), but with 2–9 scenes per colour that is not interpretable.
+- **What differs is how the ring sits in the gripper.** The square ring only slides onto the square spoke when the two are aligned. Failures hold the ring rotated by a median of 13° relative to successful grasps. The arm then executes the demo-like gripper pose without correcting for that rotation. The misaligned ring lands on top of the spoke and stops the arm: in 42 of 44 failures the arm stalls more than 5 mm above the commanded pose, and the ring tilts. When the gripper opens, the ring falls onto the base. Success falls steadily with the in-hand yaw (86% → 15%), and the stall height grows with it (Spearman ρ = 0.53, p = 1×10⁻⁸). Scenes where the arm does not stall succeed 96% of the time (44/46); scenes where it stalls succeed 22% of the time (12/54).
+- **Where the rotation comes from is not separated here.** It is set during the grasp: either the predicted grasp yaw was off, or the ring rotated as the fingers closed. The replay records the ring only at the release, so it cannot tell these two apart.
+
+### FA.3 Sort shape: the shape lands off the slot because of how it sits in the gripper
+
+From `results/failure_analysis.md` §3; medians. "Jammed" means the arm stopped more than 5 mm above the commanded release pose because the shape hit the sorter.
+
+| | success (40) | failure (60) |
+|---|---|---|
+| shape not in the gripper at release (failed grasp or dropped) | 0 | **11** |
+| held and **jammed** on the sorter | 3 | **38** |
+| held, not jammed (released off the slot, or a pose the slot does not accept) | 37 | 11 |
+
+| held objects | success (40) | failure (49) | p |
+|---|---|---|---|
+| predicted gripper xy to the slot point | 3.0 mm | 3.4 mm | |
+| shape-centre xy to the slot point before the gripper opens | 3.8 mm | 7.0 mm | 0.002 |
+| in-hand planar offset of the shape from the gripper centre | 2.9 mm | 5.3 mm | 0.026 |
+| arm stops above commanded height | 0.5 mm | **12.9 mm** | 2×10⁻⁷ |
+
+| shape | scenes | success | failures: jammed / not held / other |
+|---|---|---|---|
+| triangular prism | 23 | 1 (4%) | 20 / 2 / 0 |
+| cube | 21 | 5 (24%) | 16 / 0 / 0 |
+| star | 19 | 9 (47%) | 1 / 4 / 5 |
+| cylinder | 17 | 11 (65%) | 1 / 2 / 3 |
+| moon | 20 | 14 (70%) | 0 / 3 / 3 |
+
+- **The policy aims the gripper equally well in successes and failures** (3.0 vs 3.4 mm from the slot point). The object is offset in the gripper and the policy does not shift the gripper to cancel that offset. The mean cosine between the in-hand offset and the gripper's offset from the slot is −0.05, against −1 for full compensation. So the shape itself ends up off the slot.
+- **The prism and the cube, the two shapes with tight slots, fail almost entirely by jamming:** 36 of their 38 failures. The prism sits 6.8 mm off the gripper centre (median), against 1.5–4.3 mm for cube, cylinder and moon. The cube is centred (1.5 mm) but jams anyway, which suggests yaw misalignment in its square slot, as on insert peg. In-hand yaw for sort shape is not calibrated against the slot orientation here, so this is not measured.
+- **Failed grasps are a minority:** 11 of 60 failures, mostly star and moon. These two shapes are the most forgiving at the slot, and their failures mix dropped objects with non-jammed misses.
+- One caveat: the "slot point" is RLBench's drop-point dummy. It is not the slot centre for every shape: successful moons release 6–12 mm from it.
+
+### FA.4 What this means
+
+- **Is it an imitation-learning problem? Mostly yes.** In failed episodes the policy does what the demos did: it places the *gripper* where the demonstrations placed it relative to the target, to within 2–3 mm. That only works when the object sits in the gripper exactly as in the demos. The scripted demos almost always grasp the same way, so the pose they demonstrate never depends on how the object is held. When the policy's own grasp leaves the ring rotated by 10–20°, or the prism offset by 7 mm, nothing in the training data shows how to compensate. When the object then jams, nothing shows how to recover (FA.1). This is covariate shift: closed-loop grasps put the policy in states the demos do not cover.
+- **This explains the round 1–4 null results.** Part sampling, part zoom and c2f all make single-step predictions on demo-like states more precise. But in failed episodes the predicted pose is already about as good as in successful ones (FA.2, FA.3), so more precise predictions of the same demo-like pose cannot help.
+- **Will better visual features help? Generic ones, no.** Perception matters in two specific places:
+  - **The in-hand object pose.** The policy would need to see how the ring or shape sits in the gripper. It would also need training data in which the release pose depends on that, which the current demos do not contain.
+  - **The grasp itself.** If the in-hand rotation comes from an imprecise grasp yaw rather than from slip, a more precise grasp would reduce it.
+
+### FA.5 Proposed next runs
+
+In order of cost and how much each one decides:
+1. **Upper bound for in-hand compensation (privileged, no training, about 1 h).** At the release step, correct the commanded pose by the measured deviation of the object from its demo-typical in-hand pose. This is oracle information. Evaluate `baseline_lr1e5` on the same 100 scenes per task. If success rises substantially, compensation is the right target. If it does not, the jam has another cause.
+2. **Grasp yaw error vs slip (no training, about 30 min).** Record the ring's in-hand pose just after the fingers close, and the predicted grasp yaw relative to the ring. This decides whether better grasp perception (a visual fix) or a compensating release (a data or action fix) is needed.
+3. **Perturbed-grasp demonstrations (new data and fine-tune, about 1 day).** Generate demos in which the grasp has a random yaw and position offset, and the release pose is computed from the *object's* target pose and the actual in-hand transform. Fine-tune with the `baseline_lr1e5` recipe and evaluate on 100 scenes. This is the non-oracle version of fix 1, and it teaches compensation.
+4. **Recovery demonstrations (about 1–2 days).** Demos that start from a jammed or dropped state, then lift, re-grasp and retry. These target the near-zero recovery rate.
+5. **A cheap closed-loop check (no training):** if the arm stalls short of the commanded release pose, lift and re-predict instead of opening. This measures how much simply avoiding the jammed release is worth.
 
 ## Round 4: symmetry-aware rotation and coarse-to-fine zoom (no oracle)
 
@@ -585,7 +690,7 @@ No effect on accuracy.
 
 Almost every failure is a timeout: the arm reaches every predicted pose, but the poses are not accurate enough for the insertion or placement to register. On episodes 0–49 there are 11 planner errors out of 2250 episodes (15 variants × 150): 10 on insert peg and 1 on sort shape (`baseline_lr1e5`). On episodes 50–99 the round-3 variants add one more, for `both_lr2e5` on insert peg (3 in total over 100 scenes), and the round-4 variants add none. Successful episodes take the same number of steps in every variant, so the methods change *whether* the task succeeds, not how quickly.
 
-In the released checkpoint's insert-peg smoke-test failures we inspected by hand, the grasp position was right to within about 2 mm but the gripper yaw was about 50° off relative to the ring. That yaw error is the fine-geometry error the methods target. Consistent with §5, zoom improves position but not rotation, which may explain why the offline gains do not show up as successes. Round 4 (R4.1) found that, once symmetry is accounted for, offline rotation errors are small for every model (about 2° at interaction keyframes), so this explanation holds at most for closed-loop states, which the offline metric does not cover.
+In the released checkpoint's insert-peg smoke-test failures we inspected by hand, the grasp position was right to within about 2 mm but the gripper yaw was about 50° off relative to the ring. That yaw error is the fine-geometry error the methods target. Consistent with §5, zoom improves position but not rotation, which may explain why the offline gains do not show up as successes. Round 4 (R4.1) found that, once symmetry is accounted for, offline rotation errors are small for every model (about 2° at interaction keyframes), so this explanation holds at most for closed-loop states, which the offline metric does not cover. The **Failure analysis** section measures this in closed loop. Insert-peg failures hold the ring rotated in the gripper (median 13° vs 4° in successes); the ring then jams on the spoke, and the policy does not compensate.
 
 ## 9. Inference cost (clean benchmark)
 
