@@ -8,6 +8,10 @@ Same episodes, seeds, model call and Mover as eval_rollouts.py (max 12 steps, ma
                   (simulator) and H0 is H with its yaw about the gripper axis (mod symmetry) and planar
                   offset replaced by the expert reference (demo_inhand_ref.py). Height and tilt are kept.
 --mode carry    : PRIVILEGED. The same correction on every step on which the object is held.
+--pre_delta D   : copying test B. On the first step, if it is a pre-grasp (gripper stays open), the commanded pose is
+                  rotated by D degrees about the gripper's own z axis before it is executed. 'align' (PRIVILEGED)
+                  rotates by the measured pre-grasp yaw error, so the pre-grasp is aligned with the object
+                  (expert in-hand reference, modulo symmetry). Combine with --max_steps 2 to stop after the grasp.
 Also records, for the first grasp, the object's pose in the gripper frame after the arm reached the grasp
 pose but before the fingers closed (aim) and right after they closed (slip during closing), and for the
 first release, the pose before the gripper opens and whether the arm stalled above its commanded pose.
@@ -39,7 +43,7 @@ from utils.common_utils import get_gripper_loc_bounds  # noqa
 from partzoom.generate_demos import make_obs_config  # noqa
 from partzoom.eval_rollouts import build_model, obs_inputs  # noqa
 from partzoom.regions import install_region_hook, SHAPE_NAMES, _chosen_pillar  # noqa
-from partzoom.inhand import FOLD, yaw_dev, corrected_inhand  # noqa
+from partzoom.inhand import FOLD, yaw_dev, corrected_inhand, rz  # noqa
 
 
 def to_T(p):
@@ -54,6 +58,12 @@ def from_T(T, q_like):
     if np.dot(q, q_like) < 0:
         q = -q
     return np.concatenate([T[:3, 3], q])
+
+
+def local_yaw(Ra, Rb):
+    """rotation (deg) about the gripper's own z axis taking Rb to Ra, wrapped to +-180"""
+    M = Rb.T @ Ra
+    return float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
 
 
 def inhand_stats(H, ref, n):
@@ -72,6 +82,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--max_steps", type=int, default=12)
     p.add_argument("--max_tries", type=int, default=2)
+    p.add_argument("--pre_delta", default="", help="degrees, or 'align' (privileged); empty = off")
     a = p.parse_args()
     ref_all = json.load(open(a.ref))
     bounds = get_gripper_loc_bounds("tasks/18_peract_tasks_location_bounds.json", buffer=0.04, task=None)
@@ -105,7 +116,8 @@ def main():
         else:
             name = SHAPE_NAMES[var]; target = Object.get_object(f'{name}_drop_point')
         obj = Object.get_object(name); ref = ref_all[name]; n = FOLD[name]
-        rec = {"episode": ep, "variation": var, "object": name, "mode": a.mode, "corrections": [],
+        rec = {"episode": ep, "variation": var, "object": name, "mode": a.mode, "pre_delta": a.pre_delta,
+               "corrections": [], "cmd_vs_tip_yaw": [],
                "fail_type": "timeout", "success": False}
         grippers, prev_open, reward = [], 1, 0.0
         for step in range(a.max_steps):
@@ -119,6 +131,17 @@ def main():
             action = traj[-1].cpu().numpy(); action[:, -1] = action[:, -1].round()
             new_open = int(action[-1, -1])
             grasp, release = prev_open == 1 and new_open == 0, prev_open == 0 and new_open == 1
+            if a.pre_delta and step == 0 and new_open == 1:
+                Tc, To = to_T(action[-1, :7]), obj.get_matrix()
+                e1 = yaw_dev((np.linalg.inv(Tc) @ To)[:3, :3], np.array(ref["R0"]), n)
+                d = e1 if a.pre_delta == "align" else float(a.pre_delta)
+                Rl = np.eye(4); Rl[:3, :3] = rz(d)
+                for i in range(len(action)):
+                    action[i, :7] = from_T(to_T(action[i, :7]) @ Rl, action[i, 3:7])
+                rec["pre"] = {"delta": d, "intended_yaw": e1, "intended_yaw_after": yaw_dev(
+                    (np.linalg.inv(to_T(action[-1, :7])) @ To)[:3, :3], np.array(ref["R0"]), n)}
+            if step < 3:
+                rec["cmd_vs_tip_yaw"].append(local_yaw(to_T(action[-1, :7])[:3, :3], tip.get_matrix()[:3, :3]))
             H = np.linalg.inv(tip.get_matrix()) @ obj.get_matrix()
             held = prev_open == 0 and np.linalg.norm(H[:3, 3]) < 0.03
             if held and (a.mode == "carry" or (a.mode == "release" and release)):
@@ -166,7 +189,7 @@ def main():
               f"grasp aim yaw={g.get('before', {}).get('yaw_dev_deg', float('nan')):.1f} "
               f"after close={g.get('after', {}).get('yaw_dev_deg', float('nan')):.1f} "
               f"release yaw={r.get('before', {}).get('yaw_dev_deg', float('nan')):.1f} "
-              f"stall={r.get('stall_mm', float('nan')):.1f} corr={[round(c['yaw_deg'], 1) for c in rec['corrections']]}",
+              f"stall={r.get('stall_mm', float('nan')):.1f} pre={rec.get('pre', {}).get('delta', float('nan')):.1f} corr={[round(c['yaw_deg'], 1) for c in rec['corrections']]}",
               flush=True)
     env.shutdown()
 

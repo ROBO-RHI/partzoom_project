@@ -1,6 +1,6 @@
 # Results: part-aware sampling and part zoom for 3D Diffuser Actor
 
-> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound and a grasp-yaw trace (no new training). Every run completed, so nothing had to be rerun.
+> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound, a grasp-yaw trace and a copying test (no new training). Every run completed, so nothing had to be rerun.
 >
 > **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes. **The round-4 `c2f_*` models do not**: their crops are centred on the current gripper and on the model's own predicted keypose.
 >
@@ -11,7 +11,7 @@
 Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others use the 50 scenes per task of the main tables (episodes 0–49), which are also the first half of the 100-scene set.
 
 - **Why episodes fail (failure analysis, no training):** in failed insert-peg and sort-shape episodes the policy aims the gripper as precisely as in successful ones (about 2–3 mm from the target). Only 4 of 44 insert-peg failures go to a wrong spoke. The failures come from **how the object sits in the gripper**, which the policy does not compensate for. On insert peg the ring is rotated in the gripper (in-hand yaw deviation 13.3° vs 3.6°, p = 2×10⁻⁶) and jams on the spoke, which stops the arm 8 mm short in 42/44 failures. On sort shape the shape is offset in the gripper; 38 of 60 failures jam on the sorter and 11 are failed grasps. Policies almost never recover (0–9 late successes per model per task). The policy does not compensate for the in-hand pose and almost never recovers. See **Failure analysis**; the next bullet refines its cause.
-- **Where the in-hand rotation comes from, and what fixing it is worth (no training).** [100] With **oracle (privileged)** compensation of the in-hand pose at release, `baseline_lr1e5` rises from 57% to **80%** on insert peg (+23, p = 3×10⁻⁵) and from 41% to **54%** on sort shape (+13, p = 0.007). Applying the same correction on every carry step helps less (64%, 40%). The in-hand rotation is not slip: the object rotates 0.00° (median) before the fingers close, and the aim explains all of the release yaw. It is set at the **pre-grasp keyframe**, predicted from the initial view (offline error 7.0° median, 26° p90 on insert peg, the largest of any keyframe). The grasp step keeps that yaw to within 0.9° instead of re-estimating it near the object, which matches a copying shortcut learned from demos where pre-grasp and grasp yaw are identical (0.08°). So the root cause is a visual yaw estimate that the policy never revisits, not a lack of compensation alone. Part zoom and c2f do not reduce the pre-grasp error. See **In-hand compensation**.
+- **Where the in-hand rotation comes from, and what fixing it is worth (no training).** [100] With **oracle (privileged)** compensation of the in-hand pose at release, `baseline_lr1e5` rises from 57% to **80%** on insert peg (+23, p = 3×10⁻⁵) and from 41% to **54%** on sort shape (+13, p = 0.007). Applying the same correction on every carry step helps less (64%, 40%). The in-hand rotation is not slip: the object rotates 0.00° (median) before the fingers close, and the aim explains all of the release yaw. It is set at the **pre-grasp keyframe**, predicted from the initial view (offline error 7.0° median, 26° p90 on insert peg, the largest of any keyframe). The grasp step keeps that yaw instead of re-estimating it near the object: rotating the executed pre-grasp by ±10° carries into the grasp with a median slope of 0.91–1.03. The policy reads this from the images. It cannot read it from proprioception, because 3DDA's history encoder uses only positions, and rotating the history input changes nothing (exactly 0.0°). With the pre-grasp yaw aligned to the object (**privileged**), insert peg reaches **81%** (+24, p = 7×10⁻⁵), the same as the oracle release correction. Sort shape reaches 52% (+11, p = 0.052). So the root cause is the far-view pre-grasp yaw estimate plus a learned keep-the-current-yaw shortcut. Part zoom and c2f do not reduce the pre-grasp error. See **Copying test** and **In-hand compensation**.
 - **No configuration beats the released 3DDA checkpoint.** [100] All eight configurations evaluated on 300 episodes are within 2 points of the released checkpoint's **63% (189/300)**, and none differs significantly from it (paired McNemar):
   - `baseline_lr1e5`: 65% (194/300), +1.7, p = 0.60
   - `c2f_lr1e5` (round 4, no oracle): 65% (194/300), +1.7, p = 0.60
@@ -38,6 +38,62 @@ Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others
 ![success rates](figs/success_rates.png)
 
 *Figure: closed-loop success per task and variant on the 50-scene main test set (episodes 0–49), with Wilson 95% CIs. The dashed line is the released checkpoint. The 100-scene results are in the round-3 and round-4 sections below. Regenerate with `python partzoom/make_fig.py`.*
+
+## Copying test: the grasp keeps the pre-grasp yaw, and it does so from vision, not proprioception
+
+This follows up on IC.3, which inferred that the grasp step copies the pre-grasp yaw but did not test it (IC.4, run 1). Everything here uses `baseline_lr1e5`, with no training. Raw script outputs are in `results/copy_test.md` and per-episode data in `results/copy/`. Code: `code/partzoom/copy_test_offline.py`, `comp_eval.py --pre_delta`, `copy_summary.py`, `tmux/copy_a.sh`, `tmux/copy_b.sh`.
+
+> **The `align` condition is oracle, privileged simulator information.** It reads the object's true pose to rotate the pre-grasp. It is an upper bound, not a method. The ±10° conditions use no privileged information (the object pose is read only to measure).
+
+### CT.1 Test A (offline): the model does not read the rotation of its gripper history
+
+On the 40 validation demos (20 per task, 2 seeds), I rotated the gripper-history input by ±5°, ±10° and ±20° about the gripper axis, with the images unchanged and identical diffusion noise. The predicted pose did not change at all: the yaw response is 0.0° at every keyframe for every δ, the position change is 0.0 mm, and the gripper open/close prediction never flips. This is exact, not approximate. 3DDA's gripper-history encoder uses only the history **positions**: `Encoder._encode_gripper` in `code/diffuser_actor/utils/encoder.py` reads `gripper[..., :3]`, and the diffusion starts from zero conditioning. Our subclass and c2f use the same encoder. **The policy has no proprioceptive access to its own yaw.**
+
+### CT.2 Test B (closed loop): rotate the executed pre-grasp, see whether the grasp follows
+
+On the 100 test scenes per task (same seeds and harness as IC.2), the policy's first command (the pre-grasp, gripper open) was rotated by δ about the gripper axis before execution. Images and gripper pose then agree, as in a real deployment. For δ = 0 and ±10°, the episode stops after the grasp. Slope = (grasp aim(δ) − grasp aim(0)) / (−δ). A slope of 1 means the grasp keeps the rotated pre-grasp yaw; 0 means it re-estimates the yaw from the object. Grasp aim = object yaw in the gripper frame before the fingers close, relative to the expert grasp. Cylinder excluded.
+
+| task | δ | n | slope, median [IQR] | grasp command vs current gripper yaw, median abs. (deg) | grasp aim abs. yaw, median (deg) |
+|---|---|---|---|---|---|
+| insert peg | 0 | 100 | – | 1.0 | 5.8 |
+| insert peg | +10° | 100 | **1.00** [0.91, 1.12] | 0.8 | 10.2 |
+| insert peg | −10° | 100 | **1.03** [0.91, 1.14] | 0.8 | 11.0 |
+| insert peg | `align` (**privileged**) | 100 | – | 0.7 | 0.7 |
+| sort shape | 0 | 83 | – | 0.9 | 18.9 |
+| sort shape | +10° | 82 | **0.91** [0.72, 1.07] | 1.2 | 18.8 |
+| sort shape | −10° | 83 | **0.99** [0.81, 1.11] | 0.8 | 26.1 |
+| sort shape | `align` (**privileged**) | 83 | – | 0.9 | 0.9 |
+
+- **The grasp keeps the pre-grasp yaw.** In both directions and on both tasks, about all of a 10° pre-grasp rotation carries into the grasp (median slope 0.91–1.03). The grasp command is within about 1° of the gripper's current yaw in every condition.
+- **It does so from vision.** CT.1 rules out proprioception: the model never reads its own yaw. It must keep the yaw from what it sees of the gripper. The wrist camera rotates with the gripper, and the gripper is in the point cloud. The result is still the shortcut IC.3 described ("keep the current yaw"), learned because pre-grasp and grasp yaw are identical in the demos (0.08°). But it is read from the images, so it cannot be removed by perturbing the history input.
+- **Nondeterminism.** The δ = 0 run is compared with the ±10° runs, not with the IC.2 `none` run. Repeated δ = 0 runs differ from IC.2 by a median of 0.65° in grasp aim (39 of 100 scenes > 1°, a few up to 64°), because the diffusion sampler is not bit-exact on the GPU. That adds about 0.07 of noise to a per-scene slope at δ = 10°.
+
+### CT.3 What a correct pre-grasp yaw is worth (privileged upper bound)
+
+With `align`, only the first command is changed. The policy runs the rest of the episode on its own (full episodes, max 12 steps).
+
+| task | `none` (IC.2) | pre-grasp `align` (**privileged**) | Δ vs `none` (wins/losses, McNemar p) | release correction (IC.2, **privileged**) |
+|---|---|---|---|---|
+| insert peg | 57/100 | **81/100** (72–87) | **+24 (30/6, p = 7×10⁻⁵)** | 80/100 |
+| sort shape | 41/100 | 52/100 (42–62) | +11 (19/8, p = 0.052) | 54/100 |
+| – cube | 4/21 | 7/21 | | 9/21 |
+| – cylinder (not rotated) | 12/17 | 10/17 | | 14/17 |
+| – moon | 13/20 | 19/20 | | 16/20 |
+| – star | 10/19 | 9/19 | | 15/19 |
+| – triangular prism | 2/23 | 7/23 | | 0/23 |
+
+- **Insert peg:** aligning the pre-grasp yaw alone recovers the whole oracle release-correction gain (81 vs 80). The arm stalls at release in 11 of 100 episodes (21 under `none`). **On insert peg, the pre-grasp yaw estimate explains the failure mode that IC.2 corrected.**
+- **Sort shape:** +11 (p = 0.052, not significant at 0.05), close to the release correction (+13).
+  - The shapes respond differently. The moon nearly always succeeds (19/20), and the prism improves (7/23, against 0/23 with release correction, consistent with that correction's prism reference being wrong, IC.2). The star does not gain (9 vs 10), while release correction gave 15. One possible reason, **not tested**, is the gripper-flip ambiguity of the single expert reference (IC.2): aligning to the nearest equivalent of the reference may not match the release pose the policy then predicts for the star.
+  - The cylinder is never rotated (δ = 0), yet it went from 12 to 10. That is a direct measure of the run-to-run noise.
+  - 44 of 100 sort-shape episodes still stall at release, as under `none` (49): the cube and prism release-position error of IC.2 remains.
+
+### CT.4 What this changes
+
+- **The mechanism is visual, not proprioceptive.** IC.3 and IC.4 described a shortcut of copying the gripper-*history* yaw, and proposed history-yaw noise as a fix. CT.1 shows that is impossible (the model does not read that input), so **history-yaw noise or dropout would have no effect**. IC.4 run 2's first option is withdrawn.
+- **What would fix it:** training data in which the pre-grasp yaw is wrong but the grasp yaw is right. That is IC.4 run 2's second option, DART-style demos whose pre-grasp has a random yaw offset (for example ±15°) while the grasp keyframe keeps the true yaw. The model then sees a misaligned gripper above the object and learns to rotate. Test B, rerun after fine-tuning, measures directly whether the shortcut is gone (the slope should fall toward 0), and `align` bounds the gain: about +24 on insert peg, +11 on sort shape.
+- **A cheaper alternative, also non-oracle:** make the first, far-view yaw estimate better. It is the largest yaw error of any keyframe (IC.3), and part zoom and c2f did not reduce it.
+- **Not tested here:** which visual cue carries the yaw. The wrist camera is the likely candidate. Masking the wrist camera in test B would show whether it is the cue, but the model was trained with it, so the result would be hard to read.
 
 ## In-hand compensation and where the grasp yaw error comes from (after the failure analysis)
 
@@ -102,7 +158,7 @@ The `none` control reproduces the logged evaluation (not significantly different
 - **The prism correction is probably wrong, not just insufficient.** Under `release` the prism ends *farther* from the drop point than without correction (median 12.5 vs 7.4 mm), and success drops from 2/23 to 0/23. The prism reference rests on 5 demos, and the expert holds the prism 10 mm off-centre, so the planar part of the correction is large (12–20 mm) and is probably not what the policy's release pose assumes. **The sort-shape upper bound is therefore conservative.**
 - **Symmetry caveat.** The yaw is measured against one expert reference, modulo the object's symmetry. A grasp flipped by 180° about the gripper axis (the gripper is two-fold symmetric) shows up as a large "error" even when the policy releases it consistently. This is visible for the moon: 4 of 5 moon grasps more than 90° from the reference succeed without correction. The correction rotates to the nearest equivalent of the reference, which can be the wrong choice for flipped grasps (one moon loss, ep 34, with an 88° correction).
 
-**`carry` is worse than `release` on both tasks** (insert peg 64 vs 80; sort shape 40 vs 54), even though it applies the same correction at the release step. A plausible cause, **not tested**: after a correction the policy sees the corrected gripper pose in its proprioceptive history and partly follows it, so the next correction compounds with the policy's own response.
+**`carry` is worse than `release` on both tasks** (insert peg 64 vs 80; sort shape 40 vs 54), even though it applies the same correction at the release step. A plausible cause, **not tested**: after a correction the policy sees the corrected gripper pose and partly follows it (through the images; the Copying test shows it does not read its own history rotation), so the next correction compounds with the policy's own response.
 
 ### IC.3 The grasp yaw error is a prediction error made at the pre-grasp step, then carried through
 
@@ -149,7 +205,7 @@ So the error is fixed at step 1, the pre-grasp pose, which is predicted from the
 - Offline, the grasp keyframe is evaluated with the *demonstrated* pre-grasp pose in the gripper history. Its error is therefore tiny (0.6–1.6°) whether the model re-estimates the yaw or just keeps the current gripper yaw.
 - In closed loop the history holds the model's own pre-grasp pose, 7° off on insert peg, and the grasp keeps it (closed-loop change of 0.9°).
 - So the grasp step behaves as if it copies the current gripper yaw rather than re-estimating it from the close-up view. This is the expected shortcut when the demos never change yaw between these keyframes.
-- **Copying is inferred, not directly tested.** The direct test would perturb the history yaw and check whether the predicted grasp yaw follows it (IC.4, run 1).
+- **Update: tested in the Copying test section.** The grasp does keep the pre-grasp yaw (slope about 1), but through the images, not the gripper history, which the model does not read (CT.1). The "history" wording above refers to the evaluation setup; the model sees the gripper's pose visually.
 - The part-zoom (oracle) and c2f models do not reduce the pre-grasp error (7.5° and 9.7° vs 7.0° on insert peg). That fits the analysis: rounds 1–4 sharpened predictions at interaction keyframes, while the error that matters sits at the pre-grasp keyframe and is then kept.
 
 ### IC.4 What this changes, and proposed next runs
@@ -158,9 +214,9 @@ So the error is fixed at step 1, the pre-grasp pose, which is predicted from the
 - **How much fixing it is worth.** Correcting the in-hand yaw and offset at release with oracle information raises insert peg from 57% to 80% and sort shape from 41% to 54% (both privileged). A non-oracle method that removed the grasp yaw error would recover up to roughly that much. It would not touch the remaining sort-shape release-position errors.
 
 Proposed next runs, in order of cost:
-1. **Direct test of the copying shortcut (no training, about 15 min).** Offline at the grasp keyframe, rotate the yaw of the gripper-history input by ±5°, ±10° and ±20°, and measure how much of the perturbation the predicted grasp yaw follows. A slope near 1 confirms copying; near 0 means the model re-estimates.
-2. **Break the shortcut in training (non-oracle, about 1 day).** Fine-tune `baseline_lr1e5` with yaw noise on the gripper-history input (or rotation dropout in the history). Alternatively, use DART-style demos whose pre-grasp pose has a random yaw offset while the grasp uses the true yaw, so the model must estimate the grasp yaw from the close-up view. Evaluate on the same 100 scenes and offline at kf0/kf1. This is the non-oracle counterpart of IC.2 on insert peg.
-3. **Re-estimate near the object at test time (no training, about 1 h).** Run the policy a second time from the pre-grasp state and take the yaw it predicts there, rather than the first-view yaw. This is useful only if run 1 shows the model can re-estimate when the history is perturbed.
+1. **Done, see the Copying test (CT.1, CT.2).** **Direct test of the copying shortcut (no training, about 15 min).** Offline at the grasp keyframe, rotate the yaw of the gripper-history input by ±5°, ±10° and ±20°, and measure how much of the perturbation the predicted grasp yaw follows. A slope near 1 confirms copying; near 0 means the model re-estimates.
+2. **Break the shortcut in training (non-oracle, about 1 day).** ~~Fine-tune `baseline_lr1e5` with yaw noise on the gripper-history input (or rotation dropout in the history).~~ Withdrawn: the model does not read the history rotation (CT.1). Instead, use DART-style demos whose pre-grasp pose has a random yaw offset while the grasp uses the true yaw, so the model must estimate the grasp yaw from the close-up view. Evaluate on the same 100 scenes and offline at kf0/kf1. This is the non-oracle counterpart of IC.2 on insert peg.
+3. **Re-estimate near the object at test time (no training, about 1 h).** Run the policy a second time from the pre-grasp state and take the yaw it predicts there, rather than the first-view yaw. Run 1 shows the grasp keeps whatever yaw it sees (CT.2), so re-predicting from the pre-grasp state would keep the same error. This run is no longer useful.
 4. **Sort-shape release position.** Cube and prism still miss the hole by several mm after correction. FA.5's perturbed-grasp demos and the stall-then-lift check remain relevant there. Fixing the prism reference (more demos, checking the off-centre grasp) would also tighten its upper bound.
 
 ## Failure analysis: why closed-loop episodes fail
@@ -872,5 +928,6 @@ Round 3 rules out a third explanation offered in round 2, that the sample size w
 - `results/tables_100scenes.md`: rounds 3–4, success on 100 scenes per task (episodes 0–99) and the paired McNemar tests on them. Built by `python partzoom/ext_tables.py`.
 - `results/rotation_symmetry.md`: round 4, raw vs symmetry-aware rotation errors, built by `python partzoom/sym_rot.py results/offline_sym/{released,baseline_lr1e5,both_lr1e5,c2f_lr1e5_1pass,c2f_lr1e5}.json`. `results/offline_sym/` holds the offline re-runs with raw predicted and demonstrated poses.
 - `results/compensation.md`: oracle in-hand compensation and grasp-yaw tables (In-hand compensation section), built by `python partzoom/comp_summary.py <task>`, `python partzoom/trace_summary.py <task>` and `python partzoom/offline_kf_yaw.py`, from `results/comp/` (per-episode `none`/`release`/`carry` runs, grasp traces, expert in-hand references) and `results/offline_sym/`. Commands: `code/partzoom/tmux/comp.sh`.
+- `results/copy_test.md`: the Copying test, built by `python partzoom/copy_summary.py` from `results/copy/` (offline history-perturbation rows; closed-loop `pre_<delta>_<task>.jsonl`, where `align` is PRIVILEGED). Commands: `code/partzoom/tmux/copy_a.sh`, `copy_b.sh`.
 - `figs/success_rates.png`: 50-scene success rates, built by `python partzoom/make_fig.py`.
 - Raw data: `results/rollouts/<variant>/<task>.jsonl` (one line per episode) and `results/offline/<name>.json` (one row per val keyframe and seed). The main tables read only episodes 0–49 (`analyze.load_rollouts` defaults to `episodes=(0, 50)`), even for variants whose files contain episodes 0–99. The exact commands are in `code/partzoom/pipeline*.sh`, `code/partzoom/tmux/eval_worker.sh` and, for rounds 3 and 4, `code/partzoom/tmux/r3_*.sh` and `r4_*.sh` (`r4_sym.sh`, `r4_train.sh`, `r4_eval.sh`, `r4_final.sh`). `logs/pipeline.log` is the timeline.
