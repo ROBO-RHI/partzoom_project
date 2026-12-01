@@ -38,6 +38,7 @@ from utils.utils_with_rlbench import task_file_to_task_class  # noqa
 from partzoom.generate_demos import make_obs_config, obs_state, obs_action, CAMERAS  # noqa
 from partzoom.regions import install_region_hook, SHAPE_NAMES  # noqa
 
+NEFF = {'square_ring': 4, 'cube': 4, 'triangular_prism': 6, 'star': 10, 'moon': 2, 'cylinder': 0}
 MAXD = {'square_ring': 25, 'cube': 25, 'triangular_prism': 25, 'moon': 25, 'star': 15, 'cylinder': 0}
 
 
@@ -52,11 +53,24 @@ def main():
     p.add_argument("--min_delta", type=float, default=3.0)
     p.add_argument("--data", default="data/partzoom")
     p.add_argument("--out", default="data/partzoom/dart")
+    p.add_argument("--split", default="train", help="train, or val for held-out probe views")
     p.add_argument("--check", type=int, default=0)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--collision", type=int, default=0, help="plan around objects (1) or not (0)")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--policy", default="", help="checkpoint: use the policy's own predicted pre-grasps (k seeds) "
+                   "instead of synthetic rotations (DAgger-style relabelling of the first decision)")
     a = p.parse_args()
+    model = None
+    if a.policy:
+        import random
+        import torch.nn.functional as F
+        from partzoom.eval_rollouts import build_model, obs_inputs
+        from utils.common_utils import get_gripper_loc_bounds
+        model = build_model(argparse.Namespace(checkpoint=a.policy, token_mode="fps", zoom=0, zoom_tokens=256, rel_cap=0.5,
+                                               crop_size=128, crop_margin=0.25),
+                            get_gripper_loc_bounds("tasks/18_peract_tasks_location_bounds.json", buffer=0.04, task=None))
+        instructions = pickle.load(open("instructions/peract/instructions.pkl", "rb"))
     env = Environment(action_mode=MoveArmThenGripper(EndEffectorPoseViaPlanning(collision_checking=bool(a.collision)), Discrete()),
                       obs_config=make_obs_config([256, 256], True), headless=True)
     env.launch()
@@ -64,7 +78,7 @@ def main():
     install_region_hook(env, lambda: a.task, lambda: cur["var"])
     task = env.get_task(task_file_to_task_class(a.task))
     tip = env._robot.arm.get_tip()
-    files = sorted(glob.glob(f"{a.data}/packaged/train/{a.task}+*/ep*.dat"), key=lambda f: int(Path(f).stem[2:]))
+    files = sorted(glob.glob(f"{a.data}/packaged/{a.split}/{a.task}+*/ep*.dat"), key=lambda f: int(Path(f).stem[2:]))
     if a.check:
         files = files[:a.check]
     if a.limit:
@@ -79,7 +93,7 @@ def main():
             continue
         if out.exists() and not a.check:
             continue
-        seed = pickle.load(open(f"{a.data}/seeds/train/{a.task}/ep{epi}.pkl", "rb"))
+        seed = pickle.load(open(f"{a.data}/seeds/{a.split}/{a.task}/ep{epi}.pkl", "rb"))
         assert seed["variation"] == var
         ep = pickle.loads(blosc.decompress(open(f, "rb").read()))
         pre = ep[2][0][0].numpy()            # target of frame 0 = pre-grasp pose (xyz, quat xyzw, open)
@@ -88,6 +102,8 @@ def main():
         rng = np.random.RandomState(a.seed * 100000 + epi * 10 + (0 if a.task.startswith("insert") else 1))
         if a.check:
             deltas = [0.0]
+        elif a.policy:
+            deltas = list(range(a.k))      # policy seeds
         else:
             mags = rng.uniform(a.min_delta, MAXD[name], size=a.k)
             signs = np.where(np.arange(a.k) % 2 == 0, 1, -1) * rng.choice([-1, 1])
@@ -100,8 +116,36 @@ def main():
             task.set_variation(var); cur["var"] = var
             _, obs0 = task.reset_to_demo(Demo([], random_seed=seed["random_seed"]))
             before = [o.get_matrix() for o in objs]
-            R = Rot.from_quat(pre[3:7]) * Rot.from_euler("z", d, degrees=True)
-            act = np.concatenate([pre[:3], R.as_quat(), [1.0]])
+            if a.policy:
+                seed_i = int(d)
+                rgb, pcd, grip = obs_inputs(obs0)
+                hist = grip[None, None].repeat(1, 3, 1)[..., :7].cuda()
+                random.seed(epi * 7 + seed_i); torch.manual_seed(epi * 7 + seed_i)
+                instr = random.choice(list(instructions[a.task][var]))[None].cuda()
+                with torch.no_grad():
+                    pr = model(torch.zeros(1, 1, 8).cuda(), torch.zeros(1, 1, dtype=torch.bool).cuda(), rgb.cuda(),
+                               pcd.cuda(), instr, hist, run_inference=True)[-1, -1].cpu().numpy()
+                if pr[7] < 0.5 or np.linalg.norm(pr[:3] - pre[:3]) > 0.05:
+                    print(f"ep{epi} seed {seed_i}: policy's first command is not a pre-grasp near the demo's "
+                          f"(open {pr[7]:.2f}, {np.linalg.norm(pr[:3] - pre[:3]) * 1000:.0f} mm)", flush=True)
+                    stats["skip"] += 1
+                    continue
+                R = Rot.from_quat(pr[3:7] / np.linalg.norm(pr[3:7]))
+                Mrel = Rot.from_quat(pre[3:7]).as_matrix().T @ R.as_matrix()
+                raw = float(np.degrees(np.arctan2(Mrel[1, 0], Mrel[0, 0])))    # yaw vs the demo pre-grasp
+                per = 360.0 / NEFF[name]
+                d = (raw + per / 2) % per - per / 2                         # error modulo the symmetry
+                if abs(d) > 0.4 * per:                                       # nearest equivalent is ambiguous
+                    print(f"ep{epi} seed {seed_i}: yaw error {d:+.1f} deg too close to the symmetry boundary", flush=True)
+                    stats["skip"] += 1
+                    continue
+                # label: the symmetric equivalent of the demo grasp nearest to this pre-grasp
+                Rl = Rot.from_quat(grasp_end[3:7].numpy()) * Rot.from_euler("z", raw - d, degrees=True)
+                label = torch.cat([grasp_end[:3], torch.tensor(Rl.as_quat(), dtype=grasp_end.dtype), grasp_end[7:]])
+                act = np.concatenate([pr[:3], R.as_quat(), [1.0]])
+            else:
+                R = Rot.from_quat(pre[3:7]) * Rot.from_euler("z", d, degrees=True)
+                act = np.concatenate([pre[:3], R.as_quat(), [1.0]])
             try:
                 obs, _, _ = task.step(act)
             except (IKError, ConfigurationPathError, InvalidActionError) as e:
@@ -109,7 +153,7 @@ def main():
                 stats["plan"] += 1
                 continue
             T = tip.get_matrix()
-            perr = np.linalg.norm(T[:3, 3] - pre[:3]) * 1000; rerr = rot_angle(T[:3, :3], R.as_matrix())
+            perr = np.linalg.norm(T[:3, 3] - act[:3]) * 1000; rerr = rot_angle(T[:3, :3], R.as_matrix())
             mv = {o.get_name(): (np.linalg.norm(o.get_matrix()[:3, 3] - b[:3, 3]) * 1000,
                                  rot_angle(o.get_matrix()[:3, :3], b[:3, :3])) for o, b in zip(objs, before)}
             moved = max(max(v) for v in mv.values())
@@ -135,8 +179,12 @@ def main():
                       f"tip err {perr:.2f} mm {rerr:.2f} deg; grip {g[0, :7].numpy().round(3)} vs demo {ep[4][1][0, :7].numpy().round(3)}",
                       flush=True)
                 continue
-            alts.append({"delta": float(d), "state": st, "grip": g,
-                         "traj": torch.stack([g[0], grasp_end])})
+            end = label if a.policy else grasp_end
+            alt = {"delta": float(d), "pos_off_mm": float(np.linalg.norm(act[:3] - pre[:3]) * 1000),
+                   "state": st, "grip": g, "traj": torch.stack([g[0], end])}
+            if a.policy:
+                alt["label"] = end[None]
+            alts.append(alt)
             stats["ok"] += 1
         if alts and not a.check:
             out.parent.mkdir(parents=True, exist_ok=True)

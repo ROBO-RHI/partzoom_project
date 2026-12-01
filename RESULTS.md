@@ -1,6 +1,6 @@
 # Results: part-aware sampling and part zoom for 3D Diffuser Actor
 
-> **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound, a grasp-yaw trace and a copying test (no new training). Every run completed, so nothing had to be rerun.
+> **Status: updated 2026-12-01 with the DART fine-tune (non-oracle attempt to remove the copying shortcut; no effect) and its ablations.** Round 4 was final on 2026-11-28. Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound, a grasp-yaw trace and a copying test (no new training). Every run completed, so nothing had to be rerun.
 >
 > **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes. **The round-4 `c2f_*` models do not**: their crops are centred on the current gripper and on the model's own predicted keypose.
 >
@@ -12,6 +12,7 @@ Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others
 
 - **Why episodes fail (failure analysis, no training):** in failed insert-peg and sort-shape episodes the policy aims the gripper as precisely as in successful ones (about 2–3 mm from the target). Only 4 of 44 insert-peg failures go to a wrong spoke. The failures come from **how the object sits in the gripper**, which the policy does not compensate for. On insert peg the ring is rotated in the gripper (in-hand yaw deviation 13.3° vs 3.6°, p = 2×10⁻⁶) and jams on the spoke, which stops the arm 8 mm short in 42/44 failures. On sort shape the shape is offset in the gripper; 38 of 60 failures jam on the sorter and 11 are failed grasps. Policies almost never recover (0–9 late successes per model per task). The policy does not compensate for the in-hand pose and almost never recovers. See **Failure analysis**; the next bullet refines its cause.
 - **Where the in-hand rotation comes from, and what fixing it is worth (no training).** [100] With **oracle (privileged)** compensation of the in-hand pose at release, `baseline_lr1e5` rises from 57% to **80%** on insert peg (+23, p = 3×10⁻⁵) and from 41% to **54%** on sort shape (+13, p = 0.007). Applying the same correction on every carry step helps less (64%, 40%). The in-hand rotation is not slip: the object rotates 0.00° (median) before the fingers close, and the aim explains all of the release yaw. It is set at the **pre-grasp keyframe**, predicted from the initial view (offline error 7.0° median, 26° p90 on insert peg, the largest of any keyframe). The grasp step keeps that yaw instead of re-estimating it near the object: rotating the executed pre-grasp by ±10° carries into the grasp with a median slope of 0.91–1.03. The policy reads this from the images. It cannot read it from proprioception, because 3DDA's history encoder uses only positions, and rotating the history input changes nothing (exactly 0.0°). With the pre-grasp yaw aligned to the object (**privileged**), insert peg reaches **81%** (+24, p = 7×10⁻⁵), the same as the oracle release correction. Sort shape reaches 52% (+11, p = 0.052). So the root cause is the far-view pre-grasp yaw estimate plus a learned keep-the-current-yaw shortcut. Part zoom and c2f do not reduce the pre-grasp error. See **Copying test** and **In-hand compensation**.
+- **The first non-oracle fix, a DART fine-tune, had no effect, because the model never learned the DART samples.** [100] `dart_lr1e5` is trained with rendered pre-grasp views rotated by 3–25° and the true grasp as label. It ties its matched baseline on success (194/300 vs 194/300, 33 wins and 33 losses) and still copies the pre-grasp yaw: copying-test slopes 0.94–1.05. A probe shows why: even on the exact rotated views it was trained on, its predicted grasp keeps the rotation (follow 1.01, the same as the baseline's 1.01). The DART signal (about 7% of the training loss at lr 1e-5) did not take hold. See **DART fine-tune**.
 - **No configuration beats the released 3DDA checkpoint.** [100] All eight configurations evaluated on 300 episodes are within 2 points of the released checkpoint's **63% (189/300)**, and none differs significantly from it (paired McNemar):
   - `baseline_lr1e5`: 65% (194/300), +1.7, p = 0.60
   - `c2f_lr1e5` (round 4, no oracle): 65% (194/300), +1.7, p = 0.60
@@ -38,6 +39,78 @@ Results on 100 scenes per task (rounds 3 and 4) are marked **[100]**. All others
 ![success rates](figs/success_rates.png)
 
 *Figure: closed-loop success per task and variant on the 50-scene main test set (episodes 0–49), with Wilson 95% CIs. The dashed line is the released checkpoint. The 100-scene results are in the round-3 and round-4 sections below. Regenerate with `python partzoom/make_fig.py`.*
+
+## DART fine-tune: teaching the grasp to re-estimate the yaw (no oracle) had no effect
+
+The copying test pointed to a non-oracle fix: training data in which the pre-grasp yaw is wrong but the grasp label is right (CT.4). This section tests it. Code: `code/partzoom/dart_gen.py`, `main_partzoom.py --dart_dir/--dart_p`, `dart_selftest.py`, `dart_summary.py`, `dart_probe.py`, `tmux/dart.sh`, `tmux/dart2.sh`. Raw outputs: `results/dart.md`; per-episode data: `results/rollouts/dart_lr1e5/`, `results/copy/dart_lr1e5/`, `results/dart_probe/`; checkpoint: `checkpoints/dart_lr1e5/`.
+
+> **No privileged information at test time.** The simulator is used only to render training views. The policy is evaluated exactly like every other model.
+
+### D.1 Setup
+
+- **Data** (`dart_gen.py`). For each training demo (insert peg, sort shape), the scene is re-simulated from its stored seed, the arm is moved to the demo's pre-grasp rotated by δ about the gripper axis, and the four cameras are rendered as in the original data.
+  - Two alternatives per demo, δ uniform in 3–25° with opposite signs (3–15° for the star, whose 36° symmetry period would make larger rotations ambiguous). Cylinder skipped (continuous symmetry).
+  - An alternative is rejected if planning fails, if the tip misses the commanded pose (> 3 mm or > 1°), or if the object to be grasped moved. Accepted: insert peg 200/200, sort shape 148/154.
+  - Reproduction check: the re-simulated initial frame matches the stored one (point-cloud difference about 3×10⁻⁵). At δ = 0 the re-rendered pre-grasp matches the stored frame, except that the planner sometimes reaches the same tip pose with a different arm configuration, which is also what the policy meets at test time.
+- **Training** (`dart_lr1e5`). Exactly the `baseline_lr1e5` recipe (4000 iterations, lr 1e-5, same seed). The only difference: during training, frame 1 of an episode (robot at the pre-grasp; label = the grasp) is replaced with probability 0.5 by a rendered alternative. Its images and current gripper pose change; **the label stays the demo's true grasp**. A loader self-test (`dart_selftest.py`) checks that the swap happens at the requested rate, never in validation, and never changes the label.
+
+### D.2 Results: no change on any measure
+
+Closed-loop success on the same 100 test scenes per task:
+
+| task | `baseline_lr1e5` | `dart_lr1e5` | Δ (wins/losses, McNemar p) |
+|---|---|---|---|
+| insert peg | 59/100 | 57/100 | −2 (16/18, 0.86) |
+| sort shape | 38/100 | 40/100 | +2 (14/12, 0.85) |
+| slide block | 97/100 | 97/100 | 0 (3/3, 1.00) |
+| **pooled** | **194/300** | **194/300** | **0.0** (33/33, 1.00) |
+
+The mechanism it targeted is unchanged as well:
+
+| measure | `baseline_lr1e5` | `dart_lr1e5` |
+|---|---|---|
+| copying-test slope, insert peg +10° / −10° (1 = copies) | 1.00 / 1.03 | 1.05 / 1.01 |
+| copying-test slope, sort shape +10° / −10° | 0.91 / 0.99 | 0.97 / 0.94 |
+| closed-loop grasp yaw error, insert peg, median [p90] | 5.8° [20.8] | 8.1° [22.7] (paired Wilcoxon p = 0.08) |
+| closed-loop grasp yaw error, sort shape, median [p90] | 18.9° [81.4] | 19.4° [97.4] (p = 0.71) |
+| offline yaw error, insert peg kf0 (pre-grasp) / kf1 (grasp), median | 7.0° / 0.7° | 8.3° / 1.0° |
+| offline yaw error, sort shape kf0 / kf1, median | 10.9° / 1.0° | 11.6° / 1.2° |
+
+### D.3 Probe: the DART model did not fit its own training views
+
+`dart_probe.py` asks the question directly, without a closed loop. For each rotated view, the model makes one prediction from frame-1 inputs set up as in training: the view's images, a gripper history ending at the rotated pose, and fixed diffusion noise. We measure **follow** = (yaw of the predicted grasp relative to the demo's true grasp) / δ, modulo the effective symmetry of a gripper pose.
+- follow = 1: the grasp keeps the rotated pre-grasp yaw (copy).
+- follow = 0: the model rotates back to the true grasp, which is what DART trains it to do.
+
+Views probed:
+- the 348 × 2 rotated views `dart_lr1e5` was trained on;
+- 74 × 2 views rendered the same way for **held-out val demos** (`data/partzoom/dart_val`).
+
+Each view is probed with 2 noise seeds. The control is the unrotated demo frame 1.
+
+| task | views | model | n | follow, median [IQR] | share rotating back (follow < 0.5) | control: yaw error on the demo frame, median |
+|---|---|---|---|---|---|---|
+| insert peg | training views | `baseline_lr1e5` | 400 | 1.01 [0.94, 1.07] | 0% | 0.64° |
+| insert peg | training views | `dart_lr1e5` | 400 | 1.01 [0.93, 1.08] | 1% | 1.06° |
+| insert peg | held-out val views | `baseline_lr1e5` | 80 | 0.97 [0.92, 1.04] | 0% | 0.63° |
+| insert peg | held-out val views | `dart_lr1e5` | 80 | 0.98 [0.88, 1.06] | 0% | 0.85° |
+| sort shape | training views | `baseline_lr1e5` | 306 | 1.00 [0.94, 1.06] | 0% | 0.78° |
+| sort shape | training views | `dart_lr1e5` | 306 | 0.99 [0.90, 1.07] | 0% | 1.00° |
+| sort shape | held-out val views | `baseline_lr1e5` | 68 | 0.99 [0.93, 1.04] | 1% | 0.64° |
+| sort shape | held-out val views | `dart_lr1e5` | 68 | 0.99 [0.87, 1.08] | 3% | 1.03° |
+
+**`dart_lr1e5` copies the rotated pre-grasp yaw just as much as the baseline does, even on the exact views it was trained to correct** (follow ≈ 1.0, almost no view rotates back). The IQR is only slightly wider. The fine-tune did not fit the DART samples, so the null result in D.2 is not a failure to generalise from training to test. The training signal never took hold.
+
+Checks on the training path:
+- The loss is computed on the trajectory endpoint, which for swapped samples is the demo's true grasp.
+- Camera order matches.
+- The self-test confirms the swap rate.
+
+Likely reason: dose. At batch 4 over 3 tasks with p = 0.5, and only frame 1 swappable, about 1.3 of the 20 frames in a batch are DART frames (about 7% of the loss), at lr 1e-5 for 4000 steps on top of a strong released prior. Section D.4 tests this with ablations.
+
+### D.4 Ablations: more DART signal
+
+Running at the time of writing; see the end of this section for results when available.
 
 ## Copying test: the grasp keeps the pre-grasp yaw, and it does so from vision, not proprioception
 
@@ -91,7 +164,7 @@ With `align`, only the first command is changed. The policy runs the rest of the
 ### CT.4 What this changes
 
 - **The mechanism is visual, not proprioceptive.** IC.3 and IC.4 described a shortcut of copying the gripper-*history* yaw, and proposed history-yaw noise as a fix. CT.1 shows that is impossible (the model does not read that input), so **history-yaw noise or dropout would have no effect**. IC.4 run 2's first option is withdrawn.
-- **What would fix it:** training data in which the pre-grasp yaw is wrong but the grasp yaw is right. That is IC.4 run 2's second option, DART-style demos whose pre-grasp has a random yaw offset (for example ±15°) while the grasp keyframe keeps the true yaw. The model then sees a misaligned gripper above the object and learns to rotate. Test B, rerun after fine-tuning, measures directly whether the shortcut is gone (the slope should fall toward 0), and `align` bounds the gain: about +24 on insert peg, +11 on sort shape.
+- **What would fix it:** (*tried, see* **DART fine-tune**: *the first attempt did not fit the DART samples, so this remains untested at an effective dose*.) Training data in which the pre-grasp yaw is wrong but the grasp yaw is right. That is IC.4 run 2's second option, DART-style demos whose pre-grasp has a random yaw offset (for example ±15°) while the grasp keyframe keeps the true yaw. The model then sees a misaligned gripper above the object and learns to rotate. Test B, rerun after fine-tuning, measures directly whether the shortcut is gone (the slope should fall toward 0), and `align` bounds the gain: about +24 on insert peg, +11 on sort shape.
 - **A cheaper alternative, also non-oracle:** make the first, far-view yaw estimate better. It is the largest yaw error of any keyframe (IC.3), and part zoom and c2f did not reduce it.
 - **Not tested here:** which visual cue carries the yaw. The wrist camera is the likely candidate. Masking the wrist camera in test B would show whether it is the cue, but the model was trained with it, so the result would be hard to read.
 
@@ -215,7 +288,7 @@ So the error is fixed at step 1, the pre-grasp pose, which is predicted from the
 
 Proposed next runs, in order of cost:
 1. **Done, see the Copying test (CT.1, CT.2).** **Direct test of the copying shortcut (no training, about 15 min).** Offline at the grasp keyframe, rotate the yaw of the gripper-history input by ±5°, ±10° and ±20°, and measure how much of the perturbation the predicted grasp yaw follows. A slope near 1 confirms copying; near 0 means the model re-estimates.
-2. **Break the shortcut in training (non-oracle, about 1 day).** ~~Fine-tune `baseline_lr1e5` with yaw noise on the gripper-history input (or rotation dropout in the history).~~ Withdrawn: the model does not read the history rotation (CT.1). Instead, use DART-style demos whose pre-grasp pose has a random yaw offset while the grasp uses the true yaw, so the model must estimate the grasp yaw from the close-up view. Evaluate on the same 100 scenes and offline at kf0/kf1. This is the non-oracle counterpart of IC.2 on insert peg.
+2. **Done, see DART fine-tune: no effect (the model did not fit the DART samples).** **Break the shortcut in training (non-oracle, about 1 day).** ~~Fine-tune `baseline_lr1e5` with yaw noise on the gripper-history input (or rotation dropout in the history).~~ Withdrawn: the model does not read the history rotation (CT.1). Instead, use DART-style demos whose pre-grasp pose has a random yaw offset while the grasp uses the true yaw, so the model must estimate the grasp yaw from the close-up view. Evaluate on the same 100 scenes and offline at kf0/kf1. This is the non-oracle counterpart of IC.2 on insert peg.
 3. **Re-estimate near the object at test time (no training, about 1 h).** Run the policy a second time from the pre-grasp state and take the yaw it predicts there, rather than the first-view yaw. Run 1 shows the grasp keeps whatever yaw it sees (CT.2), so re-predicting from the pre-grasp state would keep the same error. This run is no longer useful.
 4. **Sort-shape release position.** Cube and prism still miss the hole by several mm after correction. FA.5's perturbed-grasp demos and the stall-then-lift check remain relevant there. Fixing the prism reference (more demos, checking the off-centre grasp) would also tighten its upper bound.
 
@@ -929,5 +1002,6 @@ Round 3 rules out a third explanation offered in round 2, that the sample size w
 - `results/rotation_symmetry.md`: round 4, raw vs symmetry-aware rotation errors, built by `python partzoom/sym_rot.py results/offline_sym/{released,baseline_lr1e5,both_lr1e5,c2f_lr1e5_1pass,c2f_lr1e5}.json`. `results/offline_sym/` holds the offline re-runs with raw predicted and demonstrated poses.
 - `results/compensation.md`: oracle in-hand compensation and grasp-yaw tables (In-hand compensation section), built by `python partzoom/comp_summary.py <task>`, `python partzoom/trace_summary.py <task>` and `python partzoom/offline_kf_yaw.py`, from `results/comp/` (per-episode `none`/`release`/`carry` runs, grasp traces, expert in-hand references) and `results/offline_sym/`. Commands: `code/partzoom/tmux/comp.sh`.
 - `results/copy_test.md`: the Copying test, built by `python partzoom/copy_summary.py` from `results/copy/` (offline history-perturbation rows; closed-loop `pre_<delta>_<task>.jsonl`, where `align` is PRIVILEGED). Commands: `code/partzoom/tmux/copy_a.sh`, `copy_b.sh`.
+- `results/dart.md`: the DART fine-tune (success, closed-loop grasp yaw, copying-test slopes, probe), built by `python partzoom/dart_summary.py` from `results/rollouts/dart_lr1e5/`, `results/copy/dart_lr1e5/` and `results/dart_probe/`. Offline kf0/kf1 yaw: `python partzoom/offline_kf_yaw.py` on `results/offline_sym/dart_lr1e5.json`. Commands: `code/partzoom/tmux/dart.sh`, `dart2.sh`, `dart_more.sh`, `abl.sh`.
 - `figs/success_rates.png`: 50-scene success rates, built by `python partzoom/make_fig.py`.
 - Raw data: `results/rollouts/<variant>/<task>.jsonl` (one line per episode) and `results/offline/<name>.json` (one row per val keyframe and seed). The main tables read only episodes 0–49 (`analyze.load_rollouts` defaults to `episodes=(0, 50)`), even for variants whose files contain episodes 0–99. The exact commands are in `code/partzoom/pipeline*.sh`, `code/partzoom/tmux/eval_worker.sh` and, for rounds 3 and 4, `code/partzoom/tmux/r3_*.sh` and `r4_*.sh` (`r4_sym.sh`, `r4_train.sh`, `r4_eval.sh`, `r4_final.sh`). `logs/pipeline.log` is the timeline.

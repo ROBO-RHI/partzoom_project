@@ -114,6 +114,8 @@ class RegionRLBenchDataset(RLBenchDataset):
                         if max(0, i - off) == 1:
                             gripper_history[k, h] = alt["grip"][0]
                 traj_items[j] = self._interpolate_traj(alt["traj"])
+                if "label" in alt:          # policy-pre-grasp alternatives carry a symmetry-relabelled grasp
+                    action = action.clone(); action[j] = alt["label"][0]
                 rgbs = self._unnormalize_rgb(states[:, :, 0])
                 pcds = states[:, :, 1]
         max_l = max(len(item) for item in traj_items)

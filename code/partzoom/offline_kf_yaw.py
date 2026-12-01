@@ -20,7 +20,7 @@ from partzoom.inhand import yaw_dev  # noqa
 from partzoom.regions import SHAPE_NAMES  # noqa
 
 NEFF = {'square_ring': 4, 'cube': 4, 'triangular_prism': 6, 'star': 10, 'moon': 2, 'cylinder': 0}
-MODELS = ['released', 'baseline_lr1e5', 'both_lr1e5', 'c2f_lr1e5']
+MODELS = ['released', 'baseline_lr1e5', 'both_lr1e5', 'c2f_lr1e5', 'dart_lr1e5']
 TASKS = {'insert_onto_square_peg': [0, 1, 2, 3, 4], 'place_shape_in_shape_sorter': [0, 1, 2, 3]}
 R = lambda q: Rot.from_quat(q).as_matrix()  # noqa
 

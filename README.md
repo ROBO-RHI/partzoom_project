@@ -23,7 +23,7 @@ flowchart LR
   D --> E["Ring rotated in hand<br/>13° vs 4°"]:::bad
   E --> F["Rotation set at pre-grasp<br/>7° off, far view"]:::warn
   F --> G["Grasp copies it<br/>slope 1.00, from vision"]:::warn
-  G --> H["Fix: DART<br/>pre-grasp demos"]:::fix
+  G --> H["Non-oracle fix (DART)<br/>no effect yet"]:::bad
   classDef idea fill:#0b0f1a,stroke:#22e1ff,color:#f2f5ff,stroke-width:2px
   classDef good fill:#0b0f1a,stroke:#3dffa2,color:#f2f5ff,stroke-width:2px
   classDef bad fill:#0b0f1a,stroke:#ff3d7f,color:#f2f5ff,stroke-width:2px
@@ -79,7 +79,7 @@ flowchart LR
 ### 8 · Upper bound 2: fix one yaw, recover the whole gap (privileged)
 ![slide: align the pre-grasp](figs/deck/slides/slide-16.jpg)
 
-### 9 · The fix without an oracle: DART pre-grasp perturbations
+### 9 · The attempted fix without an oracle: DART pre-grasp views (no effect)
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,11 @@ flowchart LR
 
 ![slide: DART](figs/deck/slides/slide-17.jpg)
 
-**Status:** `dart_lr1e5` is training and being evaluated on the same 100 test scenes per task. The results, and the copying test rerun on the new model, will appear here and in RESULTS.md.
+**Result: no effect.** On the same 100 scenes per task, `dart_lr1e5` ties `baseline_lr1e5` (194/300 each, 33 wins and 33 losses) and still copies the pre-grasp yaw (copying-test slopes 0.94–1.05).
+
+**Why:** a probe on the rotated views shows the fine-tune never fit them. Even on the exact views it was trained to correct, the predicted grasp keeps the rotation (follow 1.01, the same as the baseline). The DART frames were about 7% of the training loss at lr 1e-5, and that signal did not take hold. Higher-dose ablations are in [RESULTS.md](RESULTS.md) (DART fine-tune, D.4).
+
+![slide: probe](figs/deck/slides/slide-18.jpg)
 
 ### 10 · Takeaways
 ![slide: takeaways](figs/deck/slides/slide-18.jpg)
@@ -113,7 +117,7 @@ Each video runs the same `baseline_lr1e5` weights twice on one held-out scene: a
 <details>
 <summary><b>Full status of every round (long)</b></summary>
 
-**Results:** [RESULTS.md](RESULTS.md). **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Round 4: symmetry-aware rotation errors, and coarse-to-fine zoom **without oracle regions** (`c2f_lr1e5`) on 100 scenes. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested, including c2f, is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe. **Round 4:** c2f ties its matched baseline exactly (194 vs 194 of 300, p = 1.00) at about 2× inference time; its fine-token gate stayed nearly closed (|tanh g| ≤ 0.02). Symmetry-aware scoring shows offline rotation errors are small (about 2° at interaction keyframes), so single-step rotation is not the bottleneck. **Failure analysis (no training):** in failed episodes the policy aims as precisely as in successful ones; failures come from the object sitting rotated or offset in the gripper (the ring jams on the spoke, shapes jam on the sorter), which the cloned policy never learned to compensate for or recover from. (RESULTS.md, Failure analysis). **In-hand compensation (no training):** with oracle (privileged) compensation of the in-hand pose at release, success rises from 57% to 80% on insert peg (p = 3×10⁻⁵) and from 41% to 54% on sort shape (p = 0.007). The in-hand rotation is not slip. It is the yaw predicted at the pre-grasp step from the initial view (about 7° off on insert peg), which the grasp step keeps instead of re-estimating near the object (RESULTS.md, In-hand compensation). **Copying test:** rotating the executed pre-grasp by ±10° carries into the grasp (slope ≈ 1). The model reads this visually: it never reads its own history rotation. With the pre-grasp aligned to the object (privileged), insert peg reaches 81% (+24, p = 7×10⁻⁵) and sort shape 52% (+11, p = 0.052) (RESULTS.md, Copying test).
+**Results:** [RESULTS.md](RESULTS.md). **Status: updated 2026-12-01 (DART fine-tune); round 4 final on 2026-11-28.** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Round 4: symmetry-aware rotation errors, and coarse-to-fine zoom **without oracle regions** (`c2f_lr1e5`) on 100 scenes. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested, including c2f, is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe. **Round 4:** c2f ties its matched baseline exactly (194 vs 194 of 300, p = 1.00) at about 2× inference time; its fine-token gate stayed nearly closed (|tanh g| ≤ 0.02). Symmetry-aware scoring shows offline rotation errors are small (about 2° at interaction keyframes), so single-step rotation is not the bottleneck. **Failure analysis (no training):** in failed episodes the policy aims as precisely as in successful ones; failures come from the object sitting rotated or offset in the gripper (the ring jams on the spoke, shapes jam on the sorter), which the cloned policy never learned to compensate for or recover from. (RESULTS.md, Failure analysis). **In-hand compensation (no training):** with oracle (privileged) compensation of the in-hand pose at release, success rises from 57% to 80% on insert peg (p = 3×10⁻⁵) and from 41% to 54% on sort shape (p = 0.007). The in-hand rotation is not slip. It is the yaw predicted at the pre-grasp step from the initial view (about 7° off on insert peg), which the grasp step keeps instead of re-estimating near the object (RESULTS.md, In-hand compensation). **Copying test:** rotating the executed pre-grasp by ±10° carries into the grasp (slope ≈ 1). The model reads this visually: it never reads its own history rotation. With the pre-grasp aligned to the object (privileged), insert peg reaches 81% (+24, p = 7×10⁻⁵) and sort shape 52% (+11, p = 0.052) (RESULTS.md, Copying test). **DART fine-tune (non-oracle, 2026-12-01):** training on rendered rotated pre-grasp views had no effect (194 vs 194 of 300). A probe shows the model never fit those views (RESULTS.md, DART fine-tune).
 
 </details>
 
@@ -242,7 +246,7 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 | `tmux/r3_train.sh`, `tmux/r3_eval.sh`, `tmux/r3_final.sh` | round 3: lr-1e-5 training, 100-scene evals, offline evals + tables |
 | `tmux/r4_sym.sh`, `tmux/r4_train.sh`, `tmux/r4_eval.sh`, `tmux/r4_final.sh` | round 4: symmetry offline re-runs, c2f training (`--c2f 1 --new_param_lr 1e-4`), 100-scene evals (`--c2f_passes 2` / `1`), tables |
 | `comp_eval.py`, `grasp_trace.py`, `copy_test_offline.py` + `*_summary.py` | failure analysis, in-hand compensation, copying test (see RESULTS.md) |
-| `dart_gen.py`, `dart_selftest.py`, `tmux/dart.sh`, `tmux/dart2.sh` | DART pre-grasp alternatives, loader self-test, `dart_lr1e5` training and evaluation (`main_partzoom.py --dart_dir --dart_p`) |
+| `dart_gen.py`, `dart_selftest.py`, `dart_probe.py`, `dart_summary.py`, `tmux/dart.sh`, `tmux/dart2.sh`, `tmux/dart_more.sh`, `tmux/abl.sh` | DART pre-grasp alternatives, loader self-test, `dart_lr1e5` training and evaluation (`main_partzoom.py --dart_dir --dart_p`) |
 | `viz/mechanism_video.py`, `viz/deck_assets.py`, `viz/build_deck.py`, `viz/export_figs.sh` | mechanism videos, deck assets, the deck itself, README figures (deck built with python-pptx) |
 
 ## Rerunning

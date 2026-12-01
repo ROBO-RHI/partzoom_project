@@ -238,30 +238,40 @@ def mcnemar(a, b):
     return w, l, p
 
 
-def dart_results():
-    tasks = ["insert_onto_square_peg", "place_shape_in_shape_sorter", "slide_block_to_color_target"]
+FOLD = {'cube': 4, 'cylinder': 0, 'triangular_prism': 3, 'star': 5, 'moon': 1, 'square_ring': 4}
+TASKS3 = ["insert_onto_square_peg", "place_shape_in_shape_sorter", "slide_block_to_color_target"]
+
+
+def model_success(name):
+    """{task: (baseline successes, model successes, wins, losses, p)} for tasks with all 100 scenes evaluated."""
     out = {}
-    for t in tasks:
-        f, b = EV / f"partzoom/dart_lr1e5/{t}.jsonl", EV / f"partzoom/baseline_lr1e5/{t}.jsonl"
+    for t in TASKS3:
+        f, b = EV / f"partzoom/{name}/{t}.jsonl", EV / f"partzoom/baseline_lr1e5/{t}.jsonl"
         if not f.exists():
-            return None
+            continue
         A = {r["episode"]: r["success"] for r in map(json.loads, open(f))}
         B = {r["episode"]: r["success"] for r in map(json.loads, open(b))}
         eps = sorted(e for e in A if e in B and e < 100)
         if len(eps) < 100:
-            return None
+            continue
         a = [A[e] for e in eps]; bb = [B[e] for e in eps]
         out[t] = (sum(bb), sum(a), *mcnemar(a, bb))
-    slopes = {}
-    for t in tasks[:2]:
-        d = EV / "copy/dart_lr1e5"
+    return out
+
+
+def model_slopes(name):
+    """{task: [slope +10, slope -10]} from the copying-test runs, where complete."""
+    from statistics import median
+    d = EV / "copy" if name == "baseline_lr1e5" else EV / f"copy/{name}"
+    out = {}
+    for t in TASKS3[:2]:
         try:
             base = {r["episode"]: r for r in map(json.loads, open(d / f"pre_0_{t}.jsonl"))}
             sl = []
             for dd in ("10", "-10"):
                 R = {r["episode"]: r for r in map(json.loads, open(d / f"pre_{dd}_{t}.jsonl"))}
-                from statistics import median
-                FOLD = {'cube': 4, 'cylinder': 0, 'triangular_prism': 3, 'star': 5, 'moon': 1, 'square_ring': 4}
+                if len(R) < 100:
+                    raise FileNotFoundError
                 v = []
                 for e, r in R.items():
                     if e in base and FOLD[r["object"]] and "grasp" in r and "grasp" in base[e] and "pre" in r:
@@ -269,11 +279,20 @@ def dart_results():
                         x = r["grasp"]["before"]["yaw_dev_deg"] - base[e]["grasp"]["before"]["yaw_dev_deg"]
                         v.append(((x + per / 2) % per - per / 2) / -r["pre"]["delta"])
                 sl.append(median(v))
-            slopes[t] = sl
+            out[t] = sl
         except FileNotFoundError:
-            slopes = None
-            break
-    return out, slopes
+            continue
+    return out
+
+
+def probe(name, split):
+    """median follow on rotated views per task (dart_probe.py), or None."""
+    from statistics import median
+    f = EV / f"dart_probe/{name}_{split}.json"
+    if not f.exists():
+        return None
+    rows = json.load(open(f))["rows"]
+    return {t: median(r["follow"] for r in rows if r["task"] == t and r["kind"] == "alt") for t in TASKS3[:2]}
 
 
 # ================================================================ slides
@@ -311,7 +330,7 @@ stat(s, 8.84, 1.85, 3.9, "+24 pts", "insert peg, 57% → 81%, when only the pre-
      sub="oracle upper bound, p = 7×10⁻⁵", big_size=60, h=2.6, lsize=15)
 privileged(s, 10.49, 4.55)
 steps = ["Sharper tokens", "No closed-loop gain", "Failures = jams", "Jam = in-hand yaw", "Yaw set at pre-grasp",
-         "Grasp copies it", "Fix: DART"]
+         "Grasp copies it", "Fix: still open"]
 x0, wbox = 0.6, 1.62
 for i, st_ in enumerate(steps):
     x = x0 + i * (wbox + 0.15)
@@ -527,13 +546,15 @@ grouped_chart(s, 0.6, 1.7, 8.2, 5.4, ["Insert peg", "Sort shape"],
 bigcard(s, 9.1, 1.9, 3.65, 4.6, [("81%", "insert peg, +24 pts, 30 wins / 6 losses, p = 7×10⁻⁵", LIME, 60),
                                  ("52%", "sort shape, +11 pts, 19 wins / 8 losses, p = 0.052", LIME, 44)])
 
-# 17 ── DART
-res = dart_results()
-note = ("The non-oracle fix. DART-style data: for every training demo we render the scene with the robot at the pre-grasp "
-        "rotated by a random yaw (3 to 25 degrees, either side) and keep the true grasp as the label. During fine-tuning "
-        "frame 1 is swapped for such a view half the time; everything else is the baseline_lr1e5 recipe.")
-s = new_slide("content", note)
-header(s, "The fix · no oracle", "Teach it to rotate: DART pre-grasp perturbations", kcol=LIME)
+# 17 ── DART attempt
+NAMES = {"insert_onto_square_peg": "Insert peg", "place_shape_in_shape_sorter": "Sort shape",
+         "slide_block_to_color_target": "Slide block"}
+succ = model_success("dart_lr1e5"); slopes = model_slopes("dart_lr1e5")
+s = new_slide("content", "The non-oracle fix we tried. For every training demo we re-simulate the scene with the robot at the "
+              "pre-grasp rotated by a random yaw and keep the true grasp as the label, so a misaligned gripper should be "
+              "rotated rather than copied. Same recipe as the baseline; frame 1 swapped for such a view half the time. "
+              "Result: no change in success, and the grasp still copies the pre-grasp yaw.")
+header(s, "Attempted fix · no oracle", "DART pre-grasp views: no effect", kcol=PINK)
 for i, (img, lab, col) in enumerate((("dart_wrist_minus.png", "−23°", PINK), ("dart_wrist_demo.png", "demo", LIME),
                                      ("dart_wrist_plus.png", "+22°", PINK))):
     x = 0.6 + i * 2.2
@@ -541,44 +562,111 @@ for i, (img, lab, col) in enumerate((("dart_wrist_minus.png", "−23°", PINK), 
     text(s, x, 3.88, 2.05, 0.35, lab, size=16, bold=True, color=col, font=HEAD, align=PP_ALIGN.CENTER)
 text(s, 0.6, 4.35, 6.6, 1.2, [[("What the model sees at the pre-grasp (wrist camera), same training scene.", {"color": TXT})],
                               [("Label for all three: the demo's true grasp. ", {"color": LIME, "bold": True}),
-                               ("So a misaligned gripper must be rotated, not copied.", {"color": TXT})]], size=14, spacing=4)
+                               ("A misaligned gripper should be rotated, not copied.", {"color": TXT})]], size=14, spacing=4)
 text(s, 0.6, 5.55, 6.6, 1.5, [[("Recipe  ", {"color": CYAN, "bold": True}),
-                               ("baseline_lr1e5 exactly (4000 it, lr 1e-5) + frame 1 swapped for a rendered alternative with "
-                                "p = 0.5. 2 alternatives per demo; insert peg 200/200 accepted.", {"color": MUTED})]], size=13)
-if res is None:
-    card(s, 7.45, 1.75, 5.3, 4.9, line=LIME)
-    text(s, 7.7, 2.0, 4.8, 4.5, [[("Results", {"color": LIME, "bold": True, "size": 22, "font": HEAD})],
-                                 "Fine-tune and 100-scene evaluation in progress. This slide fills in from eval_logs when "
-                                 "the runs finish."], size=16, spacing=6)
-else:
-    succ, slopes = res
-    names = {"insert_onto_square_peg": "Insert peg", "place_shape_in_shape_sorter": "Sort shape",
-             "slide_block_to_color_target": "Slide block"}
-    grouped_chart(s, 7.3, 1.6, 5.6, 4.0, [names[t] for t in succ],
+                               ("baseline_lr1e5 exactly (4000 it, lr 1e-5) + frame 1 swapped for a rendered view with p = 0.5; "
+                                "2 views per demo (348 in all).", {"color": MUTED})]], size=13)
+if succ:
+    grouped_chart(s, 7.3, 1.6, 5.6, 3.9, [NAMES[t] for t in succ],
                   [("baseline lr 1e-5", tuple(v[0] for v in succ.values())), ("+ DART", tuple(v[1] for v in succ.values()))],
-                  [MUTED, LIME], label_fmt='0"%"', axis_max=110, gap=60, font_size=12)
-    lines = [[(f"{names[t]}: {b}→{a} ({a - b:+d}, {w}/{l}, p = {p:.2g})", {"color": TXT})] for t, (b, a, w, l, p) in succ.items()]
+                  [MUTED, PINK], label_fmt='0', axis_max=115, gap=60, font_size=12)
+    tb = sum(v[0] for v in succ.values()); ta = sum(v[1] for v in succ.values())
+    lines = [[(f"Pooled {tb} → {ta} of {100 * len(succ)}", {"color": TXT, "bold": True}),
+              ("  ·  every task p ≥ " + f"{min(v[4] for v in succ.values()):.2f}", {"color": MUTED})]]
     if slopes:
-        lines.append([("Copy slope after DART: ", {"color": CYAN, "bold": True}),
-                      (" · ".join(f"{names[t].split()[0].lower()} {sl[0]:.2f}/{sl[1]:.2f}" for t, sl in slopes.items()),
+        lines.append([("Grasp still copies a ±10° pre-grasp rotation: ", {"color": PINK, "bold": True}),
+                      (" · ".join(f"{NAMES[t].split()[0].lower()} {sl[0]:.2f}/{sl[1]:.2f}" for t, sl in slopes.items()),
                        {"color": TXT})])
-    text(s, 7.4, 5.65, 5.4, 1.5, lines, size=13, spacing=2)
+    text(s, 7.4, 5.6, 5.4, 1.5, lines, size=14, spacing=4)
 
-# 18 ── takeaways
+# 18 ── probe
+pb = {k: probe(*k) for k in (("baseline_lr1e5", "train"), ("dart_lr1e5", "train"), ("dart_lr1e5", "val"))}
+s = new_slide("content", "Did DART learn anything? We show each model rotated pre-grasp views and ask how far its grasp follows "
+              "the rotation: 1 means it copies the rotated yaw, 0 means it predicts the true grasp. On its own training "
+              "views, on held-out views rendered the same way, and in closed loop.")
+header(s, "Diagnosis", "Did DART learn to rotate at all?")
+if all(v is not None for v in pb.values()):
+    cats, ser_b, ser_t, ser_v, ser_c = [], [], [], [], []
+    sl_b = model_slopes("baseline_lr1e5")
+    for t in TASKS3[:2]:
+        cats.append(NAMES[t])
+    series = [("baseline, DART training views", tuple(pb[("baseline_lr1e5", "train")][t] for t in TASKS3[:2])),
+              ("DART, its own training views", tuple(pb[("dart_lr1e5", "train")][t] for t in TASKS3[:2])),
+              ("DART, held-out views", tuple(pb[("dart_lr1e5", "val")][t] for t in TASKS3[:2])),
+              ("DART, closed loop (±10° slope)", tuple(sum(slopes[t]) / 2 if t in slopes else 0 for t in TASKS3[:2]))]
+    grouped_chart(s, 0.6, 1.65, 8.3, 5.3, cats, series, [MUTED, LIME, CYAN, PINK], label_fmt='0.00', axis_max=1.4,
+                  gap=60, font_size=13)
+note = "Probe running."
+if all(v is not None for v in pb.values()):
+    tr = sum(pb[("dart_lr1e5", "train")].values()) / 2; va = sum(pb[("dart_lr1e5", "val")].values()) / 2
+    if tr >= 0.5:
+        note = (f"DART does not even fit its own training views (follow {tr:.2f}): the dose was too weak to override "
+                "the copying prior.")
+    elif va >= 0.5:
+        note = f"DART fits its training views ({tr:.2f}) but not new ones ({va:.2f}): it memorised them."
+    else:
+        note = (f"DART rotates back on rendered views, seen ({tr:.2f}) and new ({va:.2f}), but not in closed loop: "
+                "the rendered pre-grasp states differ from the ones the policy reaches itself.")
+card(s, 9.15, 1.85, 3.6, 4.9, line=CYAN)
+text(s, 9.4, 2.05, 3.15, 4.6, [[("How to read it", {"color": CYAN, "bold": True, "size": 18, "font": HEAD})],
+                               [("1.0", {"color": PINK, "bold": True}), (" = grasp copies the rotated pre-grasp", {})],
+                               [("0.0", {"color": LIME, "bold": True}), (" = grasp returns to the true yaw", {})],
+                               "",
+                               note], size=14, spacing=6)
+
+# 19 ── ablations
+RUNS = [("dart_lr1e5", "DART, 2 views/demo, p = 0.5"), ("dart8_p1", "DART, 8 views/demo, p = 1"),
+        ("dpol_p1", "policy's own pre-grasps, p = 1")]
+s = new_slide("content", "Ablations on the DART recipe, each a full fine-tune with the baseline recipe and the same evaluation. "
+              "Dose: four times the views, swapped in every time. Realism: views at the policy's own predicted pre-grasps "
+              "(several seeds per training scene), relabelled to the nearest symmetric equivalent of the demo grasp.")
+header(s, "Ablations", "More views, realistic views")
+hdr = ["run", "insert peg", "sort shape", "slide block", "copy slope (peg)"]
+xs = [0.6, 5.0, 6.85, 8.7, 10.55]; ws = [4.3, 1.75, 1.75, 1.75, 2.2]
+for x, w, h in zip(xs, ws, hdr):
+    text(s, x + 0.1, 1.75, w, 0.4, h.upper(), size=12, bold=True, color=CYAN, font=HEAD)
+rows = [("baseline_lr1e5", "baseline (no DART)")] + RUNS
+for i, (name, lab) in enumerate(rows):
+    y = 2.25 + i * 1.05
+    card(s, 0.6, y, 12.15, 0.88, line=LIME if name != "baseline_lr1e5" else LINE, radius=0.15)
+    text(s, 0.75, y, 4.2, 0.88, [[(name, {"bold": True, "color": TXT, "size": 15})], [(lab, {"color": MUTED, "size": 12})]],
+         anchor=MSO_ANCHOR.MIDDLE)
+    sc = model_success(name if name != "baseline_lr1e5" else "dart_lr1e5")
+    sl = model_slopes(name)
+    for k, t in enumerate(TASKS3):
+        if name == "baseline_lr1e5":
+            v = f"{sc[t][0]}" if t in sc else "–"; col = TXT
+        elif t in sc:
+            b, a_, w_, l_, p_ = sc[t]; v = f"{a_} ({a_ - b:+d})"; col = LIME if (a_ > b and p_ < 0.05) else TXT
+        else:
+            v, col = "running", MUTED
+        text(s, xs[k + 1] + 0.1, y, ws[k + 1], 0.88, v, size=17, bold=True, color=col, anchor=MSO_ANCHOR.MIDDLE)
+    t = TASKS3[0]
+    v = f"{sl[t][0]:.2f} / {sl[t][1]:.2f}" if t in sl else "running"
+    text(s, xs[4] + 0.1, y, ws[4], 0.88, v, size=17, bold=True, color=PINK if t in sl else MUTED, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.6, 6.55, 12, 0.6, "Successes of 100 held-out scenes (Δ vs baseline). Copy slope: share of a +10° / −10° pre-grasp "
+     "rotation the grasp keeps (1 = copies). Green = significant gain (McNemar p < 0.05).", size=12, color=MUTED)
+
+# 20 ── takeaways
+winners = [n for n, _ in RUNS if any(v[1] > v[0] and v[4] < 0.05 for v in model_success(n).values())]
+FOURTH = (("04", "A non-oracle fix works", f"Aligning that yaw (oracle) gives +24 pts on insert peg; {winners[0]} recovers part of it "
+           "without an oracle (see ablations).", LIME) if winners else
+          ("04", "The fix is still open", "Aligning that yaw (oracle) gives +24 pts on insert peg. Relabelled DART views, "
+           "without an oracle, did not change the copying (see ablations).", LIME))
 s = new_slide("title", "Close. Four takeaways and the next steps.")
 text(s, 0.7, 0.55, 12, 0.4, "TAKEAWAYS", size=13, color=CYAN, bold=True, font=HEAD)
 text(s, 0.7, 0.9, 12, 0.9, "What breaks 3D Diffuser Actor here", size=36, bold=True, font=HEAD)
 tk = [("01", "Precision isn't the bottleneck", "Part tokens, part zoom and c2f sharpen offline predictions; none beats the released checkpoint in closed loop.", CYAN),
       ("02", "Failures are jams", "The aim is fine (~2 mm). The object sits rotated in the hand and jams: 42/44 insert-peg failures.", PINK),
       ("03", "One yaw, copied", "The in-hand yaw is the pre-grasp yaw (7° median), kept by the grasp (slope ≈ 1), read from vision.", AMBER),
-      ("04", "Fix the data, not the encoder", "Aligning that yaw (oracle) gives +24 pts on insert peg. DART demos teach the rotation without an oracle.", LIME)]
+      FOURTH]
 for i, (n, t, d, c) in enumerate(tk):
     x = 0.7 + (i % 2) * 6.1; y = 2.05 + (i // 2) * 2.35
     card(s, x, y, 5.85, 2.1, line=c)
     text(s, x + 0.3, y + 0.2, 1.2, 0.8, n, size=40, bold=True, color=c, font=HEAD, glow_col=c)
     text(s, x + 1.45, y + 0.28, 4.2, 0.5, t, size=19, bold=True, font=HEAD)
     text(s, x + 1.45, y + 0.8, 4.2, 1.2, d, size=14, color=MUTED)
-text(s, 0.7, 6.85, 12, 0.4, "Next: DART on sort shape release position · recovery demos · test which visual cue carries the yaw",
+text(s, 0.7, 6.85, 12, 0.4, "Next: find which visual cue carries the copied yaw · on-policy relabelling at scale · recovery demos",
      size=13, color=MUTED)
 
 # 19 ── appendix
@@ -606,4 +694,4 @@ text(s, 8.6, 1.8, 4.2, 4.4, [[("Statistics", {"color": CYAN, "bold": True, "size
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
-print("saved", OUT, "DART:", "pending" if res is None else "filled")
+print("saved", OUT)

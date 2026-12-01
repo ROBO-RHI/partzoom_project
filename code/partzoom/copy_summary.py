@@ -65,12 +65,12 @@ def summary_a():
 
 
 def load(fn):
-    p = Path(D) / fn
+    p = Path(fn) if "/" in fn else Path(D) / fn
     return {r["episode"]: r for r in map(json.loads, open(p))} if p.exists() else None
 
 
-def summary_b():
-    print("## B. Closed loop: the executed pre-grasp is rotated by δ; does the grasp keep the rotation?\n")
+def summary_b(d=D, model="baseline_lr1e5"):
+    print(f"## B. Closed loop ({model}): the executed pre-grasp is rotated by δ; does the grasp keep the rotation?\n")
     print("`baseline_lr1e5`, test scenes 0–99. Grasp aim = object yaw in the gripper frame before the fingers close, "
           "relative to the expert grasp, modulo the object's symmetry. Slope = (aim(δ) − aim(0)) / (−δ): 1 = the "
           "grasp copies the pre-grasp yaw, 0 = it re-estimates the yaw from the object. Cylinder excluded "
@@ -78,25 +78,28 @@ def summary_b():
     print("| task | δ | n | slope median [IQR] | |grasp cmd − current gripper yaw| median (deg) | grasp aim |yaw| median (deg) |")
     print("|---|---|---|---|---|---|")
     for task in TASKS:
-        base = load(f"pre_0_{task}.jsonl")
+        base = load(f"{d}/pre_0_{task}.jsonl")
         if base is None:
             continue
-        for d in ("0", "10", "-10", "align"):
-            R = load(f"pre_{d}_{task}.jsonl")
+        dd = d
+        for cond in ("0", "10", "-10", "align"):
+            R = load(f"{dd}/pre_{cond}_{task}.jsonl")
             if R is None:
                 continue
             eps = [e for e in R if e in base and FOLD[R[e]["object"]] and "grasp" in R[e] and "grasp" in base[e]
                    and "pre" in R[e]]
             per = lambda e: 360.0 / FOLD[R[e]["object"]]  # noqa
             sl = "–"
-            if d not in ("0", "align"):
+            if cond not in ("0", "align"):
                 s = [wrap(R[e]["grasp"]["before"]["yaw_dev_deg"] - base[e]["grasp"]["before"]["yaw_dev_deg"], per(e))
                      / -R[e]["pre"]["delta"] for e in eps]
                 sl = f"{np.median(s):.2f} [{np.percentile(s, 25):.2f}, {np.percentile(s, 75):.2f}]"
             cvt = [abs(R[e]["cmd_vs_tip_yaw"][1]) for e in eps if len(R[e]["cmd_vs_tip_yaw"]) > 1]
             aim = [abs(R[e]["grasp"]["before"]["yaw_dev_deg"]) for e in eps]
-            lab = {"0": "0", "10": "+10°", "-10": "−10°", "align": "align (**privileged**)"}[d]
+            lab = {"0": "0", "10": "+10°", "-10": "−10°", "align": "align (**privileged**)"}[cond]
             print(f"| {task} | {lab} | {len(eps)} | {sl} | {np.median(cvt):.1f} | {np.median(aim):.1f} |")
+    if model != "baseline_lr1e5":
+        return
     print("\n### Success with the pre-grasp aligned to the object (privileged), full episodes\n")
     print("| task | `none` (comp_eval, same harness) | pre-grasp `align` (**privileged**) | Δ (wins/losses, McNemar p) | release correction (IC.2, **privileged**) |")
     print("|---|---|---|---|---|")
@@ -127,3 +130,5 @@ if __name__ == "__main__":
         summary_a()
     if "B" in w:
         summary_b()
+    if "DART" in w:
+        summary_b(D + "/dart_lr1e5", "dart_lr1e5")
