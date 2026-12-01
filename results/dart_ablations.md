@@ -1,6 +1,6 @@
 # DART ablations (RESULTS.md, DART fine-tune, D.4): raw script outputs
 
-Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) and the `dart8_p1` sort-shape copying test and slide-block eval were still running when this was written.
+Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) was still running when this was written.
 
 ## 1. Loss check (`python partzoom/dart_losscheck.py CKPT data/partzoom/dart8 10`)
 
@@ -63,8 +63,8 @@ Files under `quick/` use 1 seed and 20 demos per task on `dart8` training views 
 |---|---|---|---|
 | insert_onto_square_peg | 59/100 [49–68] | 49/100 [39–59] | -10 (10/20, 0.099) |
 | place_shape_in_shape_sorter | 38/100 [29–48] | 44/100 [35–54] | +6 (13/7, 0.26) |
-| slide_block_to_color_target | – | (missing) | |
-| **pooled** | 97/200 | 93/200 | -2.0 (23/27, 0.67) |
+| slide_block_to_color_target | 97/100 [92–99] | 95/100 [89–98] | -2 (2/4, 0.69) |
+| **pooled** | 194/300 | 188/300 | -2.0 (25/31, 0.5) |
 
 ### 2. Closed-loop grasp yaw error (object yaw in the gripper before the fingers close, vs the expert grasp)
 
@@ -73,11 +73,11 @@ Same scenes, copying-test runs with δ = 0 (stop after the grasp). Cylinder excl
 | task | n | `baseline_lr1e5` median abs. (°) [p90] | `dart8_p1` median abs. (°) [p90] | share of scenes < 5°: baseline / DART | paired Wilcoxon p |
 |---|---|---|---|---|---|
 | insert_onto_square_peg | 100 | 5.8 [20.8] | 6.7 [22.7] | 47% / 44% | 0.67 |
-| place_shape_in_shape_sorter | 12 | 10.2 [25.6] | 19.1 [56.9] | 0% / 17% | 1 |
-| – cube | 5 | 10.2 | 8.2 | 0% / 20% | |
-| – moon | 2 | 89.0 | 63.8 | 0% / 50% | |
-| – star | 1 | 26.4 | 23.7 | 0% / 0% | |
-| – triangular_prism | 4 | 9.0 | 29.4 | 0% / 0% | |
+| place_shape_in_shape_sorter | 83 | 18.9 [81.4] | 23.7 [71.2] | 13% / 14% | 0.28 |
+| – cube | 21 | 8.0 | 8.0 | 24% / 33% | |
+| – moon | 20 | 54.2 | 66.3 | 10% / 20% | |
+| – star | 19 | 21.3 | 23.7 | 11% / 0% | |
+| – triangular_prism | 23 | 33.7 | 34.9 | 9% / 4% | |
 
 ### 3. Copying test: share of a ±10° pre-grasp rotation kept by the grasp (median slope [IQR])
 
@@ -85,9 +85,8 @@ Same scenes, copying-test runs with δ = 0 (stop after the grasp). Cylinder excl
 |---|---|---|---|
 | insert_onto_square_peg | +10° | 1.00 [0.91, 1.12] | 1.00 [0.89, 1.15] |
 | insert_onto_square_peg | −10° | 1.03 [0.91, 1.14] | 1.00 [0.87, 1.09] |
-| place_shape_in_shape_sorter | +10° | 0.91 [0.72, 1.07] | – |
-| place_shape_in_shape_sorter | −10° | 0.99 [0.81, 1.11] | – |
-
+| place_shape_in_shape_sorter | +10° | 0.91 [0.72, 1.07] | 0.98 [0.80, 1.14] |
+| place_shape_in_shape_sorter | −10° | 0.99 [0.81, 1.11] | 1.00 [0.83, 1.22] |
 
 ## 4. Pre-grasp (kf0) yaw: sampling noise or bias? (`python partzoom/kf0_seed_spread.py released baseline_lr1e5 dart_lr1e5`)
 
