@@ -38,7 +38,7 @@ class Compensator:
         self.P = VIS.get(self.obj)
         self.exp_tip_name = "waypoint4" if task.startswith("insert") else f"{self.obj}_drop_point"
         self.grasp_z, self.active, self.e = None, False, None
-        self.steps, self.turns, self.release = [], [], None
+        self.steps, self.turns, self.release, self.searches = [], [], None, []
 
     def _true_inhand(self):
         if self.P is None:
@@ -112,4 +112,69 @@ class Compensator:
 
     def summary(self):
         return {"mode": self.mode, "object": self.obj, "period": self.P, "steps": self.steps,
-                "turns": self.turns, "release": self.release}
+                "turns": self.turns, "release": self.release, "searches": self.searches}
+
+
+# ---------------------------------------------------------------- contact search (variant e)
+SEARCH_STEP_M = 0.002      # descent step while looking for contact
+SEARCH_LAG_M = 0.0015      # tip this far above the commanded height = blocked (contact)
+PRESS_M = 0.004            # light press: command this far below the contact height
+FOUND_M = 0.003            # tip this far below the contact height after pressing = the shape went in
+
+
+def spiral(n=8, r0=0.002, r1=0.006):
+    """n offsets, radius r0 -> r1, golden-angle spaced (xy, m)"""
+    out = []
+    for k in range(n):
+        r = r0 + (r1 - r0) * k / max(n - 1, 1); th = np.radians(137.5 * k)
+        out.append((r * np.cos(th), r * np.sin(th)))
+    return out
+
+
+def contact_search(env, task, obj, act, n=8, sim_obj=None):
+    """Before opening at the release keypose `act` (gripper still closed): lower to contact (proprioceptive:
+    the arm stops short of the commanded height), then press lightly at the predicted xy and at n spiral offsets
+    (2-6 mm). 'Found' = the tip sinks > 3 mm below the contact height under a light press (the shape entered
+    the slot); also if the first contact is > 5 mm below the predicted release height (it went in on the way
+    down). Stops at the first find; otherwise returns to the predicted xy resting at contact. Edits act[:3] to
+    the final position (where the gripper then opens). Simulator state is only logged, never used."""
+    tip = env._robot.arm.get_tip()
+    base = np.asarray(act, float).copy(); base[7] = 0.0
+    x0, y0, zr = (float(v) for v in base[:3])
+    oz = (lambda: float(sim_obj.get_position()[2])) if sim_obj is not None else (lambda: float("nan"))
+    log = {"found": False, "where": None, "moves": 0, "error": None}
+
+    def go(x, y, z):
+        a = base.copy(); a[0], a[1], a[2] = x, y, z
+        task.step(np.r_[a, 1.0]); log["moves"] += 1
+        return np.asarray(tip.get_position(), float)
+
+    try:
+        z, zc, p = zr + 0.030, None, None
+        for _ in range(26):                                  # descend from 30 mm above to 20 mm below
+            p = go(x0, y0, z)
+            if p[2] > z + SEARCH_LAG_M:
+                zc = float(p[2]); break
+            z -= SEARCH_STEP_M
+        if zc is None:
+            zc = float(p[2])
+        log.update(contact_rel_pred_mm=(zc - zr) * 1000, obj_z_contact=oz())
+        xy = (x0, y0)
+        if zc < zr - 0.005:
+            log.update(found=True, where="descent")
+        else:
+            for k, (dx, dy) in enumerate([(0.0, 0.0)] + spiral(n)):
+                x, y = x0 + dx, y0 + dy
+                go(x, y, zc + 0.002)                         # lift 2 mm, shift
+                p = go(x, y, zc - PRESS_M)                   # press lightly
+                if p[2] < zc - FOUND_M:
+                    xy = (x, y); log.update(found=True, where=k, offset_mm=[dx * 1000, dy * 1000]); break
+            if not log["found"]:
+                p = go(x0, y0, zc + 0.001)                   # back to the predicted xy, resting at contact
+        act[0], act[1], act[2] = xy[0], xy[1], float(p[2])
+    except Exception as ex:                                  # planner failure: open where we are
+        log["error"] = f"{type(ex).__name__}: {ex}"[:150]
+        q = np.asarray(tip.get_position(), float); act[0], act[1], act[2] = q
+    log.update(obj_z_end=oz(), final_rel_pred_mm=[(float(act[0]) - x0) * 1000, (float(act[1]) - y0) * 1000,
+                                                    (float(act[2]) - zr) * 1000])
+    return log

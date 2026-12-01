@@ -1,0 +1,159 @@
+{
+ "per_shape": {
+  "cube": {
+   "control (s3)": 4,
+   "vs control (s3)": {
+    "e_only": 5,
+    "other_only": 0,
+    "p": 0.0625
+   },
+   "(e) contact search": 9,
+   "(d) shape-aware (s2)": 8,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 2,
+    "other_only": 1,
+    "p": 1.0
+   },
+   "(c) oracle (s1)": 8,
+   "vs (c) oracle (s1)": {
+    "e_only": 4,
+    "other_only": 3,
+    "p": 1.0
+   }
+  },
+  "cylinder": {
+   "control (s3)": 11,
+   "vs control (s3)": {
+    "e_only": 0,
+    "other_only": 1,
+    "p": 1.0
+   },
+   "(e) contact search": 10,
+   "(d) shape-aware (s2)": 10,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 1,
+    "other_only": 1,
+    "p": 1.0
+   },
+   "(c) oracle (s1)": 11,
+   "vs (c) oracle (s1)": {
+    "e_only": 1,
+    "other_only": 2,
+    "p": 1.0
+   }
+  },
+  "triangular_prism": {
+   "control (s3)": 1,
+   "vs control (s3)": {
+    "e_only": 4,
+    "other_only": 0,
+    "p": 0.125
+   },
+   "(e) contact search": 5,
+   "(d) shape-aware (s2)": 2,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 4,
+    "other_only": 1,
+    "p": 0.375
+   },
+   "(c) oracle (s1)": 7,
+   "vs (c) oracle (s1)": {
+    "e_only": 2,
+    "other_only": 4,
+    "p": 0.6875
+   }
+  },
+  "star": {
+   "control (s3)": 11,
+   "vs control (s3)": {
+    "e_only": 3,
+    "other_only": 7,
+    "p": 0.34375
+   },
+   "(e) contact search": 7,
+   "(d) shape-aware (s2)": 8,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 3,
+    "other_only": 4,
+    "p": 1.0
+   },
+   "(c) oracle (s1)": 11,
+   "vs (c) oracle (s1)": {
+    "e_only": 2,
+    "other_only": 6,
+    "p": 0.2890625
+   }
+  },
+  "moon": {
+   "control (s3)": 15,
+   "vs control (s3)": {
+    "e_only": 0,
+    "other_only": 1,
+    "p": 1.0
+   },
+   "(e) contact search": 14,
+   "(d) shape-aware (s2)": 16,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 0,
+    "other_only": 2,
+    "p": 0.5
+   },
+   "(c) oracle (s1)": 17,
+   "vs (c) oracle (s1)": {
+    "e_only": 2,
+    "other_only": 5,
+    "p": 0.453125
+   }
+  },
+  "all": {
+   "control (s3)": 42,
+   "vs control (s3)": {
+    "e_only": 12,
+    "other_only": 9,
+    "p": 0.6636238098144531
+   },
+   "(e) contact search": 45,
+   "(d) shape-aware (s2)": 44,
+   "vs (d) shape-aware (s2)": {
+    "e_only": 10,
+    "other_only": 9,
+    "p": 1.0
+   },
+   "(c) oracle (s1)": 54,
+   "vs (c) oracle (s1)": {
+    "e_only": 11,
+    "other_only": 20,
+    "p": 0.14961278438568115
+   }
+  }
+ },
+ "search": {
+  "cube": {
+   "n": 20,
+   "found": 2,
+   "where": [
+    "descent",
+    1
+   ],
+   "success_found": 2,
+   "success_not": 7,
+   "n_not": 18,
+   "sim_dropped": 0
+  },
+  "triangular_prism": {
+   "n": 23,
+   "found": 5,
+   "where": [
+    8,
+    "descent",
+    8,
+    8,
+    3
+   ],
+   "success_found": 5,
+   "success_not": 0,
+   "n_not": 18,
+   "sim_dropped": 0
+  }
+ }
+}
