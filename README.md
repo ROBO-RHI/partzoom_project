@@ -13,6 +13,8 @@ This repo holds the experiments for the 16-831 project proposal *"Part-aware sam
 |:---:|:---:|:---:|
 | configurations significantly beat the released checkpoint (63%, 300 episodes, all p ≥ 0.60) | slope: rotate the executed pre-grasp ±10°, and the grasp keeps the rotation | insert peg 57% → 81% when only the pre-grasp yaw is right (oracle, p = 7×10⁻⁵) |
 
+**Final presentation (Group 24):** [final/Group24_PartZoom.pptx](final/Group24_PartZoom.pptx) ([PDF](final/Group24_PartZoom.pdf)), with a short results summary of the best experiments in [final/RESULTS.md](final/RESULTS.md). Rebuild: `~/deck_env/bin/python code/partzoom/viz/build_group24.py`.
+
 ## The story in one diagram
 
 ```mermaid
