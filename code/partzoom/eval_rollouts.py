@@ -108,6 +108,19 @@ def main():
     p.add_argument("--probe_box_noise", type=float, default=0.0,
                    help="mode 3, box pooling: std (m) of a Gaussian shift of the object box, per axis, "
                         "drawn once per episode (seeded by the episode index)")
+    # Read & Compensate (rc_probe.py, results/read_compensate/)
+    p.add_argument("--approach_nearest", default="pred", choices=["pred", "current"],
+                   help="modes 2/3: of the symmetric equivalents of the corrected approach yaw, keep the one nearest "
+                        "the predicted yaw (rounds 6a-6b) or nearest the gripper's current yaw")
+    p.add_argument("--release_comp", type=int, default=0,
+                   help="needs --grasp_metrics 1. Once the gripper holds something and is > 5 cm above where it "
+                        "closed, turn the release keypose by -e (e = in-hand yaw vs the nominal grip, mod the "
+                        "object's own symmetry) about the tip's vertical axis, then by the symmetry step about the "
+                        "object centre nearest the gripper's current yaw. 1 = e from the in-hand probe "
+                        "(--inhand_params, tokens within its radius of the tip); 2 = e from the simulator (oracle)")
+    p.add_argument("--inhand_params", default=None, help="rc_probe.py inhand-fit export")
+    p.add_argument("--release_log", type=int, default=0,
+                   help="log in-hand yaw and the release-time object yaw error without compensating (controls)")
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
     a = p.parse_args()
@@ -122,6 +135,11 @@ def main():
     assert not (a.oracle_grasp_yaw and not a.grasp_metrics), "--oracle_grasp_yaw needs --grasp_metrics 1"
     assert a.oracle_grasp_yaw != 3 or a.probe_params, "--oracle_grasp_yaw 3 needs --probe_params"
     probe_params = dict(np.load(a.probe_params)) if a.oracle_grasp_yaw == 3 else None
+    assert not (a.release_comp and not a.grasp_metrics), "--release_comp needs --grasp_metrics 1"
+    assert a.release_comp != 1 or a.inhand_params, "--release_comp 1 needs --inhand_params"
+    inhand_params = dict(np.load(a.inhand_params)) if a.release_comp == 1 else None
+    if a.release_comp or a.release_log:
+        from partzoom import rc_comp
     if probe_params is not None and "pool" in probe_params:  # probe_variants.py exports record their pooling
         assert str(probe_params["pool"]) == a.probe_pool, (str(probe_params["pool"]), a.probe_pool)
         if a.probe_pool == "radius":
@@ -181,6 +199,8 @@ def main():
             reward, success, fail_type = 0.0, False, "timeout"
             steps, infer_times, stats_log, pred_log, oracle_log = 0, [], [], [], []
             probe_info = None
+            comp = rc_comp.Compensator(env, tracker, task_str, a.release_comp, inhand_params) \
+                if (a.release_comp or a.release_log) and tracker is not None else None
             if probe_params is not None and tracker is not None and tracker.period is not None:
                 # probe-guided approach: object yaw from the first observation, once per episode
                 from partzoom.probe_yaw import PAD, coarse_tokens, pool, probe_predict
@@ -191,7 +211,10 @@ def main():
                 probe_info = {"pool": a.probe_pool, "theta_true": tru}
 
                 def probe_from(feat):
-                    th = probe_predict(probe_params, task_str, feat.float().cpu().numpy(), tracker.period)
+                    key = f"{task_str}:{tracker.obj_name}"
+                    key = key if f"{key}/mean" in probe_params else task_str   # per-shape head if exported
+                    th = probe_predict(probe_params, key, feat.float().cpu().numpy(), tracker.period)
+                    probe_info["head"] = key
                     probe_info.update({"theta_probe": th, "probe_err": wrap(th - tru, tracker.period)})
 
                 if a.probe_pool == "box":
@@ -244,6 +267,8 @@ def main():
                 action = traj[-1].cpu().numpy()
                 action[:, -1] = action[:, -1].round()
                 pred_log.append(action[-1].tolist())
+                if comp is not None:
+                    comp.observe(step_id, obs, model, rgb, pcd, instr)
                 steps = step_id + 1
                 try:
                     for act in action:
@@ -260,11 +285,14 @@ def main():
                                     mu, n = radius_pool(toks, tpos, c, a.probe_radius)
                                     probe_info.update({"n_tokens": n, "centre": [float(v) for v in act[:3]]})
                                     probe_from(mu)
-                                e = tracker.oracle_fix(act) if a.oracle_grasp_yaw != 3 else \
-                                    tracker.probe_fix(act, probe_info and probe_info.get("theta_probe"))
+                                cur_q = obs.gripper_pose[3:7] if a.approach_nearest == "current" else None
+                                e = tracker.oracle_fix(act, cur_q) if a.oracle_grasp_yaw != 3 else \
+                                    tracker.probe_fix(act, probe_info and probe_info.get("theta_probe"), cur_q)
                                 if e is not None:
                                     oracle_log.append({"step": step_id, "removed_deg": e,
                                                        "executed": [float(v) for v in act]})
+                        if comp is not None:
+                            comp.before_act(step_id, act, obs, prev_open)
                         if tracker is not None:
                             tracker.before_step()
                         obs, reward, terminate, _ = move(act)
@@ -290,6 +318,8 @@ def main():
             if a.grasp_metrics:
                 rec["init_poses"] = init_poses
                 rec["grasp"] = tracker.summary() if tracker is not None else None
+                if comp is not None:
+                    rec["release_comp"] = comp.summary()
                 if a.oracle_grasp_yaw:
                     rec["oracle"] = {"mode": {1: "grasp", 2: "pregrasp", 3: "probe_pregrasp"}[a.oracle_grasp_yaw],
                                      "events": oracle_log, "probe": probe_info}

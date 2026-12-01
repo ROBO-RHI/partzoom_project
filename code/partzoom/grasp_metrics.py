@@ -142,33 +142,38 @@ class GraspTracker:
         down = Rotation.from_euler("x", 180, degrees=True).as_matrix()
         return wrap(twist_tilt_deg(down, self.ref_matrix()[:3, :3])[0], self.period)
 
-    def probe_fix(self, act, theta):
+    def _apply(self, act, R_ref, P, cur_quat):
+        """R_new = R_pred Rz(-e). cur_quat None: e = twist mod P (nearest the prediction); else e takes the
+        twist to the multiple of P nearest the current gripper's twist (same reference)."""
+        q = np.asarray(act[3:7], dtype=np.float64)
+        R_pred = Rotation.from_quat(q / np.linalg.norm(q)).as_matrix()
+        tp = twist_tilt_deg(R_ref, R_pred)[0]
+        if cur_quat is None:
+            e = wrap(tp, P)
+        else:
+            qc = np.asarray(cur_quat, dtype=np.float64)
+            tc = twist_tilt_deg(R_ref, Rotation.from_quat(qc / np.linalg.norm(qc)).as_matrix())[0]
+            e = wrap(tp - P * round(tc / P), 360.0)
+        R_new = R_pred @ Rotation.from_euler("z", -e, degrees=True).as_matrix()
+        act[3:7] = Rotation.from_matrix(R_new).as_quat()
+        return e
+
+    def probe_fix(self, act, theta, cur_quat=None):
         """As oracle_fix, but the reference is the probe's estimate: R_ref = Rx(180) Rz(theta)."""
         if self.period is None or theta is None:
             return None
         R_ref = Rotation.from_euler("x", 180, degrees=True).as_matrix() @ \
             Rotation.from_euler("z", theta, degrees=True).as_matrix()
-        q = np.asarray(act[3:7], dtype=np.float64)
-        R_pred = Rotation.from_quat(q / np.linalg.norm(q)).as_matrix()
-        e = wrap(twist_tilt_deg(R_ref, R_pred)[0], self.period)
-        R_new = R_pred @ Rotation.from_euler("z", -e, degrees=True).as_matrix()
-        act[3:7] = Rotation.from_matrix(R_new).as_quat()
-        return e
+        return self._apply(act, R_ref, self.period, cur_quat)
 
-    def oracle_fix(self, act):
+    def oracle_fix(self, act, cur_quat=None):
         """Remove the symmetry-wrapped yaw error of keypose `act` (xyz, quat xyzw, grip)
         against the object's current grasp frame, in place: R_new = R_pred Rz(-e), so the
         twist about the reference z becomes a multiple of P while tilt and position are kept.
         Returns the removed error (deg), or None if the object's yaw is undefined."""
         if self.period is None:
             return None
-        R_ref = self.ref_matrix()[:3, :3]
-        q = np.asarray(act[3:7], dtype=np.float64)
-        R_pred = Rotation.from_quat(q / np.linalg.norm(q)).as_matrix()
-        e = wrap(twist_tilt_deg(R_ref, R_pred)[0], self.period)
-        R_new = R_pred @ Rotation.from_euler("z", -e, degrees=True).as_matrix()
-        act[3:7] = Rotation.from_matrix(R_new).as_quat()
-        return e
+        return self._apply(act, self.ref_matrix()[:3, :3], self.period, cur_quat)
 
     def summary(self):
         first_target = next((e for e in self.events if e["target_grasped"]), None)

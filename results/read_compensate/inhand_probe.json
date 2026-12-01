@@ -1,0 +1,194 @@
+{
+ "radius_m": 0.12,
+ "n_total": 571,
+ "n_held_lifted": 555,
+ "objects": {
+  "square_ring": {
+   "period": 90.0,
+   "n_train": 198,
+   "n_val": 40,
+   "alpha": 3.1622776601683795,
+   "all": {
+    "n": 40,
+    "mean": 0.8666033662107943,
+    "median": 0.8054582503843228
+   },
+   "predict_zero": {
+    "n": 40,
+    "mean": 13.937134615374001,
+    "median": 14.825183578027122
+   },
+   "label_sd_val": 15.64885963436251,
+   "by_phase": {
+    "transport": {
+     "n": 20,
+     "mean": 1.0819636862225486,
+     "median": 1.1096624219174807
+    },
+    "pre_release": {
+     "n": 20,
+     "mean": 0.6512430461990398,
+     "median": 0.5834682533631224
+    }
+   }
+  },
+  "cube": {
+   "period": 90.0,
+   "n_train": 44,
+   "n_val": 10,
+   "alpha": 10.0,
+   "all": {
+    "n": 10,
+    "mean": 11.69871230275572,
+    "median": 6.9758279126500575
+   },
+   "predict_zero": {
+    "n": 10,
+    "mean": 13.472261552598521,
+    "median": 14.889519069230957
+   },
+   "label_sd_val": 15.291886815635477,
+   "by_phase": {
+    "transport": {
+     "n": 5,
+     "mean": 16.265590572137757,
+     "median": 7.220361574390964
+    },
+    "pre_release": {
+     "n": 5,
+     "mean": 7.131834033373684,
+     "median": 6.731294250909151
+    }
+   }
+  },
+  "triangular_prism": {
+   "period": 120.0,
+   "n_train": 142,
+   "n_val": 40,
+   "alpha": 1.0,
+   "all": {
+    "n": 40,
+    "mean": 4.938597298902524,
+    "median": 3.107133801334154
+   },
+   "predict_zero": {
+    "n": 40,
+    "mean": 25.845338205295235,
+    "median": 24.332048534929143
+   },
+   "label_sd_val": 30.372858261789037,
+   "by_phase": {
+    "transport": {
+     "n": 20,
+     "mean": 6.7122051360281745,
+     "median": 3.250857148300348
+    },
+    "pre_release": {
+     "n": 20,
+     "mean": 3.1649894617768735,
+     "median": 2.9282519339497846
+    }
+   },
+   "by_offset": {
+    "|offset| <= 25": {
+     "n": 20,
+     "mean": 3.5765009535667653,
+     "median": 2.804259472064821
+    },
+    "|offset| > 25": {
+     "n": 20,
+     "mean": 6.300693644238281,
+     "median": 3.5146068514372573
+    }
+   }
+  },
+  "star": {
+   "period": 72.0,
+   "n_train": 32,
+   "n_val": 10,
+   "alpha": 1.0,
+   "all": {
+    "n": 10,
+    "mean": 6.241755893277436,
+    "median": 4.343321846189131
+   },
+   "predict_zero": {
+    "n": 10,
+    "mean": 11.20569072770752,
+    "median": 11.416952719656337
+   },
+   "label_sd_val": 12.336028190944358,
+   "by_phase": {
+    "transport": {
+     "n": 5,
+     "mean": 7.826635782258944,
+     "median": 5.002745859347712
+    },
+    "pre_release": {
+     "n": 5,
+     "mean": 4.6568760042959285,
+     "median": 4.270835612049154
+    }
+   }
+  },
+  "moon": {
+   "period": 360.0,
+   "n_train": 37,
+   "n_val": 2,
+   "alpha": 0.31622776601683794,
+   "all": {
+    "n": 2,
+    "mean": 7.100284973291096,
+    "median": 7.100284973291096
+   },
+   "predict_zero": {
+    "n": 2,
+    "mean": 19.80056783758222,
+    "median": 19.80056783758222
+   },
+   "label_sd_val": 0.12735914272290927,
+   "by_phase": {
+    "transport": {
+     "n": 1,
+     "mean": 8.661358123604714,
+     "median": 8.661358123604714
+    },
+    "pre_release": {
+     "n": 1,
+     "mean": 5.539211822977478,
+     "median": 5.539211822977478
+    }
+   }
+  }
+ },
+ "grasp_outcomes": {
+  "square_ring |offset| 0-25": {
+   "n": 120,
+   "held_lifted": 119
+  },
+  "cube |offset| 0-25": {
+   "n": 27,
+   "held_lifted": 27
+  },
+  "triangular_prism |offset| 0-25": {
+   "n": 51,
+   "held_lifted": 50
+  },
+  "triangular_prism |offset| 25-45": {
+   "n": 27,
+   "held_lifted": 24
+  },
+  "triangular_prism |offset| 45-61": {
+   "n": 18,
+   "held_lifted": 17
+  },
+  "star |offset| 0-25": {
+   "n": 22,
+   "held_lifted": 21
+  },
+  "moon |offset| 0-25": {
+   "n": 21,
+   "held_lifted": 19
+  }
+ }
+}

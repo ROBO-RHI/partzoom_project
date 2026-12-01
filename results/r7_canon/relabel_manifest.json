@@ -1,0 +1,4301 @@
+{
+ "reference_yaw_deg": -115.0,
+ "grasp_yaw_hist_10deg": [
+  2,
+  5,
+  10,
+  3,
+  6,
+  9,
+  6,
+  7,
+  4,
+  9,
+  5,
+  6,
+  4,
+  4,
+  4,
+  5,
+  10,
+  3,
+  6,
+  4,
+  9,
+  4,
+  6,
+  8,
+  5,
+  2,
+  4,
+  3,
+  5,
+  8,
+  5,
+  8,
+  5,
+  6,
+  6,
+  3
+ ],
+ "hist_smoothed": [
+  10,
+  17,
+  18,
+  19,
+  18,
+  21,
+  22,
+  17,
+  20,
+  18,
+  20,
+  15,
+  14,
+  12,
+  13,
+  19,
+  18,
+  19,
+  13,
+  19,
+  17,
+  19,
+  18,
+  19,
+  15,
+  11,
+  9,
+  12,
+  16,
+  18,
+  21,
+  18,
+  19,
+  17,
+  15,
+  11
+ ],
+ "episodes": [
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 31,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.33302946225555086,
+   "dxy_mm_lift": 0.27384034246398276
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 35,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.253446298428327,
+   "dxy_mm_lift": 0.4065100594722944
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 38,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.2766991963713325,
+   "dxy_mm_lift": 0.042487812374182254
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 39,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.13574618641567712,
+   "dxy_mm_lift": 1.4104806161008945
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 40,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.3802440673491835,
+   "dxy_mm_lift": 1.5380022230095216
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 45,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.1958715565654427,
+   "dxy_mm_lift": 0.6355313267500179
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 72,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.3087334740979972,
+   "dxy_mm_lift": 0.8201538948365129
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 75,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 81,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4011027466488902,
+   "dxy_mm_lift": 0.7980246035669936
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 94,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 96,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.16499995703425452,
+   "dxy_mm_lift": 1.8597048316762799
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 12,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 16,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.20867262870523268,
+   "dxy_mm_lift": 0.8507142289159205
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 30,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 26.515529232286386
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 70,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.3059599021005844,
+   "dxy_mm_lift": 0.8649387511026887
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 95,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 1,
+   "episode": 97,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4679967559882006,
+   "dxy_mm_lift": 1.3177368482638556
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 14,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 6.938893903907228e-15,
+   "ref": -115.0,
+   "dxy_mm_grasp": 6.938893903907228e-15,
+   "dxy_mm_approach": 0.48633472785995924,
+   "dxy_mm_lift": 0.9810088671453234
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 27,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.2451537953861091,
+   "dxy_mm_lift": 1.3822183111120134
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 29,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 1.0174606523116927,
+   "dxy_mm_lift": 0.7615988296762155
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 32,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.17690563303064044,
+   "dxy_mm_lift": 0.23012922730680344
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 54,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.557167650678176,
+   "dxy_mm_lift": 0.44541984342275126
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 10,
+   "episode": 55,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.27345780290081834,
+   "dxy_mm_lift": 2.8367027817085098
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 11,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 1.962615573354719e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 1.962615573354719e-14,
+   "dxy_mm_approach": 0.8967205775088912,
+   "dxy_mm_lift": 1.3737234337000235
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 61,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 74,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.15156575157170624,
+   "dxy_mm_lift": 1.2389669861001469
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 12,
+   "episode": 22,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 12,
+   "episode": 42,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 3.925231146709438e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 3.925231146709438e-14,
+   "dxy_mm_approach": 0.7600454072371796,
+   "dxy_mm_lift": 0.6458717571823369
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 12,
+   "episode": 99,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 13,
+   "episode": 1,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 1.3661966901897058,
+   "dxy_mm_lift": 0.596564530430428
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 13,
+   "episode": 63,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 1.0956564952593304,
+   "dxy_mm_lift": 0.2513417435244801
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 14,
+   "episode": 37,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.22966291721874105,
+   "dxy_mm_lift": 0.7701503074267154
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 14,
+   "episode": 60,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4543987625404826,
+   "dxy_mm_lift": 0.48695184721860596
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 50,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 52,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 5.551115123125783e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 5.551115123125783e-14,
+   "dxy_mm_approach": 0.5097749963064293,
+   "dxy_mm_lift": 1.4301176412240404
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 53,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 67,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4516976700801665,
+   "dxy_mm_lift": 0.4136327019390575
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 9,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 15,
+   "episode": 98,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 5.551115123125783e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 5.551115123125783e-14,
+   "dxy_mm_approach": 1.1281388236388523,
+   "dxy_mm_lift": 1.042717076903281
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 16,
+   "episode": 57,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.32482455051876385,
+   "dxy_mm_lift": 0.9658078408893709
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 16,
+   "episode": 71,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 21,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 24,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 5.551115123125783e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 5.551115123125783e-14,
+   "dxy_mm_approach": 0.20133282226504343,
+   "dxy_mm_lift": 0.6819594992482225
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 48,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.19073597649951635,
+   "dxy_mm_lift": 0.82754748588299
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 59,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.578237475957738,
+   "dxy_mm_lift": 0.7062601933832766
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 6,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 82,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 1.3877787807814457e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 1.3877787807814457e-14,
+   "dxy_mm_approach": 2.051340726745781,
+   "dxy_mm_lift": 0.3120416328535764
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 18,
+   "episode": 25,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.28916797389211846,
+   "dxy_mm_lift": 1.0782093215107882
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 18,
+   "episode": 64,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.459140204569638,
+   "dxy_mm_lift": 0.01744610999684211
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 18,
+   "episode": 7,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.14770367871239662,
+   "dxy_mm_lift": 0.3209583472621797
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 18,
+   "episode": 76,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 5.551115123125783e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 5.551115123125783e-14,
+   "dxy_mm_approach": 0.10172049988872359,
+   "dxy_mm_lift": 1.0362401368077205
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 0,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 3.925231146709438e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 3.925231146709438e-14,
+   "dxy_mm_approach": 0.6791658729259875,
+   "dxy_mm_lift": 0.9855694052524064
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 26,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 36,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 51,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.35993200176000356,
+   "dxy_mm_lift": 1.014279562211338
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 62,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 87,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.40189462411174987,
+   "dxy_mm_lift": 0.8494888333983065
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 19,
+   "episode": 89,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.21507942880917916,
+   "dxy_mm_lift": 0.6845871315756018
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 4,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.5865333010069764,
+   "dxy_mm_lift": 0.7362183751935494
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 47,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 65,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.43477495764746643,
+   "dxy_mm_lift": 1.158260312027932
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 68,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.24177339437975884,
+   "dxy_mm_lift": 0.14543118804404342
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 73,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 3,
+   "episode": 5,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.501469732086246,
+   "dxy_mm_lift": 0.47758990157366527
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 3,
+   "episode": 79,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.24864134632843438,
+   "dxy_mm_lift": 1.3995094908421826
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 4,
+   "episode": 10,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 3.925231146709438e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 3.925231146709438e-14,
+   "dxy_mm_approach": 1.0351538405027803,
+   "dxy_mm_lift": 0.9815728236157268
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 4,
+   "episode": 58,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.19123212022232214,
+   "dxy_mm_lift": 0.3608804394623968
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 4,
+   "episode": 69,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.7567054507047313,
+   "dxy_mm_lift": 0.8630184185864982
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 15,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.29505961066851,
+   "dxy_mm_lift": 0.9185775537837169
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 19,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 3,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 3.469446951953614e-15,
+   "ref": -115.0,
+   "dxy_mm_grasp": 3.469446951953614e-15,
+   "dxy_mm_approach": 0.6870068085313091,
+   "dxy_mm_lift": 0.5315665829389535
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 80,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 86,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.4092626429553308,
+   "dxy_mm_lift": 0.5857149493715912
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 5,
+   "episode": 91,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.28184877710266665,
+   "dxy_mm_lift": 0.7019473538794537
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 34,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.21173896429636543,
+   "dxy_mm_lift": 0.7528463091599741
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 46,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.2827169809387878,
+   "dxy_mm_lift": 1.1036486861656394
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 49,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.5439847174173326,
+   "dxy_mm_lift": 0.5067806547381924
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 77,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 85,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.3611096257089746,
+   "dxy_mm_lift": 0.35025817870193704
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 88,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 90,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.7132809992267725,
+   "dxy_mm_lift": 0.5448289787921735
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 93,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.1368486708960159,
+   "dxy_mm_lift": 0.34841281975373356
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 17,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.8697497562431388,
+   "dxy_mm_lift": 0.5420271208913863
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 2,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.45172804378204134,
+   "dxy_mm_lift": 0.7689141285151616
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 20,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 23,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.3047077776822395,
+   "dxy_mm_lift": 0.7047193092228053
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 28,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.38516006758499816,
+   "dxy_mm_lift": 0.9431950382407558
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 33,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 1.734723475976807e-15,
+   "ref": -115.0,
+   "dxy_mm_grasp": 1.734723475976807e-15,
+   "dxy_mm_approach": 0.3223891569475646,
+   "dxy_mm_lift": 1.1031853048338658
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 44,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 7.850462293418876e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 7.850462293418876e-14,
+   "dxy_mm_approach": 0.4728642373185594,
+   "dxy_mm_lift": 0.5932195653291267
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 56,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.14951156216268593,
+   "dxy_mm_lift": 0.5604092147293674
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 66,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.6411901064773904,
+   "dxy_mm_lift": 0.83546036436767
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 78,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.4852683762207726,
+   "dxy_mm_lift": 0.6665209155790252
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 7,
+   "episode": 83,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4184491305650135,
+   "dxy_mm_lift": 1.027077568012697
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 8,
+   "episode": 13,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.4282366304673765,
+   "dxy_mm_lift": 2.5705811081998102
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 18,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.23404836979198645,
+   "dxy_mm_lift": 0.22279604096994823
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 41,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 43,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.381936708549686,
+   "dxy_mm_lift": 0.6057572326644138
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 8,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.5180206299303539,
+   "dxy_mm_lift": 0.724431734819809
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 84,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.2909336262565947,
+   "dxy_mm_lift": 0.5258909684919352
+  },
+  {
+   "split": "train",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 92,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 6.938893903907228e-15,
+   "ref": -115.0,
+   "dxy_mm_grasp": 6.938893903907228e-15,
+   "dxy_mm_approach": 0.651251367242196,
+   "dxy_mm_lift": 0.5102169683088613
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 13,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623732355,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623732355,
+   "dxy_mm_approach": 0.561180650617773,
+   "dxy_mm_lift": 1.2236510570332804
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 19,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.1999999999999935,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.1999999999999935,
+   "dxy_mm_approach": 1.1403675841260177,
+   "dxy_mm_lift": 4.790064784444275
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 3,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623728913,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623728913,
+   "dxy_mm_approach": 0.8474580213752961,
+   "dxy_mm_lift": 1.4724776226260603
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 31,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623731197,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623731197,
+   "dxy_mm_approach": 0.748864461149504,
+   "dxy_mm_lift": 1.662382284571715
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 32,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623730437,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623730437,
+   "dxy_mm_approach": 0.680834440276665,
+   "dxy_mm_lift": 2.9636964498773706
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 35,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623726235,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623726235,
+   "dxy_mm_approach": 0.9889488560660898,
+   "dxy_mm_lift": 4.117651410863308
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 38,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 40,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.19999999999998372,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.19999999999998372,
+   "dxy_mm_approach": 1.9161995999235593,
+   "dxy_mm_lift": 1.6147861265948613
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 46,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623732258,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623732258,
+   "dxy_mm_approach": 0.44588403701203566,
+   "dxy_mm_lift": 1.6642410527674931
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 52,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 56,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 57,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 59,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 63,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.20000000000008109,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.20000000000008109,
+   "dxy_mm_approach": 1.3737833257383325,
+   "dxy_mm_lift": 1.7612848081938202
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 75,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623731655,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623731655,
+   "dxy_mm_approach": 0.23779387033866425,
+   "dxy_mm_lift": 1.6272858025725354
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 77,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 8,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.1999999999999792,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.1999999999999792,
+   "dxy_mm_approach": 0.8764717100491214,
+   "dxy_mm_lift": 1.6467823348226596
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 81,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 84,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 9,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623729124,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623729124,
+   "dxy_mm_approach": 0.15666264177671027,
+   "dxy_mm_lift": 1.5068273756432442
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 92,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 94,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.14142135623731492,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623731492,
+   "dxy_mm_approach": 0.6208787996672226,
+   "dxy_mm_lift": 1.191629985603869
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 96,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623728533,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623728533,
+   "dxy_mm_approach": 0.7427267095612873,
+   "dxy_mm_lift": 1.4199567725152007
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 1,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 18,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 2,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 20,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 21,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 28,
+   "dropped": true
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 30,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 41,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 43,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 44,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 45,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 48,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 58,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 66,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 67,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 70,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 82,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 88,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 95,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 97,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 12,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942489005,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942489005,
+   "dxy_mm_approach": 13.673652158659603,
+   "dxy_mm_lift": 14.429532882789163
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 14,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 25,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488904,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488904,
+   "dxy_mm_approach": 14.020257787072241,
+   "dxy_mm_lift": 12.497074343406984
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 27,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488916,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488916,
+   "dxy_mm_approach": 14.21244637861607,
+   "dxy_mm_lift": 14.23104454764625
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 29,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488973,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488973,
+   "dxy_mm_approach": 14.129350455704074,
+   "dxy_mm_lift": 14.670591836920396
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 33,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 4,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488868,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488868,
+   "dxy_mm_approach": 14.908765334161359,
+   "dxy_mm_lift": 14.199361323738389
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 47,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488918,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488918,
+   "dxy_mm_approach": 14.104679007315733,
+   "dxy_mm_lift": 13.646321840767438
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 49,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 54,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488922,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488922,
+   "dxy_mm_approach": 13.281696453857146,
+   "dxy_mm_lift": 13.698440109707448
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 55,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 65,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488922,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488922,
+   "dxy_mm_approach": 13.947516379097738,
+   "dxy_mm_lift": 13.990847964308285
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 68,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 7,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 73,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 76,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488831,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488831,
+   "dxy_mm_approach": 14.81498697505511,
+   "dxy_mm_lift": 14.414221392876083
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 78,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488938,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488938,
+   "dxy_mm_approach": 14.386247401351465,
+   "dxy_mm_lift": 14.326808003638007
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 80,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488906,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488906,
+   "dxy_mm_approach": 14.2724707123561,
+   "dxy_mm_lift": 13.786350110493123
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 86,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488893,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488893,
+   "dxy_mm_approach": 13.77109667949698,
+   "dxy_mm_lift": 14.166627304638771
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 0,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": 144.0,
+   "dxy_mm": 0.4253254041760074,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.4253254041760074,
+   "dxy_mm_approach": 0.9416549350474022,
+   "dxy_mm_lift": 0.5117632852400897
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 11,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.26286555605952583,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605952583,
+   "dxy_mm_approach": 0.5367100680971462,
+   "dxy_mm_lift": 0.10398704152265553
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 23,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 24,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": 144.0,
+   "dxy_mm": 0.4253254041760182,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.4253254041760182,
+   "dxy_mm_approach": 0.7209337452283272,
+   "dxy_mm_lift": 1.1259715016106144
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 26,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.26286555605956374,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605956374,
+   "dxy_mm_approach": 0.504637880695794,
+   "dxy_mm_lift": 0.2795769621327763
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 36,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.2628655560595149,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.2628655560595149,
+   "dxy_mm_approach": 0.49053854355009435,
+   "dxy_mm_lift": 0.2931156759164689
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 39,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.26286555605957934,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605957934,
+   "dxy_mm_approach": 0.7337307250479499,
+   "dxy_mm_lift": 0.3779266531326141
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 5,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 51,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": 144.0,
+   "dxy_mm": 0.42532540417603154,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.42532540417603154,
+   "dxy_mm_approach": 1.4637765211882683,
+   "dxy_mm_lift": 0.6229936255968365
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 61,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -144.0,
+   "dxy_mm": 0.4253254041760093,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.4253254041760093,
+   "dxy_mm_approach": 1.516220677168291,
+   "dxy_mm_lift": 0.24529618001286077
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 62,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.26286555605959544,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605959544,
+   "dxy_mm_approach": 0.4122677088633505,
+   "dxy_mm_lift": 0.3825044990838768
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 71,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -144.0,
+   "dxy_mm": 0.42532540417598735,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.42532540417598735,
+   "dxy_mm_approach": 1.320648560587379,
+   "dxy_mm_lift": 0.2608045707233684
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 74,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 79,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.26286555605952316,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605952316,
+   "dxy_mm_approach": 1.0091761374832244,
+   "dxy_mm_lift": 0.24806319753089792
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 87,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 89,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 90,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 4,
+   "dyaw": -72.0,
+   "dxy_mm": 0.26286555605952955,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605952955,
+   "dxy_mm_approach": 0.7695796506305836,
+   "dxy_mm_lift": 0.4827876213499809
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 10,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 15,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 16,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 17,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 22,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 34,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 37,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 42,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 50,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 53,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 6,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 60,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 64,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 69,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 72,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 83,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 85,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 91,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 93,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 98,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "train",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 99,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 1,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 0,
+   "episode": 10,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.48615535897051515,
+   "dxy_mm_lift": 0.8061607002606529
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 11,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 16,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.08058575803046308,
+   "dxy_mm_lift": 0.3574783315551349
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 11,
+   "episode": 8,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.33180258735136836,
+   "dxy_mm_lift": 1.6678643107397717
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 13,
+   "episode": 7,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 13,
+   "episode": 9,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.46588061412756443,
+   "dxy_mm_lift": 1.2334643452473126
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 14,
+   "episode": 13,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.5004972266405123,
+   "dxy_mm_lift": 1.2656401064135014
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 14,
+   "episode": 4,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.21635259854299654,
+   "dxy_mm_lift": 0.6124780565779985
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 16,
+   "episode": 14,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.36647093643573725,
+   "dxy_mm_lift": 2.2585133410029785
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 17,
+   "episode": 2,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 0.9551437038788672,
+   "dxy_mm_lift": 0.14586876462635698
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 12,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.19579456485810975,
+   "dxy_mm_lift": 0.7426924367569764
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 2,
+   "episode": 15,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.6939988702386556,
+   "dxy_mm_lift": 2.023419399832647
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 4,
+   "episode": 6,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 1.1469587893524142,
+   "dxy_mm_lift": 0.6801898628245813
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 6,
+   "episode": 18,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.14954582211407555,
+   "dxy_mm_lift": 0.4342380440674655
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 8,
+   "episode": 0,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 2.7755575615628914e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 2.7755575615628914e-14,
+   "dxy_mm_approach": 1.7400404532603284,
+   "dxy_mm_lift": 0.3032461737765036
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 8,
+   "episode": 19,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.3456405717760679,
+   "dxy_mm_lift": 0.48137145274569965
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 8,
+   "episode": 3,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -180.0,
+   "dxy_mm": 1.3877787807814457e-14,
+   "ref": -115.0,
+   "dxy_mm_grasp": 1.3877787807814457e-14,
+   "dxy_mm_approach": 1.1599642454256773,
+   "dxy_mm_lift": 0.8757318270811734
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 17,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.2194186845215539,
+   "dxy_mm_lift": 0.5816739906709999
+  },
+  {
+   "split": "val",
+   "task": "insert_onto_square_peg",
+   "variation": 9,
+   "episode": 5,
+   "object": "square_ring",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -90.0,
+   "dxy_mm": 0.0,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.0,
+   "dxy_mm_approach": 0.343975401103221,
+   "dxy_mm_lift": 1.344486510800616
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 0,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623730803,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623730803,
+   "dxy_mm_approach": 0.5149449311605134,
+   "dxy_mm_lift": 1.4942759937968937
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 1,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623726823,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623726823,
+   "dxy_mm_approach": 0.3806991170475957,
+   "dxy_mm_lift": 1.5973131640294682
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 10,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623722124,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623722124,
+   "dxy_mm_approach": 0.6297859380826502,
+   "dxy_mm_lift": 3.513770784994952
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 14,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623730887,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623730887,
+   "dxy_mm_approach": 0.4327285888619806,
+   "dxy_mm_lift": 1.38986901335863
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 19,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623732044,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623732044,
+   "dxy_mm_approach": 1.2333622847428325,
+   "dxy_mm_lift": 4.610915008252076
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 0,
+   "episode": 3,
+   "object": "cube",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 90.0,
+   "dxy_mm": 0.14142135623730984,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.14142135623730984,
+   "dxy_mm_approach": 0.29074879648743873,
+   "dxy_mm_lift": 1.4107488749895896
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 2,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 4,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 1,
+   "episode": 5,
+   "object": "cylinder",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 12,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488888,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488888,
+   "dxy_mm_approach": 14.259538068010382,
+   "dxy_mm_lift": 13.758749593735386
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 13,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488938,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488938,
+   "dxy_mm_approach": 13.592927463906516,
+   "dxy_mm_lift": 14.265851003621037
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 15,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488978,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488978,
+   "dxy_mm_approach": 13.51410704775025,
+   "dxy_mm_lift": 13.460696710435679
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 18,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 120.0,
+   "dxy_mm": 14.288106942488934,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488934,
+   "dxy_mm_approach": 16.22460599191087,
+   "dxy_mm_lift": 18.007860443634968
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 2,
+   "episode": 9,
+   "object": "triangular_prism",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 2,
+   "dyaw": -120.0,
+   "dxy_mm": 14.288106942488895,
+   "ref": -115.0,
+   "dxy_mm_grasp": 14.288106942488895,
+   "dxy_mm_approach": 13.526121132126812,
+   "dxy_mm_lift": 13.958337886501287
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 11,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 4,
+   "dyaw": -72.0,
+   "dxy_mm": 0.26286555605960576,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605960576,
+   "dxy_mm_approach": 0.9720072129391714,
+   "dxy_mm_lift": 0.1929230236479634
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 16,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 3,
+   "dyaw": -144.0,
+   "dxy_mm": 0.4253254041760775,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.4253254041760775,
+   "dxy_mm_approach": 1.2391854708062497,
+   "dxy_mm_lift": 0.7974144526520336
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 17,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 4,
+   "dyaw": -72.0,
+   "dxy_mm": 0.26286555605956474,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.26286555605956474,
+   "dxy_mm_approach": 0.5089258081105624,
+   "dxy_mm_lift": 1.250504418944892
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 7,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.2628655560595498,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.2628655560595498,
+   "dxy_mm_approach": 0.4617364236304086,
+   "dxy_mm_lift": 0.31837566540040324
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 3,
+   "episode": 8,
+   "object": "star",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 1,
+   "dyaw": 72.0,
+   "dxy_mm": 0.2628655560596225,
+   "ref": -115.0,
+   "dxy_mm_grasp": 0.2628655560596225,
+   "dxy_mm_approach": 0.40957614549412735,
+   "dxy_mm_lift": 0.31755285360860935
+  },
+  {
+   "split": "val",
+   "task": "place_shape_in_shape_sorter",
+   "variation": 4,
+   "episode": 6,
+   "object": "moon",
+   "phases": {
+    "grasp": 1,
+    "approach": 0,
+    "lift": 2
+   },
+   "k": 0,
+   "dyaw": 0.0,
+   "dxy_mm": 0.0
+  }
+ ]
+}

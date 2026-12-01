@@ -123,6 +123,8 @@ def main():
                         row.update({"pregrasp_kf": True, "variation": var, "grasp_object": tr[0],
                                     "grasp_period": per,
                                     "pre_yaw_err_vs_demo_pre_deg": wrap(twist_tilt_deg(Rpre, Rp)[0], per),
+                                    # round 7: unwrapped, so it can be wrapped to the object's own period
+                                    "pre_yaw_raw_vs_demo_pre_deg": float(twist_tilt_deg(Rpre, Rp)[0]),
                                     "pre_yaw_err_vs_demo_grasp_deg": wrap(twist_tilt_deg(Rgr, Rp)[0], per),
                                     "demo_pre_vs_grasp_deg": wrap(twist_tilt_deg(Rgr, Rpre)[0], per)})
                     if grasp_kf[t] and tr is not None:

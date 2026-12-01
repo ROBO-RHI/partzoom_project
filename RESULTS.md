@@ -497,6 +497,24 @@ Approach yaw error here is the executed approach yaw vs the ring, i.e. the probe
 - **Sort shape is not helped,** because there yaw is not the limiting factor.
 - **Next step:** build the readout into the policy, e.g. a yaw head trained on the approach keypose, instead of attaching it after training.
 
+<!-- RC:BEGIN -->
+## Read & Compensate (no retraining; `results/read_compensate/report.md`)
+
+Probes on `baseline_lr1e5`'s coarse tokens: the kf-0 approach probe corrects the approach yaw, and an in-hand probe (tokens within 12 cm of the tip, trained on scripted grasps with random in-hand offsets) turns the release keypose by minus the in-hand error. Test episodes 0–99, one session.
+
+| run | insert peg | vs control (only / only, p) | sort shape | vs control (only / only, p) |
+|---|---|---|---|---|
+| control: policy alone | 63/100 | – | 41/100 | – |
+| (a) approach probe | 78/100 | 25 / 10, p = 0.017 | 44/100 | 12 / 9, p = 0.664 |
+| (b) approach probe + in-hand compensation | 79/100 | 23 / 7, p = 0.005 | 40/100 | 10 / 11, p = 1.000 |
+| (c) oracle approach + oracle in-hand compensation | 75/100 | 23 / 11, p = 0.058 | 54/100 | 20 / 7, p = 0.019 |
+
+In-hand probe, val mean |error|: ring 0.9° (predict-nominal 13.9°), cube 11.7° (predict-nominal 13.5°), prism 4.9° (predict-nominal 25.8°), star 6.2° (predict-nominal 11.2°), moon 7.1° (predict-nominal 19.8°).
+Prism: |offset| <= 25 3.6°; |offset| > 25 6.3°.
+
+Step 6 (on `baseline_canon`): gate not passed; not run.
+<!-- RC:END -->
+
 ## 1. Protocol
 
 **Test scenes.** The main tables use 50 fixed scenes per task (`data/seeds/test`, episodes 0–49), 150 in total. Every variant runs on the same scenes, restored with `reset_to_demo`. Exception: the sort-shape cylinder's settled pose depends on the previous episode, so it differs between variants (median 1 cm, up to 6 cm) and occasionally knocks a neighbouring shape. Insert-peg scenes are identical. See DATASET.md §3, *Reproducibility check*. In round 3, six variants were evaluated on episodes 0–99 of the same seed set (100 scenes per task). Those results are in the round-3 section, and their first half is identical to the main tables.
