@@ -41,8 +41,10 @@ class Arguments(BaseArguments):
     c2f_pgrip: float = 0.25
     c2f_passes: int = 2
     new_param_lr: float = 0.0     # >0: separate lr for newly added parameters
+    fast_keys: str = ""           # comma-separated name substrings that also get new_param_lr (e.g. "rotation_")
     dart_dir: Optional[Path] = None  # DART pre-grasp alternatives (partzoom/dart_gen.py)
     dart_p: float = 0.0           # prob. of swapping frame 1 for a perturbed pre-grasp (training only)
+    dart_extra: int = 0           # append this many extra DART frames (alternatives at frame 1) per sample (training only)
 
 
 def random_regions(regions, bounds):
@@ -58,10 +60,11 @@ def random_regions(regions, bounds):
 class RegionRLBenchDataset(RLBenchDataset):
     """Same sampling as upstream, plus per-keyframe oracle region boxes."""
 
-    def __init__(self, *args, region_source='part', bounds=None, dart_dir=None, dart_p=0.0, **kwargs):
+    def __init__(self, *args, region_source='part', bounds=None, dart_dir=None, dart_p=0.0, dart_extra=0, **kwargs):
         super().__init__(*args, **kwargs)
         self._dart_dir = Path(dart_dir) if dart_dir else None
         self._dart_p = dart_p
+        self._dart_extra = dart_extra
         self._region_source = region_source
         self._bounds = bounds
 
@@ -118,6 +121,27 @@ class RegionRLBenchDataset(RLBenchDataset):
                     action = action.clone(); action[j] = alt["label"][0]
                 rgbs = self._unnormalize_rgb(states[:, :, 0])
                 pcds = states[:, :, 1]
+        # DART dose: append dart_extra frames, each a random alternative of frame 1 (any chunk). Inputs as at frame 1
+        # (history: frame 0, frame 0, the alternative's pose); label = the true (or symmetry-relabelled) grasp.
+        frame_ids = list(frame_ids)
+        if self._training and self._dart_dir is not None and self._dart_extra > 0 and len(episode[0]) > 1:
+            side = self._dart_dir / f"{task}+{variation}" / Path(file).name
+            if side.exists():
+                alts = pickle.loads(blosc.decompress(open(side, "rb").read()))["alts"]
+                ex = [random.choice(alts) for _ in range(self._dart_extra)]
+                st = torch.stack([torch.as_tensor(a["state"]) for a in ex]).to(states.dtype)
+                g = torch.cat([torch.as_tensor(a["grip"][:1]) for a in ex]).to(gripper.dtype)
+                g0 = torch.as_tensor(episode[4][0]).to(gripper.dtype).expand(len(ex), -1)
+                lab = torch.cat([torch.as_tensor(a["label"][:1] if "label" in a else episode[2][1]) for a in ex]).to(action.dtype)
+                states = torch.cat([states, st])
+                rgbs = self._unnormalize_rgb(states[:, :, 0]); pcds = states[:, :, 1]
+                action = torch.cat([action, lab])
+                instr = torch.cat([instr, instr[:1].expand(len(ex), -1, -1)])
+                gripper = torch.cat([gripper, g])
+                gripper_history = torch.cat([gripper_history, torch.stack([g0, g0, g], dim=1)])
+                regions = torch.cat([regions, torch.as_tensor(episode[src][1]).float()[None].expand(len(ex), *regions.shape[1:])])
+                traj_items += [self._interpolate_traj(a["traj"]) for a in ex]
+                frame_ids += [1] * len(ex)
         max_l = max(len(item) for item in traj_items)
         traj = torch.zeros(len(traj_items), max_l, 8)
         traj_lens = torch.as_tensor([len(item) for item in traj_items])
@@ -167,7 +191,7 @@ class PartZoomTrainTester(TrainTester):
             region_source=a.region_source, bounds=a.gripper_loc_bounds)
         train = RegionRLBenchDataset(root=a.dataset, cache_size=a.cache_size,
                                      num_iters=a.train_iters, training=True,
-                                     dart_dir=a.dart_dir, dart_p=a.dart_p, **common)
+                                     dart_dir=a.dart_dir, dart_p=a.dart_p, dart_extra=a.dart_extra, **common)
         val = RegionRLBenchDataset(root=a.valset, cache_size=a.cache_size_val,
                                    training=False, **common)
         return train, val
@@ -261,7 +285,7 @@ class PartZoomTrainTester(TrainTester):
         a = self.args
         if a.new_param_lr <= 0:
             return super().get_optimizer(model)
-        new_keys = PartZoomDiffuserActor.NEW_PARAM_KEYS
+        new_keys = PartZoomDiffuserActor.NEW_PARAM_KEYS + tuple(k for k in a.fast_keys.split(",") if k)
         no_decay = ["bias", "LayerNorm.weight", "LayerNorm.bias"]
         groups = {(n, d): {"params": [], "weight_decay": d and 5e-4 or 0.0,
                            "lr": a.new_param_lr if n else a.lr}
@@ -280,6 +304,8 @@ class PartZoomTrainTester(TrainTester):
 
 if __name__ == '__main__':
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
+    if os.environ.get("PZ_MEM_FRAC"):   # cap this process's GPU memory so evals can share the T4
+        torch.cuda.set_per_process_memory_fraction(float(os.environ["PZ_MEM_FRAC"]), 0)
     args = Arguments().parse_args()
     args.gripper_loc_bounds = get_gripper_loc_bounds(
         args.gripper_loc_bounds, task=None,

@@ -1,0 +1,5 @@
+train_logs/partzoom/baseline_lr1e5/last.pth: n=60 mean loss true-label 1.3994  copy-label 0.3891  share of views where true < copy: 0%
+train_logs/partzoom/fit_x4/last.pth: n=60 mean loss true-label 1.2413  copy-label 0.5115  share of views where true < copy: 0%
+train_logs/partzoom/dart_lr1e5/last.pth: n=60 mean loss true-label 1.3404  copy-label 0.4116  share of views where true < copy: 0%
+
+[exited with code 0]

@@ -1,0 +1,4 @@
+Gripper workspace size: [0.75823578 1.07414986 0.79873248]
+missing [] unexpected []
+insert_onto_square_peg: follow median 0.96 [IQR 0.78, 1.14] (n=160); demo-frame |yaw err| median 2.86 deg
+place_shape_in_shape_sorter: follow median 0.92 [IQR 0.79, 1.14] (n=158); demo-frame |yaw err| median 2.48 deg

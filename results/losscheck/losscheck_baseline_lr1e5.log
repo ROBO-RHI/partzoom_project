@@ -1,0 +1,1 @@
+train_logs/partzoom/baseline_lr1e5/last.pth: n=60 mean loss true-label 1.3994  copy-label 0.3891  share of views where true < copy: 0%

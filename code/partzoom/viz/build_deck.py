@@ -600,8 +600,8 @@ note = "Probe running."
 if all(v is not None for v in pb.values()):
     tr = sum(pb[("dart_lr1e5", "train")].values()) / 2; va = sum(pb[("dart_lr1e5", "val")].values()) / 2
     if tr >= 0.5:
-        note = (f"DART does not even fit its own training views (follow {tr:.2f}): the dose was too weak to override "
-                "the copying prior.")
+        note = (f"DART does not even fit its own training views (follow {tr:.2f}). The copying prior is entrenched: "
+                "even 8× the dose barely moves it (next slide).")
     elif va >= 0.5:
         note = f"DART fits its training views ({tr:.2f}) but not new ones ({va:.2f}): it memorised them."
     else:
@@ -614,45 +614,87 @@ text(s, 9.4, 2.05, 3.15, 4.6, [[("How to read it", {"color": CYAN, "bold": True,
                                "",
                                note], size=14, spacing=6)
 
-# 19 ── ablations
-RUNS = [("dart_lr1e5", "DART, 2 views/demo, p = 0.5"), ("dart8_p1", "DART, 8 views/demo, p = 1"),
-        ("dpol_p1", "policy's own pre-grasps, p = 1")]
-s = new_slide("content", "Ablations on the DART recipe, each a full fine-tune with the baseline recipe and the same evaluation. "
-              "Dose: four times the views, swapped in every time. Realism: views at the policy's own predicted pre-grasps "
-              "(several seeds per training scene), relabelled to the nearest symmetric equivalent of the demo grasp.")
-header(s, "Ablations", "More views, realistic views")
-hdr = ["run", "insert peg", "sort shape", "slide block", "copy slope (peg)"]
-xs = [0.6, 5.0, 6.85, 8.7, 10.55]; ws = [4.3, 1.75, 1.75, 1.75, 2.2]
+# 19 ── ablations: can the model learn the DART samples at all?
+LG = Path.home() / "3d_diffuser_actor/logs_partzoom"
+
+
+def losscheck(name):
+    """(true-label loss, copied-label loss) on DART views (dart_losscheck.py), or None."""
+    import re
+    for f in (LG / f"losscheck_{name}.log", LG / "losscheck_first3.log"):
+        if f.exists():
+            for line in open(f):
+                if f"/{name}/last.pth" in line:
+                    m = re.search(r"true-label ([0-9.]+)\s+copy-label ([0-9.]+)", line)
+                    return float(m.group(1)), float(m.group(2))
+    return None
+
+
+def qprobe(name):
+    """median follow per task on the dart8 training-view subset (quick probe), or None."""
+    from statistics import median
+    f = EV / f"dart_probe/quick/{name}_train.json"
+    if not f.exists():
+        return None
+    rows = json.load(open(f))["rows"]
+    return {t: median(r["follow"] for r in rows if r["task"] == t and r["kind"] == "alt") for t in TASKS3[:2]}
+
+
+ABL = [("baseline_lr1e5", "baseline", "0%", "baseline_lr1e5_dart8"),
+       ("dart_lr1e5", "DART p .5", "~7%", None),
+       ("dart8_p1", "DART ×4 views, p 1", "~13%", "dart8_p1"),
+       ("fit_x4", "fit test, 1k steps", "~55%", "fit_x4"),
+       ("fit_x4_s2000", "fit test, 2k steps", "~55%", "fit_x4_s2000"),
+       ("fit_x4_s4000", "fit test, 4k steps", "~55%", "fit_x4_s4000"),
+       ("fit_rh", "fit + rot. head ×10 lr", "~55%", "fit_rh")]
+if losscheck("fit_x4_s8000") is not None:  # the 8k-step continuation replaces the 2k row (the slide fits 7 rows)
+    ABL[4] = ("fit_x4_s8000", "fit test, 8k steps", "~55%", "fit_x4_s8000")
+    ABL[4], ABL[5] = ABL[5], ABL[4]
+s = new_slide("content", "Ablations. The probe said DART never fit its own views, so we asked: can this model learn the DART "
+              "samples at all? We measure the training loss on DART views with the true grasp as target versus with the "
+              "copied (rotated) grasp as target. Positive = the model still prefers to copy. More dose and more steps shrink "
+              "the preference slowly; a faster rotation head makes rotation noisy instead of right.")
+header(s, "Ablations", "Can the model learn DART at all?")
+have = [(n, lab, sh, q) for n, lab, sh, q in ABL if losscheck(n) is not None]
+if have:
+    gaps = [round(losscheck(n)[0] - losscheck(n)[1], 2) for n, *_ in have]
+    bar_chart(s, 0.5, 1.95, 6.3, 4.6, [lab for _, lab, *_ in have], gaps,
+              [MUTED if n == "baseline_lr1e5" else (AMBER if n == "fit_rh" else PINK) for n, *_ in have],
+              horizontal=True, label_fmt='0.00', axis_max=1.2, gap=45, font_size=12)
+text(s, 0.6, 1.6, 6.2, 0.4, "Preference for copying (loss with true grasp − loss with copied grasp)", size=12, color=MUTED)
+hdr = ["run", "DART share", "follow (peg / sort)", "success Δ (peg / sort)"]
+xs = [7.0, 9.05, 10.25, 11.75]; ws = [2.05, 1.2, 1.5, 1.4]
 for x, w, h in zip(xs, ws, hdr):
-    text(s, x + 0.1, 1.75, w, 0.4, h.upper(), size=12, bold=True, color=CYAN, font=HEAD)
-rows = [("baseline_lr1e5", "baseline (no DART)")] + RUNS
-for i, (name, lab) in enumerate(rows):
-    y = 2.25 + i * 1.05
-    card(s, 0.6, y, 12.15, 0.88, line=LIME if name != "baseline_lr1e5" else LINE, radius=0.15)
-    text(s, 0.75, y, 4.2, 0.88, [[(name, {"bold": True, "color": TXT, "size": 15})], [(lab, {"color": MUTED, "size": 12})]],
-         anchor=MSO_ANCHOR.MIDDLE)
-    sc = model_success(name if name != "baseline_lr1e5" else "dart_lr1e5")
-    sl = model_slopes(name)
-    for k, t in enumerate(TASKS3):
-        if name == "baseline_lr1e5":
-            v = f"{sc[t][0]}" if t in sc else "–"; col = TXT
-        elif t in sc:
-            b, a_, w_, l_, p_ = sc[t]; v = f"{a_} ({a_ - b:+d})"; col = LIME if (a_ > b and p_ < 0.05) else TXT
-        else:
-            v, col = "running", MUTED
-        text(s, xs[k + 1] + 0.1, y, ws[k + 1], 0.88, v, size=17, bold=True, color=col, anchor=MSO_ANCHOR.MIDDLE)
-    t = TASKS3[0]
-    v = f"{sl[t][0]:.2f} / {sl[t][1]:.2f}" if t in sl else "running"
-    text(s, xs[4] + 0.1, y, ws[4], 0.88, v, size=17, bold=True, color=PINK if t in sl else MUTED, anchor=MSO_ANCHOR.MIDDLE)
-text(s, 0.6, 6.55, 12, 0.6, "Successes of 100 held-out scenes (Δ vs baseline). Copy slope: share of a +10° / −10° pre-grasp "
-     "rotation the grasp keeps (1 = copies). Green = significant gain (McNemar p < 0.05).", size=12, color=MUTED)
+    text(s, x, 1.62, w, 0.5, h.upper(), size=10, bold=True, color=CYAN, font=HEAD)
+for i, (n, lab, sh, q) in enumerate(ABL):
+    y = 2.15 + i * 0.62
+    card(s, 6.9, y, 6.0, 0.54, line=LINE, radius=0.12)
+    text(s, xs[0], y, ws[0], 0.54, lab, size=12, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, xs[1], y, ws[1], 0.54, sh, size=12, color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
+    fo = qprobe(q) if q else None
+    if n == "dart_lr1e5":
+        fo = probe("dart_lr1e5", "train")
+    v = f"{fo[TASKS3[0]]:.2f} / {fo[TASKS3[1]]:.2f}" if fo else "–"
+    text(s, xs[2], y, ws[2], 0.54, v, size=13, bold=True, color=PINK if fo else MUTED, anchor=MSO_ANCHOR.MIDDLE)
+    sc = model_success(n) if n != "baseline_lr1e5" else {}
+    if n == "baseline_lr1e5":
+        v, col = "59 / 38", TXT
+    elif all(t in sc for t in TASKS3[:2]):
+        v = " / ".join(f"{sc[t][1] - sc[t][0]:+d}" for t in TASKS3[:2]); col = TXT
+    else:
+        v, col = ("not run" if n.startswith("fit") else "running"), MUTED
+    text(s, xs[3], y, ws[3], 0.54, v, size=13, bold=True, color=col, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.6, 6.68, 12.3, 0.6, "Follow: share of a rotated pre-grasp the predicted grasp keeps, on DART training views (1 = copies, "
+     "0 = learned DART). Fit tests: insert peg + sort shape only, 4 extra DART frames per sample, lr 1e-5, "
+     + ("closed loop only at 8k steps. " if ABL[5][0] == "fit_x4_s8000" else "no closed-loop eval. ") + "Amber: the gap shrinks mostly because rotation gets noisy (demo-frame yaw error 1° → 7–8°); the 4k fit test pays 4–5°. "
+     "Success Δ vs baseline on 100 scenes (baseline row: successes), none significant.", size=11, color=MUTED)
 
 # 20 ── takeaways
-winners = [n for n, _ in RUNS if any(v[1] > v[0] and v[4] < 0.05 for v in model_success(n).values())]
+winners = [n for n in ("dart_lr1e5", "dart8_p1") if any(v[1] > v[0] and v[4] < 0.05 for v in model_success(n).values())]
 FOURTH = (("04", "A non-oracle fix works", f"Aligning that yaw (oracle) gives +24 pts on insert peg; {winners[0]} recovers part of it "
            "without an oracle (see ablations).", LIME) if winners else
-          ("04", "The fix is still open", "Aligning that yaw (oracle) gives +24 pts on insert peg. Relabelled DART views, "
-           "without an oracle, did not change the copying (see ablations).", LIME))
+          ("04", "The fix is still open", "Aligning that yaw (oracle) gives +24 pts on insert peg. DART views, without an "
+           "oracle, did not change the copying: a fine-tune barely learns them.", LIME))
 s = new_slide("title", "Close. Four takeaways and the next steps.")
 text(s, 0.7, 0.55, 12, 0.4, "TAKEAWAYS", size=13, color=CYAN, bold=True, font=HEAD)
 text(s, 0.7, 0.9, 12, 0.9, "What breaks 3D Diffuser Actor here", size=36, bold=True, font=HEAD)
@@ -666,7 +708,7 @@ for i, (n, t, d, c) in enumerate(tk):
     text(s, x + 0.3, y + 0.2, 1.2, 0.8, n, size=40, bold=True, color=c, font=HEAD, glow_col=c)
     text(s, x + 1.45, y + 0.28, 4.2, 0.5, t, size=19, bold=True, font=HEAD)
     text(s, x + 1.45, y + 0.8, 4.2, 1.2, d, size=14, color=MUTED)
-text(s, 0.7, 6.85, 12, 0.4, "Next: find which visual cue carries the copied yaw · on-policy relabelling at scale · recovery demos",
+text(s, 0.7, 6.85, 12, 0.4, "Next: DART views from the start, demos at full weight · a separate grasp-yaw head · stall → lift and retry",
      size=13, color=MUTED)
 
 # 19 ── appendix

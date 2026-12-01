@@ -1,0 +1,1 @@
+train_logs/partzoom/fit_x4_s4000/last.pth: n=60 mean loss true-label 1.0621  copy-label 0.7296  share of views where true < copy: 8%

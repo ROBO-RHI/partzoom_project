@@ -1,0 +1,1 @@
+train_logs/partzoom/dart8_p1/last.pth: n=60 mean loss true-label 1.2929  copy-label 0.4774  share of views where true < copy: 0%

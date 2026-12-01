@@ -6,9 +6,10 @@
 3. Copying-test slope (+-10 deg pre-grasp rotation) for dart_lr1e5 vs baseline_lr1e5.
 4. Probe (dart_probe.py): on rotated pre-grasp views, how far the predicted grasp follows the rotation,
    on the DART training views (fit) and on views rendered for held-out val demos (generalisation).
-usage: python partzoom/dart_summary.py
+usage: python partzoom/dart_summary.py [model, default dart_lr1e5]
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -33,13 +34,16 @@ def load(p):
     return {r["episode"]: r for r in map(json.loads, open(p))} if Path(p).exists() else None
 
 
+M = sys.argv[1] if len(sys.argv) > 1 else "dart_lr1e5"
+
+
 def main():
     print("## 1. Closed-loop success, 100 test scenes per task (episodes 0–99)\n")
-    print("| task | `baseline_lr1e5` | `dart_lr1e5` | Δ (wins/losses, McNemar p) |")
+    print(f"| task | `baseline_lr1e5` | `{M}` | Δ (wins/losses, McNemar p) |")
     print("|---|---|---|---|")
     A_all, B_all = [], []
     for t in TASKS:
-        A = load(f"eval_logs/partzoom/dart_lr1e5/{t}.jsonl"); B = load(f"eval_logs/partzoom/baseline_lr1e5/{t}.jsonl")
+        A = load(f"eval_logs/partzoom/{M}/{t}.jsonl"); B = load(f"eval_logs/partzoom/baseline_lr1e5/{t}.jsonl")
         if A is None:
             print(f"| {t} | – | (missing) | |"); continue
         eps = sorted(e for e in A if e in B and e < 100)
@@ -56,10 +60,10 @@ def main():
 
     print("\n## 2. Closed-loop grasp yaw error (object yaw in the gripper before the fingers close, vs the expert grasp)\n")
     print("Same scenes, copying-test runs with δ = 0 (stop after the grasp). Cylinder excluded.\n")
-    print("| task | n | `baseline_lr1e5` median abs. (°) [p90] | `dart_lr1e5` median abs. (°) [p90] | share of scenes < 5°: baseline / DART | paired Wilcoxon p |")
+    print(f"| task | n | `baseline_lr1e5` median abs. (°) [p90] | `{M}` median abs. (°) [p90] | share of scenes < 5°: baseline / DART | paired Wilcoxon p |")
     print("|---|---|---|---|---|---|")
     for t in TASKS[:2]:
-        B = load(f"eval_logs/copy/pre_0_{t}.jsonl"); A = load(f"eval_logs/copy/dart_lr1e5/pre_0_{t}.jsonl")
+        B = load(f"eval_logs/copy/pre_0_{t}.jsonl"); A = load(f"eval_logs/copy/{M}/pre_0_{t}.jsonl")
         if A is None:
             continue
         eps = [e for e in A if e in B and FOLD[A[e]["object"]] and "grasp" in A[e] and "grasp" in B[e]]
@@ -78,12 +82,12 @@ def main():
                       f"{100 * np.mean(bb < 5):.0f}% / {100 * np.mean(aa < 5):.0f}% | |")
 
     print("\n## 3. Copying test: share of a ±10° pre-grasp rotation kept by the grasp (median slope [IQR])\n")
-    print("| task | δ | `baseline_lr1e5` | `dart_lr1e5` |")
+    print(f"| task | δ | `baseline_lr1e5` | `{M}` |")
     print("|---|---|---|---|")
     for t in TASKS[:2]:
         for d in ("10", "-10"):
             cells = []
-            for base_dir in ("eval_logs/copy", "eval_logs/copy/dart_lr1e5"):
+            for base_dir in ("eval_logs/copy", f"eval_logs/copy/{M}"):
                 B0 = load(f"{base_dir}/pre_0_{t}.jsonl"); R = load(f"{base_dir}/pre_{d}_{t}.jsonl")
                 if B0 is None or R is None:
                     cells.append("–"); continue
