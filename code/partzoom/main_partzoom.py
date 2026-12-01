@@ -3,12 +3,14 @@
 Run with:  torchrun --nproc_per_node 1 partzoom/main_partzoom.py ...
 """
 import math
+import pickle
 import os
 import random
 import sys
 from pathlib import Path
 from typing import Optional, Tuple
 
+import blosc
 import numpy as np
 import torch
 import torch.distributed as dist
@@ -39,6 +41,8 @@ class Arguments(BaseArguments):
     c2f_pgrip: float = 0.25
     c2f_passes: int = 2
     new_param_lr: float = 0.0     # >0: separate lr for newly added parameters
+    dart_dir: Optional[Path] = None  # DART pre-grasp alternatives (partzoom/dart_gen.py)
+    dart_p: float = 0.0           # prob. of swapping frame 1 for a perturbed pre-grasp (training only)
 
 
 def random_regions(regions, bounds):
@@ -54,8 +58,10 @@ def random_regions(regions, bounds):
 class RegionRLBenchDataset(RLBenchDataset):
     """Same sampling as upstream, plus per-keyframe oracle region boxes."""
 
-    def __init__(self, *args, region_source='part', bounds=None, **kwargs):
+    def __init__(self, *args, region_source='part', bounds=None, dart_dir=None, dart_p=0.0, **kwargs):
         super().__init__(*args, **kwargs)
+        self._dart_dir = Path(dart_dir) if dart_dir else None
+        self._dart_p = dart_p
         self._region_source = region_source
         self._bounds = bounds
 
@@ -91,6 +97,25 @@ class RegionRLBenchDataset(RLBenchDataset):
             regions = random_regions(regions, self._bounds)
 
         traj_items = [self._interpolate_traj(episode[5][i]) for i in frame_ids]
+
+        # DART: with prob. dart_p, frame 1 (robot at the pre-grasp) is replaced by a rendered alternative whose
+        # pre-grasp is rotated about the gripper axis; the label (true grasp) is unchanged.
+        if self._training and self._dart_dir is not None and self._dart_p > 0 and 1 in list(frame_ids):
+            side = self._dart_dir / f"{task}+{variation}" / Path(file).name
+            if side.exists() and random.random() < self._dart_p:
+                alt = random.choice(pickle.loads(blosc.decompress(open(side, "rb").read()))["alts"])
+                j = list(frame_ids).index(1)
+                states = states.clone()
+                states[j] = torch.as_tensor(alt["state"])
+                gripper = gripper.clone(); gripper[j] = alt["grip"][0]
+                gripper_history = gripper_history.clone()
+                for k, i in enumerate(frame_ids):
+                    for h, off in ((0, 2), (1, 1), (2, 0)):
+                        if max(0, i - off) == 1:
+                            gripper_history[k, h] = alt["grip"][0]
+                traj_items[j] = self._interpolate_traj(alt["traj"])
+                rgbs = self._unnormalize_rgb(states[:, :, 0])
+                pcds = states[:, :, 1]
         max_l = max(len(item) for item in traj_items)
         traj = torch.zeros(len(traj_items), max_l, 8)
         traj_lens = torch.as_tensor([len(item) for item in traj_items])
@@ -140,7 +165,7 @@ class PartZoomTrainTester(TrainTester):
             region_source=a.region_source, bounds=a.gripper_loc_bounds)
         train = RegionRLBenchDataset(root=a.dataset, cache_size=a.cache_size,
                                      num_iters=a.train_iters, training=True,
-                                     **common)
+                                     dart_dir=a.dart_dir, dart_p=a.dart_p, **common)
         val = RegionRLBenchDataset(root=a.valset, cache_size=a.cache_size_val,
                                    training=False, **common)
         return train, val

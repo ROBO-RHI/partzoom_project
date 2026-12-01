@@ -1,9 +1,121 @@
-# Part-aware token sampling and part zoom for 3D Diffuser Actor
+# Part-aware 3D Diffuser Actor, and what actually breaks it
 
-This folder holds the experiments for the 16-831 project proposal *"Part-aware sampling and part zoom for 3D Diffuser Actor"* (Harshvardhan Aditya, Ishita Srivastava, Raghav Mehta). Everything needed to read, check or rerun the results is here.
+<p align="center">
+  <img src="figs/deck/gifs/mechanism_insert_onto_square_peg_ep1_fail_ok.gif" width="100%" alt="Same scene, same policy: as trained the ring jams on the spoke; with only the pre-grasp yaw aligned it succeeds">
+</p>
+<p align="center"><sub><b>Same held-out scene, same weights, same seed.</b> Left: the policy as trained. It holds the ring ~22° off the demo grasp, and the ring jams on top of the spoke. Right: only the policy's <i>first</i> command (the pre-grasp) is rotated to match the ring, using the simulator's object pose (<b>oracle, privileged</b>). Everything after that is the policy's own, and it succeeds in 5 steps.</sub></p>
 
-- **Results:** [RESULTS.md](RESULTS.md). **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Round 4: symmetry-aware rotation errors, and coarse-to-fine zoom **without oracle regions** (`c2f_lr1e5`) on 100 scenes. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested, including c2f, is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe. **Round 4:** c2f ties its matched baseline exactly (194 vs 194 of 300, p = 1.00) at about 2× inference time; its fine-token gate stayed nearly closed (|tanh g| ≤ 0.02). Symmetry-aware scoring shows offline rotation errors are small (about 2° at interaction keyframes), so single-step rotation is not the bottleneck. **Failure analysis (no training):** in failed episodes the policy aims as precisely as in successful ones; failures come from the object sitting rotated or offset in the gripper (the ring jams on the spoke, shapes jam on the sorter), which the cloned policy never learned to compensate for or recover from. (RESULTS.md, Failure analysis). **In-hand compensation (no training):** with oracle (privileged) compensation of the in-hand pose at release, success rises from 57% to 80% on insert peg (p = 3×10⁻⁵) and from 41% to 54% on sort shape (p = 0.007). The in-hand rotation is not slip. It is the yaw predicted at the pre-grasp step from the initial view (about 7° off on insert peg), which the grasp step keeps instead of re-estimating near the object (RESULTS.md, In-hand compensation). **Copying test:** rotating the executed pre-grasp by ±10° carries into the grasp (slope ≈ 1). The model reads this visually: it never reads its own history rotation. With the pre-grasp aligned to the object (privileged), insert peg reaches 81% (+24, p = 7×10⁻⁵) and sort shape 52% (+11, p = 0.052) (RESULTS.md, Copying test).
-- **How the data was made:** [DATASET.md](DATASET.md)
+This repo holds the experiments for the 16-831 project proposal *"Part-aware sampling and part zoom for 3D Diffuser Actor"* (Harshvardhan Aditya, Ishita Srivastava, Raghav Mehta). Everything needed to read, check or rerun the results is here.
+
+**📽️ Deck:** [`deck/PartZoom_findings.pptx`](deck/PartZoom_findings.pptx) (19 slides, embedded videos) · **📊 Numbers:** [RESULTS.md](RESULTS.md) · **🧪 Data:** [DATASET.md](DATASET.md)
+
+| **0 of 8** | **1.00** | **+24 pts** |
+|:---:|:---:|:---:|
+| configurations significantly beat the released checkpoint (63%, 300 episodes, all p ≥ 0.60) | slope: rotate the executed pre-grasp ±10°, and the grasp keeps the rotation | insert peg 57% → 81% when only the pre-grasp yaw is right (oracle, p = 7×10⁻⁵) |
+
+## The story in one diagram
+
+```mermaid
+flowchart LR
+  A["Part-aware tokens<br/>+ part zoom"]:::idea --> B["Offline error<br/>halved"]:::good
+  B --> C["Closed loop: no gain<br/>0/8 beat released"]:::bad
+  C --> D["Failures are jams<br/>42/44 on insert peg"]:::bad
+  D --> E["Ring rotated in hand<br/>13° vs 4°"]:::bad
+  E --> F["Rotation set at pre-grasp<br/>7° off, far view"]:::warn
+  F --> G["Grasp copies it<br/>slope 1.00, from vision"]:::warn
+  G --> H["Fix: DART<br/>pre-grasp demos"]:::fix
+  classDef idea fill:#0b0f1a,stroke:#22e1ff,color:#f2f5ff,stroke-width:2px
+  classDef good fill:#0b0f1a,stroke:#3dffa2,color:#f2f5ff,stroke-width:2px
+  classDef bad fill:#0b0f1a,stroke:#ff3d7f,color:#f2f5ff,stroke-width:2px
+  classDef warn fill:#0b0f1a,stroke:#ffb627,color:#f2f5ff,stroke-width:2px
+  classDef fix fill:#3dffa2,stroke:#3dffa2,color:#0b0f1a,stroke-width:2px
+```
+
+Each box is one experiment below. Anything that uses **privileged simulator information** (oracle part boxes, true object poses) is marked as such, in amber in the deck.
+
+## The findings, slide by slide
+
+### 1 · The proposal: spend the token budget on the part that matters
+3DDA keeps 819 visual tokens chosen by farthest point sampling. We concentrated them on the task-relevant part (**oracle part boxes**), added a zoomed high-res crop of it, and in round 4 tried a non-oracle coarse-to-fine version.
+
+![slide: the proposal](figs/deck/slides/slide-04.jpg)
+
+### 2 · Nothing beats the released checkpoint
+![slide: nothing beats released](figs/deck/slides/slide-06.jpg)
+
+### 3 · The paradox: twice as precise offline, worse in closed loop
+![slide: paradox](figs/deck/slides/slide-07.jpg)
+
+### 4 · Why episodes fail: the aim is fine, the ring is rotated in the hand
+![slide: failure anatomy](figs/deck/slides/slide-10.jpg)
+
+| as trained: ring rotated in hand → jammed | pre-grasp yaw aligned (**oracle**) → seated |
+|:---:|:---:|
+| <img src="figs/deck/jam_fail_insert_onto_square_peg_ep1_fail_ok.png" width="380"> | <img src="figs/deck/jam_ok_insert_onto_square_peg_ep1_fail_ok.png" width="380"> |
+
+### 5 · Upper bound 1: correct the object in the hand (privileged)
+![slide: in-hand compensation](figs/deck/slides/slide-12.jpg)
+
+### 6 · Not slip: the yaw error is born at the pre-grasp
+![slide: origin](figs/deck/slides/slide-13.jpg)
+
+### 7 · The copying test: rotate the pre-grasp, and the grasp follows
+
+```mermaid
+flowchart LR
+  P["Policy predicts the pre-grasp<br/>(yaw error e)"]:::idea --> R{"rotate the executed<br/>pre-grasp by δ"}:::warn
+  R -->|"δ = ±10°"| G1["grasp yaw error = e − δ<br/><b>slope 1.00</b>: it copies"]:::bad
+  R -->|"δ = −e (oracle)"| G2["grasp yaw error ≈ 0<br/><b>insert peg 57 → 81%</b>"]:::fix
+  H["Rotate the gripper-<i>history</i> input<br/>(offline, ±5–20°)"]:::idea --> Z["prediction changes by <b>0.0°</b><br/>the encoder reads xyz only"]:::good
+  classDef idea fill:#0b0f1a,stroke:#22e1ff,color:#f2f5ff,stroke-width:2px
+  classDef good fill:#0b0f1a,stroke:#3dffa2,color:#f2f5ff,stroke-width:2px
+  classDef bad fill:#0b0f1a,stroke:#ff3d7f,color:#f2f5ff,stroke-width:2px
+  classDef warn fill:#0b0f1a,stroke:#ffb627,color:#f2f5ff,stroke-width:2px
+  classDef fix fill:#3dffa2,stroke:#3dffa2,color:#0b0f1a,stroke-width:2px
+```
+
+![slide: copying test](figs/deck/slides/slide-14.jpg)
+
+### 8 · Upper bound 2: fix one yaw, recover the whole gap (privileged)
+![slide: align the pre-grasp](figs/deck/slides/slide-16.jpg)
+
+### 9 · The fix without an oracle: DART pre-grasp perturbations
+
+```mermaid
+flowchart LR
+  D["Training demo<br/>(stored scene seed)"]:::idea --> S["Re-simulate: arm at the pre-grasp<br/>rotated by δ = ±(3° to 25°)"]:::warn
+  S --> I["Render the 4 cameras<br/>(reject if the object moved)"]:::idea
+  I --> X["Swap frame 1 with p = 0.5<br/>label = the demo's true grasp"]:::good
+  X --> T["Fine-tune with the exact<br/>baseline_lr1e5 recipe"]:::fix
+  classDef idea fill:#0b0f1a,stroke:#22e1ff,color:#f2f5ff,stroke-width:2px
+  classDef good fill:#0b0f1a,stroke:#3dffa2,color:#f2f5ff,stroke-width:2px
+  classDef warn fill:#0b0f1a,stroke:#ffb627,color:#f2f5ff,stroke-width:2px
+  classDef fix fill:#3dffa2,stroke:#3dffa2,color:#0b0f1a,stroke-width:2px
+```
+
+![slide: DART](figs/deck/slides/slide-17.jpg)
+
+**Status:** `dart_lr1e5` is training and being evaluated on the same 100 test scenes per task. The results, and the copying test rerun on the new model, will appear here and in RESULTS.md.
+
+### 10 · Takeaways
+![slide: takeaways](figs/deck/slides/slide-18.jpg)
+
+## More mechanism videos
+
+Each video runs the same `baseline_lr1e5` weights twice on one held-out scene: as trained (left), and with only the pre-grasp yaw aligned (right, **oracle**). These are selected fail→success scenes that illustrate the mechanism, not a summary of performance. For the rates, see slides 12 and 16. Full-size MP4s are in [`figs/visuals/mechanism/`](figs/visuals/mechanism).
+
+| insert peg, scene 9 | insert peg, scene 81 |
+|:---:|:---:|
+| ![](figs/deck/gifs/mechanism_insert_onto_square_peg_ep9_fail_ok.gif) | ![](figs/deck/gifs/mechanism_insert_onto_square_peg_ep81_fail_ok.gif) |
+| **sort shape (cube), scene 95** | **what the model sees at the pre-grasp: demo vs DART alternatives (wrist camera)** |
+| ![](figs/deck/gifs/mechanism_place_shape_in_shape_sorter_ep95_fail_ok.gif) | <img src="figs/deck/dart_wrist_minus.png" width="32%"> <img src="figs/deck/dart_wrist_demo.png" width="32%"> <img src="figs/deck/dart_wrist_plus.png" width="32%"><br/><sub>−23° · demo · +22°, same training scene; the label for all three is the demo's true grasp</sub> |
+
+<details>
+<summary><b>Full status of every round (long)</b></summary>
+
+**Results:** [RESULTS.md](RESULTS.md). **Status: final after round 4 (2026-11-28).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Round 4: symmetry-aware rotation errors, and coarse-to-fine zoom **without oracle regions** (`c2f_lr1e5`) on 100 scenes. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested, including c2f, is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe. **Round 4:** c2f ties its matched baseline exactly (194 vs 194 of 300, p = 1.00) at about 2× inference time; its fine-token gate stayed nearly closed (|tanh g| ≤ 0.02). Symmetry-aware scoring shows offline rotation errors are small (about 2° at interaction keyframes), so single-step rotation is not the bottleneck. **Failure analysis (no training):** in failed episodes the policy aims as precisely as in successful ones; failures come from the object sitting rotated or offset in the gripper (the ring jams on the spoke, shapes jam on the sorter), which the cloned policy never learned to compensate for or recover from. (RESULTS.md, Failure analysis). **In-hand compensation (no training):** with oracle (privileged) compensation of the in-hand pose at release, success rises from 57% to 80% on insert peg (p = 3×10⁻⁵) and from 41% to 54% on sort shape (p = 0.007). The in-hand rotation is not slip. It is the yaw predicted at the pre-grasp step from the initial view (about 7° off on insert peg), which the grasp step keeps instead of re-estimating near the object (RESULTS.md, In-hand compensation). **Copying test:** rotating the executed pre-grasp by ±10° carries into the grasp (slope ≈ 1). The model reads this visually: it never reads its own history rotation. With the pre-grasp aligned to the object (privileged), insert peg reaches 81% (+24, p = 7×10⁻⁵) and sort shape 52% (+11, p = 0.052) (RESULTS.md, Copying test).
+
+</details>
 
 ## What was tested
 
@@ -72,6 +184,7 @@ These clips are **selected examples, not a summary of performance**. Over 100 sc
 
 ```
 README.md  RESULTS.md  DATASET.md
+deck/PartZoom_findings.pptx   summary deck, 19 slides with embedded videos (build_deck.py)
 results/
   tables.md            auto-generated tables, 50 test scenes per task (make_package.py)
   tables_extra.md      lr-2e-5 / lr-1e-5 / zoom-control paired tests, offline token retention,
@@ -101,7 +214,10 @@ logs/                  training logs (val metrics every 1000 it), eval logs, gen
                        pipeline.log (timeline), tensorboard/
 figs/regions_peg_ep0.png   oracle regions and zoom crops, checked visually
 figs/success_rates.png     success per task and variant with Wilson CIs (make_fig.py)
-figs/visuals/              token-selection figures, token-distance plot, GIFs; videos/ = MP4 rollouts for slides
+figs/visuals/              token-selection figures, token-distance plot, GIFs; videos/ = MP4 rollouts for slides;
+                           mechanism/ = as-trained vs pre-grasp-aligned (oracle) videos (mechanism_video.py)
+figs/deck/                 deck assets (deck_assets.py), slides/ = slide images used in this README,
+                           gifs/ = compact mechanism GIFs (export_figs.sh)
 data/seeds/            exact episode definitions for train/val/test (reproduces the test scenes)
 data/packaged -> symlink to the 6.2 GB of packaged train/val demos
 code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our code)
@@ -125,6 +241,9 @@ code/                  runnable snapshot: upstream 3DDA modules + partzoom/ (our
 | `train_variant.sh`, `run_eval.sh`, `pipeline*.sh`, `gen_all.sh` | the exact commands that were run |
 | `tmux/r3_train.sh`, `tmux/r3_eval.sh`, `tmux/r3_final.sh` | round 3: lr-1e-5 training, 100-scene evals, offline evals + tables |
 | `tmux/r4_sym.sh`, `tmux/r4_train.sh`, `tmux/r4_eval.sh`, `tmux/r4_final.sh` | round 4: symmetry offline re-runs, c2f training (`--c2f 1 --new_param_lr 1e-4`), 100-scene evals (`--c2f_passes 2` / `1`), tables |
+| `comp_eval.py`, `grasp_trace.py`, `copy_test_offline.py` + `*_summary.py` | failure analysis, in-hand compensation, copying test (see RESULTS.md) |
+| `dart_gen.py`, `dart_selftest.py`, `tmux/dart.sh`, `tmux/dart2.sh` | DART pre-grasp alternatives, loader self-test, `dart_lr1e5` training and evaluation (`main_partzoom.py --dart_dir --dart_p`) |
+| `viz/mechanism_video.py`, `viz/deck_assets.py`, `viz/build_deck.py`, `viz/export_figs.sh` | mechanism videos, deck assets, the deck itself, README figures (deck built with python-pptx) |
 
 ## Rerunning
 
