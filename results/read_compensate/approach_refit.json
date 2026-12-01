@@ -1,0 +1,87 @@
+{
+ "refit": {
+  "holdout_per_shape": 50,
+  "objects": {
+   "cube": {
+    "period": 90.0,
+    "n_train_packaged": 23,
+    "n_train_new": 250,
+    "n_val_packaged": 6,
+    "n_val_new": 50,
+    "alpha": 100.0,
+    "packaged val": {
+     "current": {
+      "n": 6,
+      "mean": 3.269018681193979,
+      "median": 3.3637039542820943
+     },
+     "refit": {
+      "n": 6,
+      "mean": 2.620761617359335,
+      "median": 2.340267045187847
+     }
+    },
+    "new held-out": {
+     "current": {
+      "n": 50,
+      "mean": 3.0809824037026146,
+      "median": 2.263605264151657
+     },
+     "refit": {
+      "n": 50,
+      "mean": 2.250812485734616,
+      "median": 1.6499025816175248
+     },
+     "refit, packaged train only": {
+      "n": 50,
+      "mean": 3.0809823935858702,
+      "median": 2.263605257803988
+     }
+    }
+   },
+   "triangular_prism": {
+    "period": 60.0,
+    "n_train_packaged": 19,
+    "n_train_new": 250,
+    "n_val_packaged": 5,
+    "n_val_new": 50,
+    "alpha": 100.0,
+    "packaged val": {
+     "current": {
+      "n": 5,
+      "mean": 10.736510348645005,
+      "median": 10.930648301961433
+     },
+     "refit": {
+      "n": 5,
+      "mean": 9.746623993068608,
+      "median": 9.203278818751059
+     }
+    },
+    "new held-out": {
+     "current": {
+      "n": 50,
+      "mean": 16.850701128016066,
+      "median": 16.510861097803634
+     },
+     "refit": {
+      "n": 50,
+      "mean": 8.823715576857053,
+      "median": 6.752332821094434
+     },
+     "refit, packaged train only": {
+      "n": 50,
+      "mean": 16.85070112993181,
+      "median": 16.51086110422859
+     }
+    }
+   }
+  },
+  "gate": {
+   "rule": "prism refit mean |err| on the new held-out scenes < 8 deg and below the current head",
+   "prism_refit_mean": 8.823715576857053,
+   "prism_current_mean": 16.850701128016066,
+   "pass": false
+  }
+ }
+}

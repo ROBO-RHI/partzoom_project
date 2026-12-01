@@ -250,9 +250,62 @@ def kf0_fit(a):
     print("export", choice)
 
 
+def kf0_refit(a):
+    """Refit the cube and prism approach heads on the packaged train demos + new scenes (rc_newscenes.py), hold out
+    the last --holdout new scenes per shape as extra val. Compare with the current per-shape heads (--base_probe) on
+    the packaged val and on the held-out new scenes. Export --base_probe with the cube/prism heads replaced."""
+    t = TASKS[1]
+    D = np.load(a.features); meta = json.loads(Path(a.features).with_suffix(".meta.json").read_text())
+    base = dict(np.load(a.base_probe))
+    NX, NM = [], []
+    for f in a.newscenes:
+        NX.append(np.load(f)["box"]); NM += json.loads(Path(f).with_suffix(".meta.json").read_text())
+    NX = np.concatenate(NX)
+    J = {"holdout_per_shape": a.holdout, "objects": {}}
+    out = dict(base)
+
+    def head(prefix, X, P):
+        x = (X - base[f"{prefix}/mean"]) / base[f"{prefix}/scale"]
+        y = x @ base[f"{prefix}/coef"].T + base[f"{prefix}/intercept"]
+        return decode(y, np.full(len(X), P))
+
+    for o in ["cube", "triangular_prism"]:
+        P = period_deg(o)
+        old = [i for i, m in enumerate(meta) if m["task"] == t and m["object"] == o]
+        otr = [i for i in old if meta[i]["split"] == "train"]; ova = [i for i in old if meta[i]["split"] == "val"]
+        new = sorted([i for i, m in enumerate(NM) if m["object"] == o], key=lambda i: NM[i]["seed"])
+        ntr, nva = new[:-a.holdout], new[-a.holdout:]
+        th_o = np.array([m["theta"] for m in meta]); th_n = np.array([m["theta"] for m in NM])
+        Xtr = np.concatenate([D["box"][otr], NX[ntr]]); ytr = np.concatenate([th_o[otr], th_n[ntr]])
+        sc, r = fit(Xtr, ytr, np.full(len(ytr), P))
+        err = lambda pr, th: np.array([wrap(p_ - q, P) for p_, q in zip(pr, th)])  # noqa
+        res = {}
+        for name, X, th in [("packaged val", D["box"][ova], th_o[ova]), ("new held-out", NX[nva], th_n[nva])]:
+            res[name] = {"current": stats(err(head(f"{t}:{o}", X, P), th)),
+                         "refit": stats(err(predict(sc, r, X, np.full(len(X), P)), th))}
+        # data-size control: refit on the packaged train demos only, same code (should match the current head)
+        sc0, r0 = fit(D["box"][otr], th_o[otr], np.full(len(otr), P))
+        res["new held-out"]["refit, packaged train only"] = stats(err(predict(sc0, r0, NX[nva], np.full(len(nva), P)), th_n[nva]))
+        J["objects"][o] = {"period": P, "n_train_packaged": len(otr), "n_train_new": len(ntr), "n_val_packaged": len(ova),
+                           "n_val_new": len(nva), "alpha": float(r.alpha_), **res}
+        out.update(export_keys(f"{t}:{o}", sc, r, P, res["new held-out"]["refit"]["mean"]))
+        print(o, json.dumps(J["objects"][o]))
+    pr = J["objects"]["triangular_prism"]["new held-out"]
+    J["gate"] = {"rule": "prism refit mean |err| on the new held-out scenes < 8 deg and below the current head",
+                 "prism_refit_mean": pr["refit"]["mean"], "prism_current_mean": pr["current"]["mean"]}
+    J["gate"]["pass"] = bool(pr["refit"]["mean"] < 8.0 and pr["refit"]["mean"] < pr["current"]["mean"])
+    Path(a.out_dir).mkdir(parents=True, exist_ok=True)
+    np.savez(Path(a.out_dir, "approach_probe.npz"), **out)
+    Path(a.out_dir, "approach_refit.json").write_text(json.dumps(J, indent=1))
+    print("GATE", "YES" if J["gate"]["pass"] else "NO")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=["inhand-extract", "inhand-fit", "kf0-extract", "kf0-fit"])
+    p.add_argument("stage", choices=["inhand-extract", "inhand-fit", "kf0-extract", "kf0-fit", "kf0-refit"])
+    p.add_argument("--newscenes", nargs="+", default=[])
+    p.add_argument("--base_probe", default="eval_logs/partzoom/read_comp/probes/baseline_lr1e5/approach_probe.npz")
+    p.add_argument("--holdout", type=int, default=50)
     p.add_argument("--checkpoint")
     p.add_argument("--out")
     p.add_argument("--features")
@@ -262,7 +315,7 @@ def main():
     p.add_argument("--radius", type=float, default=0.12)
     a = p.parse_args()
     {"inhand-extract": inhand_extract, "inhand-fit": inhand_fit,
-     "kf0-extract": kf0_extract, "kf0-fit": kf0_fit}[a.stage](a)
+     "kf0-extract": kf0_extract, "kf0-fit": kf0_fit, "kf0-refit": kf0_refit}[a.stage](a)
 
 
 if __name__ == "__main__":
