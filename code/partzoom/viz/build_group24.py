@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
+from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
@@ -536,12 +536,19 @@ rect(s, 0.5, 3.6, 3.9, 1.2, LIGHT)
 text(s, 0.65, 3.65, 3.65, 1.1, [[("Short fine-tunes: ", {"bold": True}),
                                  ("DART 194 vs 194 of 300; de-copy, 2 seeds: −1 / −1.5 pts; copy slope still 0.98.", {})]],
      size=12, anchor=MSO_ANCHOR.MIDDLE)
+# true-scale x axis: one category per 1000 steps, blanks spanned (the checkpoints are not evenly spaced)
+vals = {0 if k == "0" else int(k[:-1]): v for k, v in dart}
 cd = CategoryChartData()
-cd.categories = [k for k, _ in dart]
-cd.add_series("Preference for copying", [v for _, v in dart])
+cd.categories = ["0"] + [f"{t}k" for t in range(1, 9)]
+cd.add_series("Preference for copying", [vals.get(t) for t in range(9)])
 ch = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(4.75), Inches(1.4), Inches(4.75), Inches(3.4), cd).chart
 style_chart(ch, legend=False, maxv=1.2, fmt="0.00", minv=min(0, min(v for _, v in dart)))
 ch.plots[0].data_labels.position = XL_LABEL_POSITION.ABOVE
+dba = ch._chartSpace.chart.find(qn("c:dispBlanksAs"))
+if dba is None:
+    dba = ch._chartSpace.chart.makeelement(qn("c:dispBlanksAs"), {})
+    ch._chartSpace.chart.find(qn("c:plotVisOnly")).addnext(dba)
+dba.set("val", "span")
 ser = ch.plots[0].series[0]
 ser.format.line.color.rgb = rgb(BLUE)
 ser.format.line.width = Pt(2.5)
@@ -549,10 +556,10 @@ ser.smooth = False
 ser.marker.format.fill.solid()
 ser.marker.format.fill.fore_color.rgb = rgb(BLUE)
 ser.marker.format.line.color.rgb = rgb(BLUE)
-text(s, 4.85, 1.05, 4.65, 0.35, "Loss(true grasp) − loss(copied grasp) on DART views, by training steps", size=12,
+text(s, 4.85, 1.05, 4.65, 0.35, "Loss(true grasp) − loss(copied grasp) on DART views, by training steps (thousands)", size=12,
      color=MUTED)
 caption(s, f"Positive = still prefers to copy. ~55% DART frames, lr 1e-5 (insert peg + sort shape); {last[0]} steps: "
-        f"{last[1]:.2f}, down from {dart[0][1]:.2f}, while demo-frame yaw error grows from 1° to 4–7°.")
+        f"{last[1]:.2f}, down from {dart[0][1]:.2f}, while demo-frame yaw error grows from 1° to 6–12° (8k).")
 
 # 19 ── summary
 s = new(5, "Summary & final report", "What we learned",

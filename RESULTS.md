@@ -139,13 +139,17 @@ A sixth run, `dpol_p1`, would have trained on views at the policy's **own** pred
 | `fit_x4_s2000` | 1.18 / 0.62 | 0.56 | 2% | 0.96 / 0.92 | 0.97 / 0.92 | 1.03 / 0.98 | 2.9° / 2.5° |
 | `fit_x4_s4000` | 1.06 / 0.73 | **0.33** | 8% | 0.92 / 0.91 | **0.82** / 0.90 | 0.97 / 0.88 | 5.2° / 4.0° |
 | `fit_rh` (1000 steps, rotation head ×10 lr) | 1.11 / 0.81 | 0.30 | 12% | 0.97 / 0.76 | 0.97 / 0.94 | 0.89 / 0.87 | 8.2° / 6.6° |
-| `fit_x4_s6000`, `fit_x4_s8000` | running at the time of writing (`tmux/fit_long2.sh`: does the preference flip around 6000 steps, as the trend suggests? Then closed loop at 8000 steps) | | | | | | |
+| `fit_x4_s6000` | 1.05 / 0.78 | 0.27 | 3% | – ³ | – ³ | 0.99 / 0.70 | 7.3° / 4.3° ³ |
+| `fit_x4_s8000` | 1.00 / 0.77 | **0.23** | 10% | 0.58 / 0.70 | **0.58** / 0.80 | 1.18 / 0.75 | **12.2° / 5.9°** |
 
 ² Full probe from D.3 (all 400 + 306 `dart` training views, 2 seeds), not the `dart8` subset.
 
+³ At 6000 steps only the held-out probe was run (`tmux/fit_long2.sh` runs the training-view probe at 8000 steps); the demo-frame error is therefore on the held-out demo frames, which give 6.1° / 3.4° at 4000 steps and 10.2° / 5.3° at 8000.
+
 **Reading.**
 - **The fine-tunes barely learn the DART views.** The baseline's loss is 3.6× lower with the copied target than with the true one, on every view. Raising the DART share from ~7% to ~13% (`dart8_p1`) moves almost nothing. At ~55% the preference for copying shrinks steadily but slowly: 0.73, 0.56 and 0.33 at 1000, 2000 and 4000 steps (0.28, 0.17 and 0.12 loss units per 1000 steps). Even at 4000 steps, only 8% of the training views prefer the true grasp, and on large rotations the predicted grasp still keeps 82% (peg) and 90% (sort) of the rotation on the very views it is trained on.
-- **What is learned does not clearly transfer to held-out views.** Follow on held-out views stays at 0.88–1.03 (at most 40 views per task, of which only 18 and 10 have |δ| ≥ 15°).
+- **Continued to 8000 steps, the preference keeps shrinking but does not flip:** 0.27 at 6000 and 0.23 at 8000 steps (0.03 and 0.02 per 1000 steps, slowing further). At 8000 steps the training views finally move: follow on large rotations is 0.58 on peg (46% of views below 0.5) and 0.80 on sort. But the rotation on ordinary demo frames becomes much worse (12.2° on peg, 5.9° on sort, from 0.9° / 0.8° before DART), so much of that drop is noise, not a learned correction.
+- **What is learned does not clearly transfer to held-out views.** Follow on held-out views stays at 0.88–1.03 up to 4000 steps (at most 40 views per task, of which only 18 and 10 have |δ| ≥ 15°). At 8000 steps it is 1.18 on peg and 0.75 on sort.
 - **Learning the views costs rotation accuracy.** The yaw error on the unrotated demo frames, which every model gets right to within 1° before DART, grows with the DART training: 1.5–1.9° at 1000 steps, 4–5° at 4000. Part of the drop in follow is this noise: the follow IQR widens in both directions (0.49–1.48 on peg at 4000 steps).
 - **A faster rotation head is not the answer.** With lr 1e-4 on the rotation head, the preference gap falls fastest (0.30 after 1000 steps), and follow on sort-shape training views drops to 0.76. But the predictions become noisy rather than correct: follow on large rotations barely moves (0.97 / 0.94), the IQR spans 0.23–1.47, and the demo-frame yaw error rises to 7–8°.
 - **Closed loop, `dart8_p1`** (100 scenes per task, vs `baseline_lr1e5`): insert peg 49 vs 59 (−10; 10 wins, 20 losses; McNemar p = 0.099), sort shape 44 vs 38 (+6; 13/7; p = 0.26). The insert-peg copying-test slopes are unchanged (+10°: 1.00 vs 1.00; −10°: 1.00 vs 1.03), as is the closed-loop grasp yaw error on insert peg (median 6.7° vs 5.8°, paired Wilcoxon p = 0.67). Slide block 95 vs 97 (p = 0.69); pooled 188 vs 194 of 300 (−2.0; 25 wins, 31 losses; p = 0.50). The sort-shape slopes are also unchanged (+10°: 0.98 vs 0.91; −10°: 1.00 vs 0.99).

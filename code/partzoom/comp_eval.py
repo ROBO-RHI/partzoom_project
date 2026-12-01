@@ -83,11 +83,20 @@ def main():
     p.add_argument("--max_steps", type=int, default=12)
     p.add_argument("--max_tries", type=int, default=2)
     p.add_argument("--pre_delta", default="", help="degrees, or 'align' (privileged); empty = off")
+    # model variant (defaults = the FPS baseline, as before): part-aware sampling / zoom read the oracle part
+    # regions from the live simulator exactly as eval_rollouts.py does; c2f needs no regions
+    p.add_argument("--token_mode", default="fps")
+    p.add_argument("--zoom", type=int, default=0)
+    p.add_argument("--region_source", default="none", choices=["none", "part", "object"])
+    p.add_argument("--c2f", type=int, default=0)
+    p.add_argument("--c2f_half", type=float, default=0.06)
+    p.add_argument("--c2f_passes", type=int, default=2)
     a = p.parse_args()
     ref_all = json.load(open(a.ref))
     bounds = get_gripper_loc_bounds("tasks/18_peract_tasks_location_bounds.json", buffer=0.04, task=None)
-    model = build_model(argparse.Namespace(checkpoint=a.checkpoint, token_mode="fps", zoom=0, zoom_tokens=256,
-                                           rel_cap=0.5, crop_size=128, crop_margin=0.25), bounds)
+    model = build_model(argparse.Namespace(checkpoint=a.checkpoint, token_mode=a.token_mode, zoom=a.zoom,
+                                           zoom_tokens=256, rel_cap=0.5, crop_size=128, crop_margin=0.25,
+                                           c2f=a.c2f, c2f_half=a.c2f_half, c2f_passes=a.c2f_passes), bounds)
     instructions = pickle.load(open("instructions/peract/instructions.pkl", "rb"))
     env = Environment(action_mode=MoveArmThenGripper(EndEffectorPoseViaPlanning(collision_checking=False),
                                                      Discrete()),
@@ -126,8 +135,12 @@ def main():
             hist = torch.stack(grippers[-3:])[None]
             hist = F.pad(hist, (0, 0, 3 - hist.shape[1], 0), mode='replicate')
             with torch.no_grad():
+                kw = {}
+                if a.region_source != "none":
+                    key = "object_regions" if a.region_source == "object" else "part_regions"
+                    kw["regions"] = torch.from_numpy(obs.misc[key])[None].cuda()
                 traj = model(torch.zeros(1, 1, 8).cuda(), torch.zeros(1, 1, dtype=torch.bool).cuda(),
-                             rgb.cuda(), pcd.cuda(), instr, hist[..., :7].cuda(), run_inference=True)
+                             rgb.cuda(), pcd.cuda(), instr, hist[..., :7].cuda(), run_inference=True, **kw)
             action = traj[-1].cpu().numpy(); action[:, -1] = action[:, -1].round()
             new_open = int(action[-1, -1])
             grasp, release = prev_open == 1 and new_open == 0, prev_open == 0 and new_open == 1

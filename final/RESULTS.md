@@ -125,10 +125,13 @@ We render the arm at the demo pre-grasp rotated by 3–25° and train with the d
 | 2000 steps | 0.56 | 2.7° |
 | 4000 steps | 0.33 | 4.6° |
 | 6000 steps | 0.27 | 5.8° ¹ |
+| 8000 steps | 0.23 | 9.0° |
 
 The copying prior moves, but slowly, and crowding out the regular demos costs rotation accuracy. A 10× learning rate on the rotation head only makes rotation noisy (7–8° on demo frames). Averaging diffusion samples does not help either: the pre-grasp error is a consistent per-scene bias. (Demo-frame errors are the mean of the two tasks; per-task values are in the full write-up, D.4.)
 
-¹ Measured on held-out demo frames (the 6000-step training-view probe runs with the 8000-step checkpoint); the same held-out frames give 4.7° at 4000 steps.
+¹ Measured on held-out demo frames (the training-view probe was only run at 8000 steps); the same held-out frames give 4.7° at 4000 steps and 7.8° at 8000.
+
+At 8000 steps the preference has still not flipped (0.23, and slowing), and the rotation on ordinary demo frames is 9° off: overwriting the copying this way costs more rotation accuracy than it removes.
 
 **A second de-copy attempt [yaw-diag]** (re-rendered wrong-yaw hovers for insert peg, p = 0.25, 2 training seeds) gives the same answer: copy slope 0.98 on val and 1.00 on its own training hovers, closed loop −1.0 (insert) and −1.5 (sort) points vs the baseline.
 
@@ -191,4 +194,4 @@ It supports the premise of PartZoom: zooming on the region that matters buys pre
 5. **Next (final report):**
    - build the yaw readout into the policy (an approach-yaw head trained on the first observation);
    - sort shape: symmetry-aware grasp labels and a grip-compensating release;
-   - the DART run to 8000 steps with closed loop.
+   - closed loop for the 8000-step DART run.

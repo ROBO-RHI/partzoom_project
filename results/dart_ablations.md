@@ -1,6 +1,6 @@
 # DART ablations (RESULTS.md, DART fine-tune, D.4): raw script outputs
 
-Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) was still running when this was written.
+Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) is in the last section; its closed-loop eval at 8000 steps was still running when this was written.
 
 ## 1. Loss check (`python partzoom/dart_losscheck.py CKPT data/partzoom/dart8 10`)
 
@@ -100,3 +100,23 @@ Offline pose dumps (results/offline_sym), 2 seeds per held-out demo; median abs.
 | `baseline_lr1e5` | place_shape_in_shape_sorter | 17 | 10.9 | 11.3 | 4.1 |
 | `dart_lr1e5` | insert_onto_square_peg | 20 | 8.3 | 6.9 | 6.2 |
 | `dart_lr1e5` | place_shape_in_shape_sorter | 17 | 11.6 | 10.6 | 7.6 |
+
+## Continuation to 6000 and 8000 steps (`tmux/fit_long2.sh`)
+
+Loss check (`results/losscheck/losscheck_fit_x4_s{6000,8000}.log`):
+
+```
+train_logs/partzoom/fit_x4_s6000/last.pth: n=60 mean loss true-label 1.0531  copy-label 0.7805  share of views where true < copy: 3%
+train_logs/partzoom/fit_x4_s8000/last.pth: n=60 mean loss true-label 1.0005  copy-label 0.7730  share of views where true < copy: 10%
+```
+
+Probe (`probe_quick.py`, `results/dart_probe/quick/`):
+
+| probe file | task | n views | follow median [IQR] | share follow < 0.5 | demo-frame abs. yaw error, median (°) | follow, \|δ\| ≥ 15°: n, median [IQR] | share < 0.5, \|δ\| ≥ 15° |
+|---|---|---|---|---|---|---|---|
+| quick/fit_x4_s6000_val.json | insert_onto_square_peg | 40 | 0.99 [0.38, 1.90] | 28% | 7.32 | 18, 1.05 [0.80, 1.55] | 17% |
+| quick/fit_x4_s6000_val.json | place_shape_in_shape_sorter | 34 | 0.70 [0.38, 1.22] | 35% | 4.33 | 10, 0.63 [0.49, 0.87] | 40% |
+| quick/fit_x4_s8000_train.json | insert_onto_square_peg | 160 | 0.58 [-0.18, 1.37] | 45% | 12.16 | 76, 0.58 [-0.07, 1.01] | 46% |
+| quick/fit_x4_s8000_train.json | place_shape_in_shape_sorter | 158 | 0.70 [-0.25, 0.96] | 41% | 5.87 | 51, 0.80 [0.58, 0.95] | 20% |
+| quick/fit_x4_s8000_val.json | insert_onto_square_peg | 40 | 1.18 [0.37, 1.89] | 32% | 10.22 | 18, 1.18 [0.52, 1.53] | 22% |
+| quick/fit_x4_s8000_val.json | place_shape_in_shape_sorter | 34 | 0.75 [0.14, 1.31] | 41% | 5.33 | 10, 0.72 [0.45, 0.89] | 40% |
