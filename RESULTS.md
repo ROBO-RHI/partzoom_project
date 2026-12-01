@@ -513,6 +513,9 @@ In-hand probe, val mean |error|: ring 0.9° (predict-nominal 13.9°), cube 11.7�
 Prism: |offset| <= 25 3.6°; |offset| > 25 6.3°.
 
 Step 6 (on `baseline_canon`): gate not passed; not run.
+<!-- RCREP:BEGIN -->
+**Sort replication of (f)** (`results/read_compensate/replication.md`): two same-session pairs on test 0–99. Session 4: control 38 vs (f) 53 (p = 0.003); session 5: control 45 vs (f) 49 (p = 0.503). Pooled: 83/200 vs 102/200, 31/12, McNemar p = 0.0054; scene-level sign test 22/9, p = 0.029. Cube pooled 10 vs 21 (p = 0.0034); prism 2 vs 11 (p = 0.0039).
+<!-- RCREP:END -->
 <!-- RC:END -->
 
 ## 1. Protocol

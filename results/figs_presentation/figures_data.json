@@ -1,0 +1,62 @@
+{
+ "main": {
+  "Insert peg": {
+   "control": [
+    63,
+    100
+   ],
+   "ours": [
+    79,
+    100
+   ],
+   "oracle": [
+    75,
+    100
+   ],
+   "p_ours_vs_control": 0.005222879350185395,
+   "p_oracle_vs_its_control": 0.05761267291381955
+  },
+  "Sort shape": {
+   "control": [
+    83,
+    200
+   ],
+   "ours": [
+    102,
+    200
+   ],
+   "oracle": [
+    54,
+    100
+   ],
+   "p_ours_vs_control": 0.005401572654591291,
+   "p_oracle_vs_its_control": 0.0191572904586792
+  }
+ },
+ "robust": {
+  "True object box": [
+   78,
+   100
+  ],
+  "Box shifted \u03c3 = 1 cm": [
+   80,
+   100
+  ],
+  "Box shifted \u03c3 = 2 cm": [
+   78,
+   100
+  ],
+  "No box: tokens near predicted approach": [
+   76,
+   100
+  ],
+  "No box: all tokens": [
+   54,
+   100
+  ],
+  "control": [
+   56,
+   100
+  ]
+ }
+}

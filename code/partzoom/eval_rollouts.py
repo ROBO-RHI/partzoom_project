@@ -129,6 +129,14 @@ def main():
                         "(rc_comp.contact_search); needs --release_comp or --release_log")
     p.add_argument("--release_log", type=int, default=0,
                    help="log in-hand yaw and the release-time object yaw error without compensating (controls)")
+    p.add_argument("--frames_dir", default=None,
+                   help="presentation renders: save a front-camera PNG every --frame_every physics steps to "
+                        "<frames_dir>/<task>_ep<ep>/ (plus keyframes.json: frame index at each policy step)")
+    p.add_argument("--frame_every", type=int, default=2)
+    p.add_argument("--frame_lookat", type=float, nargs=6, default=None,
+                   help="recording camera eye xyz then target xyz (world, m); default: the cam_front pose")
+    p.add_argument("--frame_fov", type=float, default=55)
+    p.add_argument("--frame_res", type=int, nargs=2, default=[640, 480])
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
     a = p.parse_args()
@@ -169,6 +177,38 @@ def main():
     env.launch()
     cur = {"task": None, "var": 0}
     install_region_hook(env, lambda: cur["task"], lambda: cur["var"])
+    rec_cam = None
+    if a.frames_dir:
+        from PIL import Image
+        from pyrep.objects.vision_sensor import VisionSensor
+        src = VisionSensor("cam_front")
+        rec_cam = VisionSensor.create(list(a.frame_res), view_angle=a.frame_fov, near_clipping_plane=0.01,
+                                      far_clipping_plane=10.0)
+        if a.frame_lookat:
+            from scipy.spatial.transform import Rotation
+            eye, tgt = np.array(a.frame_lookat[:3]), np.array(a.frame_lookat[3:])
+            z = (tgt - eye) / np.linalg.norm(tgt - eye)            # sensor looks along +z
+            x = np.cross([0, 0, 1.0], z); x /= np.linalg.norm(x)
+            y = np.cross(z, x)
+            rec_cam.set_pose(np.concatenate([eye, Rotation.from_matrix(np.stack([x, y, z], 1)).as_quat()]))
+        else:
+            rec_cam.set_pose(src.get_pose())
+        rec_cam.set_explicit_handling(1)
+        frec = {"dir": None, "n": 0, "k": 0}
+        _step = env._pyrep.step
+
+        def grab():
+            rec_cam.handle_explicitly()
+            img = (np.clip(rec_cam.capture_rgb(), 0, 1) * 255).astype(np.uint8)
+            Image.fromarray(img).save(frec["dir"] / f"f{frec['n']:05d}.png"); frec["n"] += 1
+
+        def step_and_grab():
+            _step()
+            if frec["dir"] is not None:
+                frec["k"] += 1
+                if frec["k"] % a.frame_every == 0:
+                    grab()
+        env._pyrep.step = step_and_grab
 
     out_path = Path(a.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -202,6 +242,10 @@ def main():
                 if target_and_ref(task_str, var) is not None:
                     tracker = GraspTracker(env, task_str, var)
             instr = random.choice(list(instructions[task_str][var]))[None].cuda()
+            if rec_cam is not None:
+                frec.update(dir=Path(a.frames_dir) / f"{task_str}_ep{ep}", n=0, k=0, keys=[])
+                frec["dir"].mkdir(parents=True, exist_ok=True)
+                grab()
             move = Mover(task, max_tries=a.max_tries)
             grippers = []
             reward, success, fail_type = 0.0, False, "timeout"
@@ -280,6 +324,8 @@ def main():
                 if comp is not None:
                     comp.observe(step_id, obs, model, rgb, pcd, instr)
                 steps = step_id + 1
+                if rec_cam is not None:
+                    frec["keys"].append(frec["n"])
                 try:
                     for act in action:
                         prev_open = float(obs.gripper_open)
@@ -342,6 +388,12 @@ def main():
                 g = rec["grasp"] and rec["grasp"]["first_target_grasp"]
                 if g and "yaw_err_deg" in g:
                     yaw_msg = f" yaw_err={g['yaw_err_deg']:+.1f}"
+            if rec_cam is not None:
+                grab()
+                (frec["dir"] / "keyframes.json").write_text(json.dumps(
+                    {"keyframe_frames": frec["keys"], "n_frames": frec["n"], "success": success,
+                     "fail_type": fail_type}))
+                frec["dir"] = None
             with open(out_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
             done[(task_str, ep)] = rec
