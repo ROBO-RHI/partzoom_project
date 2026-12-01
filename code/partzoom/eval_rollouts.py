@@ -119,6 +119,14 @@ def main():
                         "object centre nearest the gripper's current yaw. 1 = e from the in-hand probe "
                         "(--inhand_params, tokens within its radius of the tip); 2 = e from the simulator (oracle)")
     p.add_argument("--inhand_params", default=None, help="rc_probe.py inhand-fit export")
+    p.add_argument("--approach_objects", nargs="*", default=None,
+                   help="shape-aware: correct the approach yaw (modes 2/3) only when grasping these objects (default all)")
+    p.add_argument("--comp_objects", nargs="*", default=None,
+                   help="shape-aware: compensate the release (--release_comp) only for these objects (default all); "
+                        "others are logged as with --release_log")
+    p.add_argument("--search_objects", nargs="*", default=None,
+                   help="variant (e): contact search before opening at the release, for these objects "
+                        "(rc_comp.contact_search); needs --release_comp or --release_log")
     p.add_argument("--release_log", type=int, default=0,
                    help="log in-hand yaw and the release-time object yaw error without compensating (controls)")
     p.add_argument("--instructions",
@@ -199,7 +207,9 @@ def main():
             reward, success, fail_type = 0.0, False, "timeout"
             steps, infer_times, stats_log, pred_log, oracle_log = 0, [], [], [], []
             probe_info = None
-            comp = rc_comp.Compensator(env, tracker, task_str, a.release_comp, inhand_params) \
+            comp_mode = a.release_comp if (tracker is None or a.comp_objects is None
+                                           or tracker.obj_name in a.comp_objects) else 0
+            comp = rc_comp.Compensator(env, tracker, task_str, comp_mode, inhand_params) \
                 if (a.release_comp or a.release_log) and tracker is not None else None
             if probe_params is not None and tracker is not None and tracker.period is not None:
                 # probe-guided approach: object yaw from the first observation, once per episode
@@ -277,6 +287,8 @@ def main():
                             # 1: closing keypose; 2: open keyposes before the target is first held
                             hit = (act[7] < 0.5) if a.oracle_grasp_yaw == 1 else \
                                 (act[7] > 0.5 and not tracker.target_held_before())
+                            if hit and a.approach_objects is not None and tracker.obj_name not in a.approach_objects:
+                                hit = False   # shape-aware: no approach correction for this object
                             if hit:
                                 if a.oracle_grasp_yaw == 3 and probe_info is not None \
                                         and "theta_probe" not in probe_info:  # radius pooling
@@ -293,6 +305,10 @@ def main():
                                                        "executed": [float(v) for v in act]})
                         if comp is not None:
                             comp.before_act(step_id, act, obs, prev_open)
+                            if (a.search_objects and tracker.obj_name in a.search_objects and comp.active
+                                    and prev_open < 0.5 and act[7] > 0.5 and not comp.searches):
+                                comp.searches.append(dict(step=step_id, **rc_comp.contact_search(
+                                    env, task, tracker.obj_name, act, sim_obj=tracker.obj)))
                         if tracker is not None:
                             tracker.before_step()
                         obs, reward, terminate, _ = move(act)
