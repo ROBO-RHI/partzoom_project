@@ -23,6 +23,7 @@ from PIL import Image
 H = Path.home()
 F = H / "harsh/partzoom_project/figs"
 SA = H / "harsh/SAM2Act/assets"
+V = F / "visuals"
 LG = H / "3d_diffuser_actor/logs_partzoom"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else H / "harsh/partzoom_project/final/Group24_PartZoom.pptx"
 
@@ -30,7 +31,7 @@ FONT = "Arial"
 TXT, MUTED, LIGHT, PILL = "202124", "5F6368", "F1F3F4", "DADCE0"
 BLUE, BLUE2, BLUE3, GREY, DGREY = "1A73E8", "669DF6", "AECBFA", "9AA0A6", "5F6368"
 AMBER, RED, GREEN, TEAL = "E37400", "D93025", "1E8E3E", "12A4B8"
-SECTIONS = ["BACKGROUND", "IDEA", "RESULTS", "DIAGNOSIS", "SUMMARY"]
+SECTIONS = ["BACKGROUND", "IDEA", "RESULTS", "DIAGNOSIS", "FIX", "SUMMARY"]
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(10), Inches(5.625)
@@ -120,7 +121,7 @@ def new(section=None, kicker=None, title=None, notes=None):
     if section is not None:
         for i in range(len(SECTIONS)):
             rect(s, 0.5 + i * 0.36, 0.36, 0.3, 0.075, BLUE if i == section else PILL, radius=0.035)
-        text(s, 2.4, 0.29, 7.1, 0.22, (kicker or SECTIONS[section]).upper(), size=10, bold=True, color=BLUE, spacing=150)
+        text(s, 2.75, 0.29, 6.75, 0.22, (kicker or SECTIONS[section]).upper(), size=10, bold=True, color=BLUE, spacing=150)
         text(s, 0.5, 0.56, 9.0, 0.5, title, size=24, bold=True, color=TXT, name="Title")
         text(s, 9.0, 5.25, 0.5, 0.2, str(N[0]), size=9, color=MUTED, align=PP_ALIGN.RIGHT)
     if notes:
@@ -290,13 +291,27 @@ text(s, 0.5, 4.1, 7.3, 0.6, "Zooming in on the region that matters buys precisio
 caption(s, "Team re-implementation (github.com/ROBO-RHI/SAM2Act) with the official checkpoints; offline, RLBench "
         "open_drawer (3 episodes, 9 keyframes) and MemoryBench reopen_drawer (8 episodes). Green = truth, × = prediction.")
 
-# 6 ── idea
+def arrow(s, x, y, w=0.32, h=0.26, color=GREY):
+    sh = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = rgb(color)
+    sh.line.fill.background()
+    sh.shadow.inherit = False
+
+
+def box(s, x, y, w, h, title, body, fill=LIGHT, tcolor=TXT, size=12):
+    rect(s, x, y, w, h, fill)
+    text(s, x + 0.14, y + 0.1, w - 0.28, h - 0.2, [[(title, {"bold": True, "color": tcolor, "size": size + 1})],
+                                                   [(body, {"size": size})]], para_after=2, anchor=MSO_ANCHOR.MIDDLE)
+
+
+# 6 ── idea (animated: token focus keyframe by keyframe)
 s = new(1, "Our idea", "Spend the token budget on the part that matters",
         notes="Three variants. Part-aware sampling fills up to half of the 819 tokens from the part regions first. Part "
               "zoom re-encodes high-resolution crops around each part into 256 fine tokens. Coarse-to-fine needs no "
-              "oracle: it crops around the gripper and the model's own first prediction. Together they move half of the "
-              "budget onto the parts.")
-img(s, F / "deck/poster_token_focus.png", 0.45, 1.15, 3.6, 3.85)
+              "oracle: it crops around the gripper and the model's own first prediction. The animation steps through one "
+              "insert-peg episode: the baseline's tokens are spread over the whole scene, ours sit on the ring and spoke.")
+img(s, V / "token_focus_insert_onto_square_peg.gif", 0.45, 1.1, 3.6, 3.9)
 steps = [("1", "Part-aware sampling", "Fill up to half of the 819 tokens from the part regions first; FPS for the rest."),
          ("2", "Part zoom", "Re-encode 128 × 128 RGB-D crops around each part into 256 fine tokens, in the same 3D frame."),
          ("3", "Coarse-to-fine, no oracle", "Crop around the gripper and the model's own first-pass target; read through "
@@ -309,10 +324,23 @@ for i, (n, t, d) in enumerate(steps):
 rect(s, 4.35, 4.15, 5.15, 0.75, "E8F0FE")
 text(s, 4.55, 4.2, 4.85, 0.65, [[("11% → 51%", {"bold": True, "color": BLUE, "size": 20}),
                                  ("   of the 819 tokens on the parts", {"size": 13})]], anchor=MSO_ANCHOR.MIDDLE)
-caption(s, "Part regions (1, 2) come from the simulator: oracle, privileged information. Variant 3 uses none. "
-        "Left: tokens kept by FPS (11% on the parts) vs ours (48%).")
+caption(s, "Animation: one held-out insert-peg episode, keyframe by keyframe (cyan = part regions; dots = tokens kept). "
+        "11% → 51% is over 260 keyframes. Part regions (1, 2) are oracle, privileged inputs; variant 3 uses none.")
 
-# 7 ── offline precision
+# 7 ── in action (animated closed-loop rollout)
+s = new(1, "In action", "Same scene, same seed: what each policy attends to",
+        notes="Here are both policies on the same held-out sort-shape scene with the same seed. The small insets show the "
+              "tokens each one used at its latest decision: ours concentrates them on the shape and the hole. This is one "
+              "illustrative scene, not a success-rate claim; the numbers come next. The cost is small: 8% more time per "
+              "step, no extra GPU memory.")
+img(s, V / "rollout_place_shape_in_shape_sorter_ep27_fail_ok.gif", 0.5, 1.12, 9.0, 3.05)
+stat(s, 0.5, 4.2, 2.9, "819", "tokens for both: same budget, same recipe", big_size=24, color=TXT)
+stat(s, 3.55, 4.2, 2.9, "+8%", "time per step (1.86 → 2.01 s on a T4)", big_size=24)
+stat(s, 6.6, 4.2, 2.9, "Same", "peak GPU memory", big_size=24, color=TXT)
+caption(s, "Insets: front and wrist camera, heat = token density, white ring = predicted next keypose. One illustrative "
+        "held-out scene (lr 1e-5 pair); part regions are oracle inputs.", y=5.25)
+
+# 8 ── offline precision
 s = new(2, "Results · precision", "Zoom cuts the insertion error by more than half",
         notes="Offline, on held-out demos, part focus plus zoom cuts the insert-peg position error at the insertion "
               "keyframes from 0.63 to 0.23 cm. The same gain appears at every learning rate we trained with.")
@@ -325,24 +353,25 @@ stat(s, 6.7, 1.3, 2.8, "−63%", "position error, 0.63 → 0.23 cm (matched lr 1
 stat(s, 6.7, 2.75, 2.8, "3 / 3", "learning rates with the same gain", big_size=28)
 stat(s, 6.7, 3.85, 2.8, "−0.23 cm", "pooled over 3 tasks [95% CI −0.60, −0.01]", big_size=22, color=TXT)
 caption(s, "Offline, 20 held-out demos per task × 2 seeds; each bar pair = same data, recipe and 819-token budget. "
-        "Insertion keyframes = second half of each episode.")
+        "Rotation is not improved (2–5° for every model).")
 
-# 8 ── closed loop vs matched baseline
-s = new(2, "Results · closed loop", "Part focus beats its matched baseline",
+# 9 ── closed loop vs matched baseline (lr 1e-4)
+s = new(2, "Results · closed loop", "At lr 1e-4, part focus beats its matched baseline",
         notes="In simulation, against the baseline trained with exactly the same data and recipe, all three variants are "
               "ahead: part sampling by 12 points on insert peg and 5 points pooled. With 50 scenes per task these gains "
-              "are not yet statistically significant.")
+              "are not significant, and this recipe costs the baseline 14 points against the released checkpoint, so the "
+              "next slides retest with a gentler fine-tune.")
 bars(s, 0.4, 1.1, 6.2, 3.85, ["Insert peg", "Sort shape", "Pooled (3 tasks)"],
      [("FPS baseline", (26, 34, 51), GREY), ("Part sampling", (38, 42, 57), BLUE3), ("Part zoom", (34, 34, 55), BLUE2),
       ("Part sampling + zoom", (36, 38, 57), BLUE)], maxv=70, gap=55)
 text(s, 0.5, 1.05, 6.0, 0.3, "Success rate (%), 50 test scenes per task", size=12, color=MUTED)
 stat(s, 7.0, 1.3, 2.5, "+12 pts", "insert peg, part sampling vs its baseline", big_size=34)
 stat(s, 7.0, 2.6, 2.5, "+5.3 pts", "pooled, part sampling and part + zoom", big_size=34)
-text(s, 7.0, 3.95, 2.5, 0.8, "Same data, recipe (lr 1e-4) and token budget; only the token choice differs.", size=12,
-     color=MUTED)
-caption(s, "Paired exact McNemar on the same scenes: p = 0.21–0.50, not yet significant at 50 scenes per task.")
+text(s, 7.0, 3.85, 2.5, 0.9, "Same data, recipe and token budget; only the token choice differs. But lr 1e-4 costs the "
+     "baseline 14 pts vs released.", size=11, color=MUTED)
+caption(s, "Paired exact McNemar on the same scenes: p = 0.21–0.50, not significant at 50 scenes per task.")
 
-# 9 ── where to zoom
+# 10 ── where to zoom
 s = new(2, "Ablation", "Where you zoom matters",
         notes="Is it the zoom or where it looks? With the same budget, crops and recipe, zooming on random regions is "
               "the worst model we trained, offline and in closed loop. Zooming on the task-relevant area is clearly "
@@ -354,31 +383,35 @@ bars(s, 5.1, 1.3, 4.4, 3.1, ["Random region", "Part", "Whole object"], [("err", 
      maxv=0.85, legend=False, gap=60, point_colors=[GREY, BLUE, BLUE2])
 text(s, 5.2, 1.05, 4.3, 0.3, "Position error at insertion keyframes (cm)", size=12, color=MUTED)
 rect(s, 0.5, 4.55, 9.0, 0.5, "E8F0FE")
-text(s, 0.7, 4.58, 8.7, 0.44, [[("Part vs random zoom: ", {"bold": True, "color": BLUE}),
-                                ("+6 pts success, −0.31 cm error (95% CI −0.57, −0.10). Object ≈ part.", {})]], size=13,
-     anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.7, 4.58, 8.7, 0.44, [[("vs random zoom: ", {"bold": True, "color": BLUE}),
+                                ("object +9.3 pts (p = 0.029); part +6 pts, −0.31 cm [−0.57, −0.10]. Object ≈ part.", {})]],
+     size=13, anchor=MSO_ANCHOR.MIDDLE)
 caption(s, "All three zoom only (563 FPS + 256 fine tokens), same 8 crops of 128 × 128 and lr 1e-4; only crop placement "
         "differs. 50 scenes per task.", y=5.12)
 
-# 10 ── 100 scenes, stronger baselines
-s = new(2, "Results · 100 scenes", "With a gentler fine-tune, the gains split by task",
-        notes="Lowering the learning rate made every model stronger, so we re-ran on 100 scenes per task. Part focus "
-              "plus zoom gains 7 points on sort shape but loses 17 on insert peg, even though its insert-peg error is "
-              "half the baseline's. Pooled, everything is within 2 points of the released checkpoint. So better aim does "
-              "not turn into success. Why?")
+# 11 ── 100 scenes, gentler fine-tune: within noise
+s = new(2, "Results · 100 scenes", "With a gentle fine-tune, the gap is within noise",
+        notes="With a ten times lower learning rate the baseline no longer regresses, and the gap disappears. On 100 "
+              "scenes per task part plus zoom is 3 points behind its baseline pooled, not significant. The insert-peg "
+              "drop of 17 looked real, but a re-run of the same two checkpoints gave minus 6: the same checkpoint on the "
+              "same scenes agrees on only 73 to 91 percent of episodes. Two more zoom variants and a second training seed "
+              "all land within 7 points. So better aim does not turn into success. Why?")
 bars(s, 0.4, 1.1, 6.0, 3.85, ["Insert peg", "Sort shape"],
      [("Released 3DDA", (51, 40), DGREY), ("FPS baseline (lr 1e-5)", (59, 38), GREY),
       ("Ours: part + zoom (lr 1e-5)", (42, 45), BLUE), ("Ours: coarse-to-fine, no oracle", (57, 41), TEAL)],
      maxv=75, gap=60)
 text(s, 0.5, 1.05, 5.9, 0.3, "Success rate (%), 100 test scenes per task", size=12, color=MUTED)
-stat(s, 6.8, 1.3, 2.7, "+7 pts", "sort shape, part + zoom vs its baseline (p = 0.21)", big_size=32)
-stat(s, 6.8, 2.55, 2.7, "−17 pts", "insert peg, despite half the position error", big_size=32, color=RED)
-rect(s, 6.8, 3.8, 2.7, 0.95, LIGHT)
-text(s, 6.95, 3.85, 2.45, 0.85, "Better aim does not become success. Why do episodes fail?", size=13, bold=True,
+stat(s, 6.8, 1.2, 2.7, "−3 pts", "pooled, part + zoom vs its baseline (p = 0.33); c2f ties (194 vs 194)", big_size=30,
+     color=TXT)
+stat(s, 6.8, 2.45, 2.7, "73–91%", "agreement when the same checkpoint is re-run: insert −17 → −6 (p = 0.41)",
+     big_size=30, color=AMBER)
+rect(s, 6.8, 3.85, 2.7, 0.9, LIGHT)
+text(s, 6.95, 3.9, 2.45, 0.8, "Better aim does not become success. Why do episodes fail?", size=13, bold=True,
      anchor=MSO_ANCHOR.MIDDLE)
-caption(s, "Pooled over 3 tasks every model is within 2 points of the released 63% (189/300). Paired exact McNemar.")
+caption(s, "Also within ±7 pts (n.s.): zoom → cross-attention, grasp-phase zoom, and a 2nd baseline training seed. "
+        "Pooled, every model is within 2 pts of the released 63%. Paired exact McNemar.")
 
-# 11 ── failures are jams
+# 12 ── failures are jams
 s = new(3, "Diagnosis", "Failures are jams, not misses",
         notes="We replayed every failure. The policy aims as well in failures as in successes, about 2 mm. What differs "
               "is how the ring sits in the gripper: rotated by 13 degrees in failures against 4 in successes, so it "
@@ -394,52 +427,115 @@ stat(s, 6.85, 3.45, 2.65, "42 / 44", "insert-peg failures stall on the spoke", b
 caption(s, "Simulator replays of baseline_lr1e5 failures, 100 scenes per task (in-hand yaw p = 2×10⁻⁶). Right image: "
         "same scene with the pre-grasp aligned (privileged), for comparison.", y=4.6)
 
-# 12 ── root cause: copied yaw
-s = new(3, "Root cause", "The grasp copies the pre-grasp yaw",
-        notes="Where does the rotation come from? The policy picks the gripper's yaw at the pre-grasp, from the far "
-              "view, about 7 degrees off. Then the grasp step simply keeps that yaw. When we rotate the pre-grasp by 10 "
-              "degrees, the grasp follows one to one. And it reads this from the images: the history input carries no "
+# 13 ── root cause: copied yaw (animated)
+s = new(3, "Root cause", "The grasp copies the approach (pre-grasp) yaw",
+        notes="Where does the rotation come from? The policy picks the gripper's yaw at the approach, from the far "
+              "view, about 10 degrees off offline. The grasp step then simply keeps that yaw: offline it is off by under "
+              "one degree, because in the demos the answer is always 'keep the current yaw'. Rotate the approach by 10 "
+              "degrees and the grasp follows one to one. And it reads this from the images: the history input carries no "
               "rotation at all.")
 img(s, F / "deck/gifs/mechanism_insert_onto_square_peg_ep81_fail_ok.gif", 0.5, 1.12, 9.0, 3.05)
-stat(s, 0.5, 4.2, 2.9, "7°", "median pre-grasp yaw error, from the far view", big_size=24)
-stat(s, 3.55, 4.2, 2.9, "slope ≈ 1", "rotate the pre-grasp ±10°, the grasp follows", big_size=24)
-stat(s, 6.6, 4.2, 2.9, "0.0°", "effect of rotating the history input: the copy is visual", big_size=24, color=TXT)
-caption(s, "Left: the policy as trained; right: same scene with only the pre-grasp yaw aligned (privileged).", y=5.25)
+stat(s, 0.5, 4.2, 2.9, "10.4° vs 0.8°", "offline yaw error: approach vs grasp step", big_size=22)
+stat(s, 3.55, 4.2, 2.9, "slope ≈ 1", "rotate the approach ±10°, the grasp follows", big_size=22)
+stat(s, 6.6, 4.2, 2.9, "0.0°", "effect of rotating the history input: the copy is visual", big_size=22, color=TXT)
+caption(s, "Left: the policy as trained; right: same scene with only the approach yaw aligned (privileged). Offline: "
+        "baseline_lr1e5, 20 held-out demos × 2 seeds.", y=5.25)
 
-# 13 ── upper bound
+# 14 ── upper bound
 s = new(3, "Upper bound · privileged", "Fixing one yaw is worth +24 points",
         notes="How much is this worth? If we give the policy the true object pose, either to correct the release or to "
-              "align the pre-grasp yaw, insert peg goes from 57 to 81 percent, highly significant. That is the size of "
-              "the prize for a fix without the oracle.")
+              "align the approach yaw, insert peg goes from 57 to 81 percent, highly significant, and an independent "
+              "session reproduced it, 56 to 80. That is the size of the prize for a fix without the oracle.")
 bars(s, 0.4, 1.1, 6.0, 3.85, ["Insert peg", "Sort shape"],
      [("Policy (baseline_lr1e5)", (57, 41), GREY), ("+ release corrected (oracle)", (80, 54), "F9AB00"),
-      ("+ pre-grasp yaw aligned (oracle)", (81, 52), AMBER)], maxv=95, gap=60)
+      ("+ approach yaw aligned (oracle)", (81, 52), AMBER)], maxv=95, gap=60)
 text(s, 0.5, 1.05, 5.9, 0.3, "Success rate (%), 100 test scenes per task", size=12, color=MUTED)
-stat(s, 6.8, 1.3, 2.7, "57 → 81%", "insert peg, aligned pre-grasp yaw (p = 7×10⁻⁵)", big_size=32, color=AMBER)
-stat(s, 6.8, 2.6, 2.7, "41 → 54%", "sort shape, release corrected (p = 0.007)", big_size=32, color=AMBER)
-text(s, 6.8, 3.9, 2.7, 0.8, "Amber = uses the true object pose (privileged). It bounds what a real fix can gain.",
-     size=12, color=MUTED)
+stat(s, 6.8, 1.3, 2.7, "57 → 81%", "insert peg, approach yaw aligned (p = 7×10⁻⁵)", big_size=32, color=AMBER)
+stat(s, 6.8, 2.5, 2.7, "56 → 80%", "independent session, same checkpoint (p < 0.001)", big_size=24, color=AMBER)
+text(s, 6.8, 3.6, 2.7, 1.0, "Amber = uses the true object pose (privileged). It bounds what a real fix can gain. Sort: "
+     "+11–13 pts.", size=12, color=MUTED)
 caption(s, "Paired exact McNemar on the same 100 scenes per task.")
 
-# 14 ── DART
+# 15 ── the angle is in the tokens
+s = new(4, "Is the angle even visible?", "The policy's own tokens already know the angle",
+        notes="Before building a fix: does the policy see the ring's angle at all? A linear probe on the policy's own "
+              "CLIP tokens from the first observation reads the ring's yaw to 3.4 degrees, three times better than the "
+              "policy's own approach. SAM2 features or zoomed crops are not significantly better. Controls with shuffled "
+              "labels or only the box geometry fail. So the encoder is not the bottleneck; the policy just does not use "
+              "what its tokens contain.")
+bars(s, 0.4, 1.35, 5.9, 3.55, ["Policy's own approach", "Probe: policy's CLIP tokens", "Probe: CLIP zoom crop",
+                               "Probe: SAM2 zoom crop", "Control: box shape only", "Control: shuffled labels"],
+     [("err", (10.4, 3.4, 3.6, 2.5, 9.8, 22.6), GREY)], fmt="0.0\"°\"", maxv=27, legend=False, horizontal=True, gap=45,
+     point_colors=[RED, BLUE, BLUE2, BLUE2, GREY, GREY])
+text(s, 0.5, 1.05, 5.8, 0.3, "Insert peg, first observation: mean abs. ring-yaw error (°), lower is better", size=12,
+     color=MUTED)
+stat(s, 6.7, 1.3, 2.8, "3×", "more accurate than the policy's own approach (3.4° vs 10.4°)", big_size=40)
+stat(s, 6.7, 2.75, 2.8, "No gain", "from SAM2 or zoom (−1.1° [−2.4, +0.3])", big_size=26, color=TXT)
+rect(s, 6.7, 3.85, 2.8, 0.9, "E8F0FE")
+text(s, 6.85, 3.9, 2.55, 0.8, "Not an encoder problem: the policy ignores what it sees.", size=13, bold=True,
+     anchor=MSO_ANCHOR.MIDDLE)
+caption(s, "Frozen features at keyframe 0, ridge regression to sin/cos of the yaw (mod 90°), fit on 100 training demos, "
+        "tested on 20 held-out demos.")
+
+# 16 ── probe-guided approach: the non-oracle fix
+s = new(4, "Fix · no oracle at test time", "Read the angle out, set the approach: +20 points",
+        notes="So we read the angle out. From the first observation we pool the policy's own tokens within 12 cm of its own "
+              "predicted approach, apply the linear probe, and set the approach yaw to the estimate. The grasp then copies "
+              "a correct yaw. Insert peg goes from 56 to 76 percent with no object box and no simulator information at "
+              "test time, close to the oracle's 80. It holds with a shifted box and on a second training seed. Sort shape "
+              "does not change, and the next slide shows why.")
+flow = [("1  Look", "the policy's own tokens within 12 cm of its predicted approach"),
+        ("2  Read", "a linear probe gives the ring's yaw (fit on demos)"),
+        ("3  Set", "the approach yaw; the grasp copies it")]
+for i, (t, d) in enumerate(flow):
+    x = 0.5 + i * 3.1
+    box(s, x, 1.12, 2.75, 0.82, t, d, fill="E8F0FE", tcolor=BLUE, size=11)
+    if i < 2:
+        arrow(s, x + 2.78, 1.4, 0.28, 0.26, BLUE2)
+bars(s, 0.4, 2.3, 5.9, 2.65, ["Policy", "Probe-guided, no box", "Probe-guided, object box", "Oracle (privileged)"],
+     [("insert", (56, 76, 78, 80), GREY)], maxv=95, legend=False, gap=50, point_colors=[GREY, BLUE, BLUE2, AMBER])
+text(s, 0.5, 2.08, 5.8, 0.3, "Insert-peg success (%), 100 test scenes", size=12, color=MUTED)
+stat(s, 6.7, 2.15, 2.8, "+20 pts", "insert peg, no box, no simulator info at test (p = 0.001)", big_size=30)
+stat(s, 6.7, 3.2, 2.8, "92%", "of the oracle's gain (object box); 80% on a 2nd seed", big_size=30)
+text(s, 6.7, 4.25, 2.8, 0.6, "Sort shape: unchanged (46%).", size=12, bold=True, color=TXT)
+caption(s, "Paired exact McNemar vs the same checkpoint's control run (56%). Training-time privilege: the probe is fit "
+        "with demo labels and the 90° symmetry period. Box shifted by 2 cm: still 78%.")
+
+# 17 ── sort shape
+s = new(4, "Why not sort shape?", "Sort shape: symmetric shapes, release ignores the grip",
+        notes="Why doesn't sort shape improve? Two things the yaw fix does not touch. The prism fails 22 of 23 times: each "
+              "look of a symmetric shape comes with several valid grasp labels, and the policy often lands between them "
+              "or on a flipped twin. And the release is always at the demo pose: no training demo ever holds a shape "
+              "off-nominal, so the policy never learned to compensate its grip. The shape then rests on the sorter top.")
+img(s, F / "deck/gifs/mechanism_place_shape_in_shape_sorter_ep95_fail_ok.gif", 0.5, 1.12, 9.0, 3.05)
+stat(s, 0.5, 4.2, 2.9, "1 / 23", "prisms succeed; 38 of 58 prism failures hold a flipped grasp", big_size=22, color=RED)
+stat(s, 3.55, 4.2, 2.9, "3 labels", "per prism look: symmetric copies get different grasp labels", big_size=22)
+stat(s, 6.6, 4.2, 2.9, "slope ≈ 0", "release yaw vs in-hand yaw: the grip is never compensated", big_size=22,
+     color=TXT)
+caption(s, "Left: policy, shape rests on the sorter top; right: same scene, approach yaw aligned (privileged). "
+        "baseline_lr1e5; 1/23 from one run, 38 of 58 pooled over 3 runs.", y=5.25)
+
+# 18 ── de-copying by training: hard
 dart = [("0", losscheck("baseline_lr1e5")), ("1k", losscheck("fit_x4")), ("2k", losscheck("fit_x4_s2000")),
         ("4k", losscheck("fit_x4_s4000")), ("6k", losscheck("fit_x4_s6000")), ("8k", losscheck("fit_x4_s8000"))]
 dart = [(k, round(v, 2)) for k, v in dart if v is not None]
 last = dart[-1]
-s = new(3, "Next step · no oracle", "Teaching the grasp to re-estimate the yaw",
-        notes="Without the oracle, we render the arm at rotated pre-grasps and label them with the true grasp, DART "
-              "style. A short fine-tune did not change success. The copying prior is strong, but it does move: the "
-              "model's preference for copying shrinks steadily with training. A longer run is in progress.")
+s = new(4, "Fix by training?", "Training the copying away is slow",
+        notes="Can training remove the copying instead? We render the arm at rotated approaches and label them with the "
+              "true grasp, DART style; Ishita trained a similar de-copy model with two seeds. Short fine-tunes change "
+              "nothing: success is unchanged and the grasp still copies with slope 0.98. With more than half of the "
+              "training on these views the preference for copying shrinks, but slowly, and the rotation accuracy on "
+              "ordinary frames gets worse. The readout from the previous slide is the better route.")
 for i, (f, lab) in enumerate([("dart_wrist_minus", "−23°"), ("dart_wrist_demo", "demo"), ("dart_wrist_plus", "+22°")]):
     x = 0.5 + i * 1.32
     img(s, F / f"deck/{f}.png", x, 1.25, 1.22, 1.22)
     text(s, x, 2.52, 1.22, 0.3, lab, size=12, bold=True, align=PP_ALIGN.CENTER)
-text(s, 0.5, 2.9, 3.9, 0.6, "Rendered pre-grasp views rotated by δ; the label is always the demo's true grasp.",
+text(s, 0.5, 2.9, 3.9, 0.6, "Rendered approach views rotated by δ; the label is always the demo's true grasp.",
      size=12, color=TXT)
-rect(s, 0.5, 3.65, 3.9, 1.1, LIGHT)
-text(s, 0.65, 3.7, 3.65, 1.0, [[("Short fine-tune: ", {"bold": True}), ("194 vs 194 of 300, unchanged. ", {}),
-                                ("The copying prior is entrenched, but it moves with more training.", {})]], size=12,
-     anchor=MSO_ANCHOR.MIDDLE)
+rect(s, 0.5, 3.6, 3.9, 1.2, LIGHT)
+text(s, 0.65, 3.65, 3.65, 1.1, [[("Short fine-tunes: ", {"bold": True}),
+                                 ("DART 194 vs 194 of 300; de-copy, 2 seeds: −1 / −1.5 pts; copy slope still 0.98.", {})]],
+     size=12, anchor=MSO_ANCHOR.MIDDLE)
 cd = CategoryChartData()
 cd.categories = [k for k, _ in dart]
 cd.add_series("Preference for copying", [v for _, v in dart])
@@ -455,32 +551,34 @@ ser.marker.format.fill.fore_color.rgb = rgb(BLUE)
 ser.marker.format.line.color.rgb = rgb(BLUE)
 text(s, 4.85, 1.05, 4.65, 0.35, "Loss(true grasp) − loss(copied grasp) on DART views, by training steps", size=12,
      color=MUTED)
-caption(s, f"Positive = the model still prefers to copy; 0 = no preference. Fine-tune with ~55% DART frames, lr 1e-5 "
-        f"(insert peg + sort shape). {last[0]} steps: {last[1]:.2f}, down from {dart[0][1]:.2f}.")
+caption(s, f"Positive = still prefers to copy. ~55% DART frames, lr 1e-5 (insert peg + sort shape); {last[0]} steps: "
+        f"{last[1]:.2f}, down from {dart[0][1]:.2f}, while demo-frame yaw error grows from 1° to 4–7°.")
 
-# 15 ── summary
-s = new(4, "Summary & final report", "What we learned",
-        notes="To summarise: part focus works where we aimed it, at precision, and beats its matched baseline. The "
-              "remaining failures are a rotation in the hand, inherited from a copied pre-grasp yaw, and fixing that "
-              "is worth 24 points. For the final report we will finish the long DART run and try a grasp-yaw head and a "
-              "stall-and-retry rule. Thank you!")
+# 19 ── summary
+s = new(5, "Summary & final report", "What we learned",
+        notes="To summarise. Part focus works where we aimed it: 4.7 times more tokens on the parts and half the insertion "
+              "error, and it beats its matched baseline at lr 1e-4, though with a gentle fine-tune the gap is within "
+              "noise. The real failure is a rotation in the hand: the grasp copies an approach yaw that is 10 degrees "
+              "off, even though the policy's own tokens know the angle to 3 degrees. Reading that angle out lifts insert "
+              "peg from 56 to 76 percent without any oracle. For the final report: build the readout into the policy, and "
+              "fix sort shape's symmetric labels and release. Thank you!")
 items = [("4.7× more tokens on the parts; insertion error −63%", "part-aware sampling + part zoom, same 819-token budget",
           BLUE),
-         ("Beats its matched baseline in closed loop", "+12 pts insert peg, +5 pooled (n.s.); zoom placement matters", BLUE),
-         ("Failures are in-hand rotation, not aim", "the grasp copies a 7°-off pre-grasp yaw; fixing it: +24 pts (oracle)",
-          AMBER),
-         ("Next: remove the copying without an oracle", "long DART training · grasp-yaw head · stall → lift and retry",
-          TEAL)]
+         ("Beats its matched baseline at lr 1e-4", "+12 pts insert peg, +5 pooled (n.s.); gentle fine-tune: within noise",
+          BLUE),
+         ("Failures: the grasp copies a 10°-off approach yaw", "fixing it with the oracle: +24 pts on insert peg", AMBER),
+         ("Own-token yaw readout: +20 pts, no oracle", "insert peg 56 → 76%; nothing privileged at test time", GREEN)]
 for i, (t, d, c) in enumerate(items):
     y = 1.2 + i * 0.86
     circle(s, 0.5, y, 0.46, c, str(i + 1), size=15)
-    text(s, 1.15, y - 0.02, 5.2, 0.3, t, size=15, bold=True)
-    text(s, 1.15, y + 0.3, 5.2, 0.4, d, size=12, color=MUTED)
+    text(s, 1.15, y - 0.02, 5.3, 0.3, t, size=15, bold=True)
+    text(s, 1.15, y + 0.3, 5.3, 0.4, d, size=12, color=MUTED)
 rect(s, 6.6, 1.2, 2.9, 2.75, LIGHT)
 text(s, 6.8, 1.32, 2.55, 0.3, "FINAL REPORT", size=10, bold=True, color=BLUE, spacing=150)
-text(s, 6.8, 1.68, 2.55, 2.5, ["100-scene results for every variant", "DART learning curve to 8k steps + closed loop",
-                               "Failure analysis and oracle bounds", "Code, checkpoints, videos: GitHub ROBO-RHI"],
-     size=12, para_after=8)
+text(s, 6.8, 1.68, 2.55, 2.5, ["Build the yaw readout into the policy (approach-yaw head)",
+                               "Sort shape: symmetry-aware labels, grip-compensating release",
+                               "DART learning curve to 8k steps + closed loop",
+                               "Code, checkpoints, videos on GitHub"], size=12, para_after=8)
 text(s, 0.5, 4.75, 9.0, 0.4, "Thank you! Questions?", size=20, bold=True, color=BLUE)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

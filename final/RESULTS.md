@@ -2,7 +2,7 @@
 
 Harshvardhan Aditya · Raghav Mehta · Ishita Srivastava
 
-This is the short version: the most informative experiments, in the order we ran them. Every number comes from the full write-up, [../RESULTS.md](../RESULTS.md), which has all runs, per-episode data, statistics and commands. The slides are [Group24_PartZoom.pptx](Group24_PartZoom.pptx) (PDF: [Group24_PartZoom.pdf](Group24_PartZoom.pdf)).
+This is the short version: the most informative experiments, in the order we ran them. Every number comes from the full write-up, [../RESULTS.md](../RESULTS.md), or, for the results marked **[yaw-diag]**, from Ishita's `yaw-diagnostics` branch (its `RESULTS.md`, rounds 4–6b, and `results/diag2/`). Both have all runs, per-episode data, statistics and commands. The slides are [Group24_PartZoom.pptx](Group24_PartZoom.pptx) (PDF: [Group24_PartZoom.pdf](Group24_PartZoom.pdf)).
 
 Anything that uses **privileged simulator information** (oracle part boxes, true object poses) is marked **(privileged)**.
 
@@ -41,7 +41,7 @@ Position error on insert-peg insertion keyframes (cm, lower is better). Each pai
 
 Pooled over the three tasks, the change at lr 1e-4 is −0.23 cm (95% CI −0.60 to −0.01). Rotation is not improved: insertion-keyframe rotation errors are 2–4° for every model.
 
-## 3. Against its matched baseline, part focus gains in closed loop
+## 3. At lr 1e-4, part focus beats its matched baseline in closed loop
 
 Success (%) on 50 test scenes per task. Same data, recipe (lr 1e-4) and token budget; only the token choice differs.
 
@@ -66,7 +66,7 @@ Same budget, crops and recipe; only the crop placement differs.
 
 Part vs random zoom: +6 points (p = 0.19) and −0.31 cm (95% CI −0.57 to −0.10). Object vs random zoom: +9.3 points (p = 0.029). Zooming on the task-relevant area helps; part and whole object are about equal.
 
-## 5. A gentler fine-tune and 100 scenes: the gains split by task
+## 5. A gentler fine-tune and 100 scenes: the differences are within noise
 
 Lowering the learning rate removed most of the fine-tuning regression (the lr 1e-4 baseline is 14 points below the released checkpoint). We then compared at lr 1e-5 on 100 scenes per task:
 
@@ -79,8 +79,10 @@ Lowering the learning rate removed most of the fine-tuning regression (the lr 1e
 
 - **Sort shape:** part sampling + zoom is +7 points over its baseline (p = 0.21), and +5 at lr 2e-5.
 - **Insert peg:** it is −17 points (p = 0.009 uncorrected; not significant after correcting for multiple comparisons), even though its insert-peg position error is half the baseline's.
+- **Re-running the same checkpoints** on the same scenes **[yaw-diag]** gives the same outcome in only 73–91% of episodes. In that rerun the insert-peg gap is −6 (p = 0.41), and sort shape is 40 vs 46. Single-run differences of up to ~10 points are within noise.
+- **Two more zoom variants [yaw-diag]** (fine tokens also in the cross-attention; zoom on the object while open, the target once closed) and a second baseline training seed all land within ±7 points (p ≥ 0.17).
 - **c2f (no oracle):** ties its baseline exactly (194 vs 194 of 300). Its learned gate stayed nearly closed.
-- **Pooled:** every model is within 2 points of the released checkpoint.
+- **Pooled:** every model is within 2 points of the released checkpoint; part sampling + zoom is −3.0 vs its baseline (p = 0.33).
 
 Better aim does not turn into success, so we asked why episodes fail.
 
@@ -93,7 +95,7 @@ Simulator replays of `baseline_lr1e5`, 100 scenes per task:
 | The policy aims as well in failures as in successes | ~2 mm from the target in both; only 4 of 44 insert-peg failures go to a wrong spoke |
 | Failures are jams: the ring sits rotated in the gripper | in-hand yaw deviation 13.3° in failures vs 3.6° in successes (p = 2×10⁻⁶); the arm stalls on the spoke in 42 of 44 failures |
 | The rotation is set at the pre-grasp, from the far view | pre-grasp yaw error 7° median on insert peg, 11° on sort shape; the object does not slip (0.00° before the fingers close) |
-| The grasp copies the pre-grasp yaw | rotate the executed pre-grasp by ±10°: the grasp follows with slope 0.91–1.03 |
+| The grasp copies the pre-grasp yaw | rotate the executed pre-grasp by ±10°: the grasp follows with slope 0.91–1.03. Offline, the approach predicted from the first view is off by 10.4°, the grasp step by 0.8° **[yaw-diag]** |
 | The copy is visual | 3DDA's history encoder reads positions only; rotating the history input changes predictions by exactly 0.0° |
 
 ## 7. Upper bound: fixing that one yaw (privileged)
@@ -106,9 +108,9 @@ Success (%) on 100 scenes per task, `baseline_lr1e5`; the corrections use the tr
 | + release pose corrected (privileged) | 80 (p = 3×10⁻⁵) | **54** (p = 0.007) |
 | + pre-grasp yaw aligned to the object (privileged) | **81** (p = 7×10⁻⁵) | 52 (p = 0.052) |
 
-Aligning only the pre-grasp yaw recovers the whole gain on insert peg (+24 points). This is the size of the prize for a fix that needs no oracle.
+Aligning only the pre-grasp yaw recovers the whole gain on insert peg (+24 points). An independent session of the same checkpoint **[yaw-diag]** reproduces it: 56% → 80% with the approach yaw aligned (p < 0.001), 75% with only the closing keypose corrected. This is the size of the prize for a fix that needs no oracle.
 
-## 8. First non-oracle fix: DART-style pre-grasp views
+## 8. Training the copying away: DART-style pre-grasp views
 
 We render the arm at the demo pre-grasp rotated by 3–25° and train with the demo's true grasp as the label, so the model must re-estimate the yaw near the object.
 
@@ -122,10 +124,54 @@ We render the arm at the demo pre-grasp rotated by 3–25° and train with the d
 | 1000 steps | 0.73 | 1.7° |
 | 2000 steps | 0.56 | 2.7° |
 | 4000 steps | 0.33 | 4.6° |
+| 6000 steps | 0.27 | 5.8° ¹ |
 
 The copying prior moves, but slowly, and crowding out the regular demos costs rotation accuracy. A 10× learning rate on the rotation head only makes rotation noisy (7–8° on demo frames). Averaging diffusion samples does not help either: the pre-grasp error is a consistent per-scene bias. (Demo-frame errors are the mean of the two tasks; per-task values are in the full write-up, D.4.)
 
-## 9. Related: our SAM2Act re-implementation
+¹ Measured on held-out demo frames (the 6000-step training-view probe runs with the 8000-step checkpoint); the same held-out frames give 4.7° at 4000 steps.
+
+**A second de-copy attempt [yaw-diag]** (re-rendered wrong-yaw hovers for insert peg, p = 0.25, 2 training seeds) gives the same answer: copy slope 0.98 on val and 1.00 on its own training hovers, closed loop −1.0 (insert) and −1.5 (sort) points vs the baseline.
+
+## 9. The angle is already in the policy's tokens [yaw-diag]
+
+A linear probe (ridge regression to sin/cos of the yaw, modulo the 90° symmetry) on frozen features from the **first observation**, fit on 100 training demos and tested on 20 held-out insert-peg demos:
+
+| features | mean abs. ring-yaw error |
+|---|---|
+| the policy's own approach (no probe) | 10.4° |
+| probe on the policy's own CLIP tokens (inside the object box) | **3.4°** |
+| probe on CLIP zoom crops | 3.6° |
+| probe on SAM2 zoom crops | 2.5° (vs CLIP zoom: −1.1° [−2.4, +0.3], n.s.) |
+| control: box extents only | 9.8° |
+| control: shuffled labels | 22.6° |
+
+The policy's tokens hold the ring's angle three times more accurately than the policy uses it. Neither a stronger encoder (SAM2) nor zoom resolution adds significantly. The bottleneck is the policy, not its features.
+
+## 10. Non-oracle fix: the probe-guided approach [yaw-diag]
+
+From the first observation, pool the policy's own tokens, apply the probe, and set the approach (pre-grasp) yaw to its estimate; the grasp then copies a correct yaw. Insert peg, 100 test scenes, `baseline_lr1e5`, paired exact McNemar vs the same session's control:
+
+| run | what it needs at test time | insert peg | vs control |
+|---|---|---|---|
+| policy (control) | – | 56% | – |
+| **probe, tokens within 12 cm of the policy's own predicted approach** | **nothing privileged** | **76%** | **+20 (p = 0.001)** |
+| probe, tokens in the object box | oracle object box | 78% | +22 (p < 0.001) |
+| probe, box shifted by σ = 2 cm | noisy box | 78% | +22 (p < 0.001) |
+| probe, all 4096 tokens pooled | nothing | 54% | −2 (n.s.): the angle is local |
+| probe on the second training seed (its control: 54%) | oracle object box | 80% | +26 (p < 0.001) |
+| approach yaw aligned (oracle) | true object pose | 80% | +24 (p < 0.001) |
+
+The box version recovers 92% of the oracle's gain. What stays privileged is training-time only: the probe is fit with demo labels and uses the 90° symmetry period. Sort shape is unchanged (46%).
+
+## 11. Why sort shape does not improve [yaw-diag]
+
+From `results/diag2/` on the yaw-diagnostics branch (existing rollouts of `baseline_lr1e5`, no new runs):
+
+- **Symmetric shapes have ambiguous labels.** A shape rotated by one symmetry step looks identical but has a different grasp label: 3 label modes per prism look, 5 per star. The prism succeeds 1 time in 23, and 38 of 58 prism failures (3 runs pooled) hold a flipped grasp.
+- **The release never compensates the grip.** Every training demo holds the shape exactly at its nominal pose, so the policy always releases at the demo pose: the slope of release yaw on in-hand yaw is ≈ 0. Misaligned shapes end resting on the sorter top (45 of 60 failures).
+- **Nothing is corrected once off.** The policy never re-grasps; every failure is a timeout. On insert peg, 25 of 44 failures are wrong from the very first pose (the approach yaw), 15 drift later.
+
+## 12. Related: our SAM2Act re-implementation
 
 A teammate re-implemented SAM2Act (Fang et al., 2025) in plain PyTorch, loading the official checkpoints ([github.com/ROBO-RHI/SAM2Act](https://github.com/ROBO-RHI/SAM2Act)). Offline:
 
@@ -139,9 +185,10 @@ It supports the premise of PartZoom: zooming on the region that matters buys pre
 ## Takeaways
 
 1. **Part focus works where we aimed it.** It puts 4.7× more of the token budget on the parts and cuts the insertion error by 50–64% at every learning rate.
-2. **It beats its matched baseline in closed loop** (+5.3 pooled, +12 on insert peg at lr 1e-4), and zoom placement matters. The gains are not significant at 50 scenes, and with a gentler fine-tune they split by task (sort shape +7, insert peg −17).
-3. **Precision was not the bottleneck.** Failures come from the object sitting rotated in the gripper, a pre-grasp yaw that the grasp copies. Fixing that yaw is worth +24 points on insert peg (privileged).
-4. **Next (final report):**
-   - a long DART run, with DART views from the start and the demos kept at full weight;
-   - a separate grasp-yaw correction head;
-   - a stall → lift-and-retry rule at release.
+2. **It beats its matched baseline at lr 1e-4** (+5.3 pooled, +12 on insert peg, n.s.), and zoom placement matters. With a gentle fine-tune the differences are within run-to-run noise (73–91% rerun agreement).
+3. **Precision was not the bottleneck.** Failures come from the object sitting rotated in the gripper: the grasp copies an approach yaw that is ~10° off. Fixing that yaw is worth +24 points on insert peg (privileged).
+4. **The fix is already inside the policy.** Its own tokens hold the angle to 3.4°; reading it out with a linear probe lifts insert peg from 56% to 76% with nothing privileged at test time. Training the copying away (DART, de-copy) is slow.
+5. **Next (final report):**
+   - build the yaw readout into the policy (an approach-yaw head trained on the first observation);
+   - sort shape: symmetry-aware grasp labels and a grip-compensating release;
+   - the DART run to 8000 steps with closed loop.
