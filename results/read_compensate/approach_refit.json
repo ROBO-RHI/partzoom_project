@@ -83,5 +83,115 @@
    "prism_current_mean": 16.850701128016066,
    "pass": false
   }
+ },
+ "per_shape": {
+  "cube": {
+   "counts": {
+    "control (s4)": 4,
+    "(f) new probes": 12,
+    "(c) oracle (s1)": 8,
+    "(e) old probes (s3)": 9
+   },
+   "vs_control": [
+    8,
+    0,
+    0.0078125
+   ],
+   "vs_oracle": [
+    4,
+    0,
+    0.125
+   ]
+  },
+  "cylinder": {
+   "counts": {
+    "control (s4)": 9,
+    "(f) new probes": 13,
+    "(c) oracle (s1)": 11,
+    "(e) old probes (s3)": 10
+   },
+   "vs_control": [
+    4,
+    0,
+    0.125
+   ],
+   "vs_oracle": [
+    2,
+    0,
+    0.5
+   ]
+  },
+  "triangular_prism": {
+   "counts": {
+    "control (s4)": 1,
+    "(f) new probes": 5,
+    "(c) oracle (s1)": 7,
+    "(e) old probes (s3)": 5
+   },
+   "vs_control": [
+    4,
+    0,
+    0.125
+   ],
+   "vs_oracle": [
+    3,
+    5,
+    0.7265625
+   ]
+  },
+  "star": {
+   "counts": {
+    "control (s4)": 6,
+    "(f) new probes": 8,
+    "(c) oracle (s1)": 11,
+    "(e) old probes (s3)": 7
+   },
+   "vs_control": [
+    3,
+    1,
+    0.625
+   ],
+   "vs_oracle": [
+    3,
+    6,
+    0.5078125
+   ]
+  },
+  "moon": {
+   "counts": {
+    "control (s4)": 18,
+    "(f) new probes": 15,
+    "(c) oracle (s1)": 17,
+    "(e) old probes (s3)": 14
+   },
+   "vs_control": [
+    0,
+    3,
+    0.25
+   ],
+   "vs_oracle": [
+    2,
+    4,
+    0.6875
+   ]
+  },
+  "all": {
+   "counts": {
+    "control (s4)": 38,
+    "(f) new probes": 53,
+    "(c) oracle (s1)": 54,
+    "(e) old probes (s3)": 45
+   },
+   "vs_control": [
+    19,
+    4,
+    0.002599477767944336
+   ],
+   "vs_oracle": [
+    14,
+    15,
+    1.0
+   ]
+  }
  }
 }

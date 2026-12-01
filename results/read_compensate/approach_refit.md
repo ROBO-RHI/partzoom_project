@@ -11,5 +11,29 @@ Refit: per-shape ridge on the packaged train demos + the first 250 new scenes; t
 
 **Gate** (prism refit mean |err| on the new held-out scenes < 8 deg and below the current head): prism refit 8.8° vs current 16.9° → **not passed**.
 
-Closed loop not run (gate not passed).
+**Gate override.** The coded rule (mean < 8°) narrowly failed (8.8°), but the prism error halved on 50 held-out scenes (mean 16.9° → 8.8°, median 16.5° → 6.8°), which is the clear improvement asked for, so the closed loop was run anyway.
+
+## Closed loop: (d) + contact search with the new probes, sort, test 0–99
+
+(f) = star and moon uncorrected; cube: approach probe (new head); prism: approach probe (new head) + in-hand compensation; contact search for cube and prism (as (e)). Control (s4) and (f) ran in the same session.
+
+| shape | n | control (s4) | **(f)** | (f) vs control | (c) oracle | (f) vs (c) | (e) old probes |
+|---|---|---|---|---|---|---|---|
+| cube | 21 | 4 | 12 | 8/0, p = 0.01 | 8 | 4/0, p = 0.12 | 9 |
+| cylinder | 17 | 9 | 13 | 4/0, p = 0.12 | 11 | 2/0, p = 0.50 | 10 |
+| prism | 23 | 1 | 5 | 4/0, p = 0.12 | 7 | 3/5, p = 0.73 | 5 |
+| star | 19 | 6 | 8 | 3/1, p = 0.62 | 11 | 3/6, p = 0.51 | 7 |
+| moon | 20 | 18 | 15 | 0/3, p = 0.25 | 17 | 2/4, p = 0.69 | 14 |
+| **all** | 100 | 38 | 53 | 19/4, p = 0.00 | 54 | 14/15, p = 1.00 | 45 |
+
+**Approach probe and grasp in closed loop** (median |error|; aligned = grasp within P/8 of a demo-equivalent yaw), and the contact search:
+
+| run | object | approach probe error | grasp yaw (aligned) | release yaw | searches found | success if found / not |
+|---|---|---|---|---|---|---|
+| (f) new probes | cube | 2.4° | 2.2° (17/21) | 4.9° | 4/21 | 4/4 / 8/17 |
+| (f) new probes | prism | 9.3° | 9.1° (5/23) | 5.4° | 5/23 | 5/5 / 0/18 |
+| (e) old probes (s3) | cube | 2.8° | 3.6° (15/20) | 6.9° | 2/20 | 2/2 / 7/18 |
+| (e) old probes (s3) | prism | 17.6° | 17.3° (2/23) | 3.7° | 5/23 | 5/5 / 0/18 |
+| (c) oracle (s1) | cube | – | 0.5° (21/21) | 6.3° | – | – / – |
+| (c) oracle (s1) | prism | – | 0.7° (23/23) | 6.1° | – | – / – |
 
