@@ -133,6 +133,8 @@ The copying prior moves, but slowly, and crowding out the regular demos costs ro
 
 At 8000 steps the preference has still not flipped (0.23, and slowing), and the rotation on ordinary demo frames is 9° off: overwriting the copying this way costs more rotation accuracy than it removes.
 
+In closed loop the 8000-step model is clearly worse than its baseline: insert peg 43 vs 59 (−16, McNemar p = 0.023), sort shape 30 vs 38 (−8, p = 0.22), pooled −12 points (p = 0.008). Its closed-loop grasp yaw error on insert peg more than doubles (median 14.0° vs 5.8°).
+
 **A second de-copy attempt [yaw-diag]** (re-rendered wrong-yaw hovers for insert peg, p = 0.25, 2 training seeds) gives the same answer: copy slope 0.98 on val and 1.00 on its own training hovers, closed loop −1.0 (insert) and −1.5 (sort) points vs the baseline.
 
 ## 9. The angle is already in the policy's tokens [yaw-diag]
@@ -190,8 +192,7 @@ It supports the premise of PartZoom: zooming on the region that matters buys pre
 1. **Part focus works where we aimed it.** It puts 4.7× more of the token budget on the parts and cuts the insertion error by 50–64% at every learning rate.
 2. **It beats its matched baseline at lr 1e-4** (+5.3 pooled, +12 on insert peg, n.s.), and zoom placement matters. With a gentle fine-tune the differences are within run-to-run noise (73–91% rerun agreement).
 3. **Precision was not the bottleneck.** Failures come from the object sitting rotated in the gripper: the grasp copies an approach yaw that is ~10° off. Fixing that yaw is worth +24 points on insert peg (privileged).
-4. **The fix is already inside the policy.** Its own tokens hold the angle to 3.4°; reading it out with a linear probe lifts insert peg from 56% to 76% with nothing privileged at test time. Training the copying away (DART, de-copy) is slow.
+4. **The fix is already inside the policy.** Its own tokens hold the angle to 3.4°; reading it out with a linear probe lifts insert peg from 56% to 76% with nothing privileged at test time. Training the copying away (DART, de-copy) is slow, and pushed to 8000 steps it costs 12 points in closed loop.
 5. **Next (final report):**
    - build the yaw readout into the policy (an approach-yaw head trained on the first observation);
    - sort shape: symmetry-aware grasp labels and a grip-compensating release;
-   - closed loop for the 8000-step DART run.

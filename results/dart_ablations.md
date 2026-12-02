@@ -1,6 +1,6 @@
 # DART ablations (RESULTS.md, DART fine-tune, D.4): raw script outputs
 
-Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) is in the last section; its closed-loop eval at 8000 steps was still running when this was written.
+Generated 2026-12-01 from `~/3d_diffuser_actor`. The fit test's continuation to 6000/8000 steps (`tmux/fit_long2.sh`) is in the last section; its closed-loop eval at 8000 steps is at the end of that section.
 
 ## 1. Loss check (`python partzoom/dart_losscheck.py CKPT data/partzoom/dart8 10`)
 
@@ -120,3 +120,31 @@ Probe (`probe_quick.py`, `results/dart_probe/quick/`):
 | quick/fit_x4_s8000_train.json | place_shape_in_shape_sorter | 158 | 0.70 [-0.25, 0.96] | 41% | 5.87 | 51, 0.80 [0.58, 0.95] | 20% |
 | quick/fit_x4_s8000_val.json | insert_onto_square_peg | 40 | 1.18 [0.37, 1.89] | 32% | 10.22 | 18, 1.18 [0.52, 1.53] | 22% |
 | quick/fit_x4_s8000_val.json | place_shape_in_shape_sorter | 34 | 0.75 [0.14, 1.31] | 41% | 5.33 | 10, 0.72 [0.45, 0.89] | 40% |
+
+Closed loop at 8000 steps (`partzoom/dart_summary.py fit_x4_s8000`; rollouts in `results/rollouts/fit_x4_s8000/`, copying test in `results/copy/fit_x4_s8000/`):
+
+### 1. Closed-loop success, 100 test scenes per task (episodes 0–99)
+
+| task | `baseline_lr1e5` | `fit_x4_s8000` | Δ (wins/losses, McNemar p) |
+|---|---|---|---|
+| insert_onto_square_peg | 59/100 [49–68] | 43/100 [34–53] | -16 (14/30, 0.023) |
+| place_shape_in_shape_sorter | 38/100 [29–48] | 30/100 [22–40] | -8 (12/20, 0.22) |
+| slide_block_to_color_target | – | (missing) | |
+| **pooled** | 97/200 | 73/200 | -12.0 (26/50, 0.0079) |
+
+### 2. Closed-loop grasp yaw error (object yaw in the gripper before the fingers close, vs the expert grasp)
+
+Same scenes, copying-test runs with δ = 0 (stop after the grasp). Cylinder excluded.
+
+| task | n | `baseline_lr1e5` median abs. (°) [p90] | `fit_x4_s8000` median abs. (°) [p90] | share of scenes < 5°: baseline / DART | paired Wilcoxon p |
+|---|---|---|---|---|---|
+| insert_onto_square_peg | 100 | 5.8 [20.8] | 14.0 [35.5] | 47% / 20% | 1.4e-06 |
+
+### 3. Copying test: share of a ±10° pre-grasp rotation kept by the grasp (median slope [IQR])
+
+| task | δ | `baseline_lr1e5` | `fit_x4_s8000` |
+|---|---|---|---|
+| insert_onto_square_peg | +10° | 1.00 [0.91, 1.12] | 0.80 [0.37, 1.32] |
+| insert_onto_square_peg | −10° | 1.03 [0.91, 1.14] | 0.87 [0.47, 1.18] |
+| place_shape_in_shape_sorter | +10° | 0.91 [0.72, 1.07] | – |
+| place_shape_in_shape_sorter | −10° | 0.99 [0.81, 1.11] | – |

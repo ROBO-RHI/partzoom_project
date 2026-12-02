@@ -525,7 +525,8 @@ s = new(4, "Fix by training?", "Training the copying away is slow",
               "true grasp, DART style; Ishita trained a similar de-copy model with two seeds. Short fine-tunes change "
               "nothing: success is unchanged and the grasp still copies with slope 0.98. With more than half of the "
               "training on these views the preference for copying shrinks, but slowly, and the rotation accuracy on "
-              "ordinary frames gets worse. The readout from the previous slide is the better route.")
+              "ordinary frames gets worse. Pushed to 8000 steps, closed loop drops 16 points on insert peg and the grasp yaw "
+              "error more than doubles. The readout from the previous slide is the better route.")
 for i, (f, lab) in enumerate([("dart_wrist_minus", "−23°"), ("dart_wrist_demo", "demo"), ("dart_wrist_plus", "+22°")]):
     x = 0.5 + i * 1.32
     img(s, F / f"deck/{f}.png", x, 1.25, 1.22, 1.22)
@@ -534,8 +535,10 @@ text(s, 0.5, 2.9, 3.9, 0.6, "Rendered approach views rotated by δ; the label is
      size=12, color=TXT)
 rect(s, 0.5, 3.6, 3.9, 1.2, LIGHT)
 text(s, 0.65, 3.65, 3.65, 1.1, [[("Short fine-tunes: ", {"bold": True}),
-                                 ("DART 194 vs 194 of 300; de-copy, 2 seeds: −1 / −1.5 pts; copy slope still 0.98.", {})]],
-     size=12, anchor=MSO_ANCHOR.MIDDLE)
+                                 ("DART 194 vs 194 of 300; de-copy, 2 seeds: −1 / −1.5 pts; copy slope still 0.98.", {})],
+                                [("8k steps: ", {"bold": True}),
+                                 ("insert peg 43 vs 59 (p = 0.02); grasp yaw error 14° vs 6°.", {})]],
+     size=12, anchor=MSO_ANCHOR.MIDDLE, para_after=4)
 # true-scale x axis: one category per 1000 steps, blanks spanned (the checkpoints are not evenly spaced)
 vals = {0 if k == "0" else int(k[:-1]): v for k, v in dart}
 cd = CategoryChartData()
@@ -584,7 +587,6 @@ rect(s, 6.6, 1.2, 2.9, 2.75, LIGHT)
 text(s, 6.8, 1.32, 2.55, 0.3, "FINAL REPORT", size=10, bold=True, color=BLUE, spacing=150)
 text(s, 6.8, 1.68, 2.55, 2.5, ["Build the yaw readout into the policy (approach-yaw head)",
                                "Sort shape: symmetry-aware labels, grip-compensating release",
-                               "DART learning curve to 8k steps + closed loop",
                                "Code, checkpoints, videos on GitHub"], size=12, para_after=8)
 text(s, 0.5, 4.75, 9.0, 0.4, "Thank you! Questions?", size=20, bold=True, color=BLUE)
 
