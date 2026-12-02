@@ -445,15 +445,21 @@ caption(s, "Left: the policy as trained; right: same scene with only the approac
 s = new(3, "Upper bound · privileged", "Fixing one yaw is worth +24 points",
         notes="How much is this worth? If we give the policy the true object pose, either to correct the release or to "
               "align the approach yaw, insert peg goes from 57 to 81 percent, highly significant, and an independent "
-              "session reproduced it, 56 to 80. That is the size of the prize for a fix without the oracle.")
+              "session reproduced it, 56 to 80. That is the size of the prize for a fix without the oracle. And once the "
+              "yaw is aligned, extra precision adds nothing: coarse-to-fine zoom ties the baseline at 81, and part focus "
+              "drops to 66.")
 bars(s, 0.4, 1.1, 6.0, 3.85, ["Insert peg", "Sort shape"],
      [("Policy (baseline_lr1e5)", (57, 41), GREY), ("+ release corrected (oracle)", (80, 54), "F9AB00"),
       ("+ approach yaw aligned (oracle)", (81, 52), AMBER)], maxv=95, gap=60)
 text(s, 0.5, 1.05, 5.9, 0.3, "Success rate (%), 100 test scenes per task", size=12, color=MUTED)
 stat(s, 6.8, 1.3, 2.7, "57 → 81%", "insert peg, approach yaw aligned (p = 7×10⁻⁵)", big_size=32, color=AMBER)
 stat(s, 6.8, 2.5, 2.7, "56 → 80%", "independent session, same checkpoint (p < 0.001)", big_size=24, color=AMBER)
-text(s, 6.8, 3.6, 2.7, 1.0, "Amber = uses the true object pose (privileged). It bounds what a real fix can gain. Sort: "
-     "+11–13 pts.", size=12, color=MUTED)
+text(s, 6.8, 3.58, 2.7, 0.5, "Amber = true object pose (privileged): bounds what a real fix can gain. Sort: +11–13 pts.",
+     size=11, color=MUTED)
+rect(s, 6.8, 4.18, 2.7, 0.78, LIGHT)
+text(s, 6.9, 4.19, 2.5, 0.76, [[("Yaw aligned, zoom adds nothing: ", {"bold": True}),
+                               ("c2f 81 = baseline 81; part+zoom 66 (p = 0.006).", {})]],
+     size=11, anchor=MSO_ANCHOR.MIDDLE)
 caption(s, "Paired exact McNemar on the same 100 scenes per task.")
 
 # 15 ── the angle is in the tokens

@@ -1,6 +1,6 @@
 # Results: part-aware sampling and part zoom for 3D Diffuser Actor
 
-> **Status: updated 2026-12-01 with the DART fine-tune (non-oracle attempt to remove the copying shortcut; no effect) and its ablations (D.4, including the continuation of the fit test to 8000 steps and its closed-loop eval).** Round 4 was final on 2026-11-28. Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound, a grasp-yaw trace and a copying test (no new training). Every run completed, so nothing had to be rerun.
+> **Status: updated 2026-12-02 with the DART fine-tune (non-oracle attempt to remove the copying shortcut; no effect), its ablations (D.4, including the continuation of the fit test to 8000 steps and its closed-loop eval), and the aligned-approach check for the part-focus and c2f models (CT.5).** Round 4 was final on 2026-11-28. Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes (test episodes 0–49), plus all offline evaluations, eval-time sweeps and the clean inference benchmark. Round 3: four of those variants were evaluated on 100 scenes per task (episodes 0–99), and a new matched pair at lr 1e-5 (`baseline_lr1e5`, `both_lr1e5`) was trained and evaluated on 100 scenes and offline. Round 4: symmetry-aware rotation errors for five models, and a new method that uses **no oracle information**, coarse-to-fine zoom (`c2f_lr1e5`, also evaluated with one pass as `c2f_lr1e5_1pass`), trained and evaluated on 100 scenes and offline. After round 4: a failure analysis of the rollout logs and simulator release replays, then an oracle in-hand compensation upper bound, a grasp-yaw trace and a copying test (no new training). Every run completed, so nothing had to be rerun.
 >
 > **Regions are oracle, privileged simulator information** (DATASET.md §5). Every number with "part", "zoom" or "both" in its name uses ground-truth part boxes. **The round-4 `c2f_*` models do not**: their crops are centred on the current gripper and on the model's own predicted keypose.
 >
@@ -216,6 +216,26 @@ With `align`, only the first command is changed. The policy runs the rest of the
   - The shapes respond differently. The moon nearly always succeeds (19/20), and the prism improves (7/23, against 0/23 with release correction, consistent with that correction's prism reference being wrong, IC.2). The star does not gain (9 vs 10), while release correction gave 15. One possible reason, **not tested**, is the gripper-flip ambiguity of the single expert reference (IC.2): aligning to the nearest equivalent of the reference may not match the release pose the policy then predicts for the star.
   - The cylinder is never rotated (δ = 0), yet it went from 12 to 10. That is a direct measure of the run-to-run noise.
   - 44 of 100 sort-shape episodes still stall at release, as under `none` (49): the cube and prism release-position error of IC.2 remains.
+
+### CT.5 Does part focus or zoom help once the yaw is right? No (privileged check)
+
+Precision was not the bottleneck on its own (CT.3), but it might matter once the yaw is fixed. We ran the same `align` condition, and the matching `none` control, for the part-focus model (`both_lr1e5`, part tokens + part zoom, **oracle part boxes**) and the non-oracle coarse-to-fine model (`c2f_lr1e5`), on the same 100 scenes per task (`tmux/zoom_align.sh`, `comp_eval.py` now passes `--token_mode/--zoom/--region_source/--c2f`; summary `zoomalign_summary.py`; raw files `results/zoomalign/`). The `baseline_lr1e5` rows are the CT.3 runs.
+
+| task | model | `none` | pre-grasp `align` (**privileged**) | gain from `align` (wins/losses, p) | vs `baseline_lr1e5` under `align` (wins/losses, p) |
+|---|---|---|---|---|---|
+| insert peg | `baseline_lr1e5` | 57 | 81 | +24 (30/6, 7×10⁻⁵) | – |
+| insert peg | `c2f_lr1e5` | 50 | 81 | +31 (34/3, 1×10⁻⁷) | **±0 (9/9, p = 1.0)** |
+| insert peg | `both_lr1e5` | 44 | 66 | +22 (29/7, 3×10⁻⁴) | **−15 (6/21, p = 0.006)** |
+| sort shape | `baseline_lr1e5` | 41 | 52 | +11 (19/8, 0.052) | – |
+| sort shape | `c2f_lr1e5` | 41 | 54 | +13 (17/4, 0.007) | +2 (14/12, p = 0.85) |
+| sort shape | `both_lr1e5` | 39 | 52 | +13 (21/8, 0.024) | ±0 (14/14, p = 1.0) |
+
+Without `align`, the two models are −7 (c2f, p = 0.23) and −13 (both, p = 0.066) vs the baseline on insert peg, and −2 / 0 on sort shape; within the run-to-run noise of R3/R4 (in the main closed-loop runs they scored 57 and 42 on insert peg).
+
+- **With the yaw aligned, coarse-to-fine zoom adds nothing.** On insert peg it ties the baseline exactly (81 vs 81, 9 scenes each way), with the same grasp quality: yaw deviation before the fingers close 0.9° vs 0.7° (median), position 1.2 mm for both.
+- **Part tokens + part zoom are worse.** With the approach yaw already correct, 27% of `both_lr1e5` grasps on insert peg end more than 3° off in yaw (baseline 2%, c2f 4%; 22% vs 4–5% on sort shape), and its success is lower even among the good grasps (74% vs 82% for grasps within 3°). The grasp step itself is less accurate with the part-focused token set.
+- **Sort shape is capped elsewhere.** All three models reach 52–54 with `align`: the release error of IC.2 / FA.3 remains, whatever the observation encoding.
+- **Consequence:** the probe-guided approach (yaw-diagnostics branch) is bounded by `align`, so porting it to `c2f_lr1e5` could at best match what it gives on the baseline, and on `both_lr1e5` less. It was not ported.
 
 ### CT.4 What this changes
 

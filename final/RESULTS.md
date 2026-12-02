@@ -110,6 +110,8 @@ Success (%) on 100 scenes per task, `baseline_lr1e5`; the corrections use the tr
 
 Aligning only the pre-grasp yaw recovers the whole gain on insert peg (+24 points). An independent session of the same checkpoint **[yaw-diag]** reproduces it: 56% → 80% with the approach yaw aligned (p < 0.001), 75% with only the closing keypose corrected. This is the size of the prize for a fix that needs no oracle.
 
+**Does precision help once the yaw is right?** No. With the same aligned approach (privileged), coarse-to-fine zoom ties the baseline exactly on insert peg (81 vs 81, 9 scenes won and 9 lost) and part tokens + zoom are worse (66, −15, p = 0.006: 27% of its grasps end more than 3° off in yaw, vs 2%). On sort shape all three reach 52–54%.
+
 ## 8. Training the copying away: DART-style pre-grasp views
 
 We render the arm at the demo pre-grasp rotated by 3–25° and train with the demo's true grasp as the label, so the model must re-estimate the yaw near the object.
@@ -191,7 +193,7 @@ It supports the premise of PartZoom: zooming on the region that matters buys pre
 
 1. **Part focus works where we aimed it.** It puts 4.7× more of the token budget on the parts and cuts the insertion error by 50–64% at every learning rate.
 2. **It beats its matched baseline at lr 1e-4** (+5.3 pooled, +12 on insert peg, n.s.), and zoom placement matters. With a gentle fine-tune the differences are within run-to-run noise (73–91% rerun agreement).
-3. **Precision was not the bottleneck.** Failures come from the object sitting rotated in the gripper: the grasp copies an approach yaw that is ~10° off. Fixing that yaw is worth +24 points on insert peg (privileged).
+3. **Precision was not the bottleneck.** Failures come from the object sitting rotated in the gripper: the grasp copies an approach yaw that is ~10° off. Fixing that yaw is worth +24 points on insert peg (privileged), and with it fixed, zoom still adds nothing (c2f 81 vs 81).
 4. **The fix is already inside the policy.** Its own tokens hold the angle to 3.4°; reading it out with a linear probe lifts insert peg from 56% to 76% with nothing privileged at test time. Training the copying away (DART, de-copy) is slow, and pushed to 8000 steps it costs 12 points in closed loop.
 5. **Next (final report):**
    - build the yaw readout into the policy (an approach-yaw head trained on the first observation);
