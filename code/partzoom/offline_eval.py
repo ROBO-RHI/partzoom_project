@@ -47,6 +47,9 @@ def main():
     p.add_argument("--crop_margin", type=float, default=0.25)
     p.add_argument("--region_source", default="part")
     p.add_argument("--region_noise", type=float, default=0.0)
+    p.add_argument("--c2f", type=int, default=0)
+    p.add_argument("--c2f_half", type=float, default=0.06)
+    p.add_argument("--c2f_passes", type=int, default=2)
     p.add_argument("--seeds", type=int, default=2)
     p.add_argument("--instructions",
                    default="instructions/peract/instructions.pkl")
@@ -102,7 +105,10 @@ def main():
                     rows.append({"task": task, "episode": epi, "seed": s,
                                  "kf": t, "T": T, "pos_cm": float(pos[t]),
                                  "rot_deg": float(rot[t]),
-                                 "grip_ok": bool(grp[t])})
+                                 "grip_ok": bool(grp[t]),
+                                 "var": var,
+                                 "pred": [float(x) for x in pred[t, :8]],
+                                 "gt": [float(x) for x in gt[t, :8]]})
         tr = [r for r in rows if r["task"] == task]
         print(task, f"n={len(tr)} pos {np.mean([r['pos_cm'] for r in tr]):.2f}cm "
               f"rot {np.mean([r['rot_deg'] for r in tr]):.2f}deg", flush=True)

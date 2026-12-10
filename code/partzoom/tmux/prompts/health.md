@@ -5,6 +5,7 @@ Context: the PartZoom project (see ~/.claude/projects/-home-ubuntu/memory/partzo
 - eval_worker.sh 1/2: rollout evals; jobs are claimed via logs_partzoom/claims/<name> directories.
 - offline.sh: offline evals, sweeps and benchmark, then make_package.py, then marks PACKAGE_DONE.
 **Round 3 (current):** windows r3train (r3_train.sh: baseline_lr1e5 and both_lr1e5, then R3TRAIN_DONE), r3eval1 and r3eval2 (r3_eval.sh 1/2: evals on test episodes 0–99, claims in logs_partzoom/claims_r3/, then R3EVALQ_DONE), and r3final (r3_final.sh: offline evals for the lr-1e-5 models, then make_package/extra_tables/ext_tables/make_fig into ~/harsh/partzoom_project, then R3_PACKAGE_DONE). Rounds 1–2 are finished; leave them alone. If the tmux session must be recreated, recreate only the status window and the four r3 windows.
+**Round 4 (current; rounds 1–3 are finished, leave them alone):** windows r4sym (r4_sym.sh: offline symmetry analysis, then R4SYM_DONE), r4train (r4_train.sh: trains c2f_lr1e5, then R4TRAIN_DONE), r4eval1 and r4eval2 (r4_eval.sh 1/2: c2f_lr1e5 and c2f_lr1e5_1pass on test episodes 0–99, claims in logs_partzoom/claims_r4/, then R4EVALQ_DONE), and r4final (r4_final.sh: then R4_PACKAGE_DONE). If the tmux session must be recreated, recreate only these five windows.
 The timeline is ~/3d_diffuser_actor/logs_partzoom/pipeline.log. `source ~/3d_diffuser_actor/partzoom/env.sh` sets up the Python env.
 
 You were started because no log or result file has been written for over 100 minutes, so something may be stuck or dead. Do this:

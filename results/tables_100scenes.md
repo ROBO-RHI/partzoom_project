@@ -10,6 +10,8 @@ Success % (successes/episodes) [Wilson 95% CI], max 12 steps. Only variants with
 | `both_lr2e5` | **40** (40/100) [31–50] | **46** (46/100) [37–56] | **98** (98/100) [93–99] | **61** (184/300) [56–67] |
 | `baseline_lr1e5` | **59** (59/100) [49–68] | **38** (38/100) [29–48] | **97** (97/100) [92–99] | **65** (194/300) [59–70] |
 | `both_lr1e5` | **42** (42/100) [33–52] | **45** (45/100) [36–55] | **98** (98/100) [93–99] | **62** (185/300) [56–67] |
+| `c2f_lr1e5` | **57** (57/100) [47–66] | **41** (41/100) [32–51] | **96** (96/100) [90–98] | **65** (194/300) [59–70] |
+| `c2f_lr1e5_1pass` | **50** (50/100) [40–60] | **44** (44/100) [35–54] | **94** (94/100) [88–97] | **63** (188/300) [57–68] |
 
 ## Paired comparisons (exact two-sided McNemar, same 100 scenes per task)
 
@@ -51,3 +53,23 @@ Success % (successes/episodes) [Wilson 95% CI], max 12 steps. Only variants with
 | `baseline_lr1e5` | `baseline_lr2e5` | sort shape | -3.0 | 10 | 13 | 0.678 |
 | `baseline_lr1e5` | `baseline_lr2e5` | slide block | +2.0 | 5 | 3 | 0.727 |
 | `baseline_lr1e5` | `baseline_lr2e5` | pooled | +1.7 | 32 | 27 | 0.603 |
+| `c2f_lr1e5` | `baseline_lr1e5` | insert peg | -2.0 | 14 | 16 | 0.856 |
+| `c2f_lr1e5` | `baseline_lr1e5` | sort shape | +3.0 | 13 | 10 | 0.678 |
+| `c2f_lr1e5` | `baseline_lr1e5` | slide block | -1.0 | 1 | 2 | 1.000 |
+| `c2f_lr1e5` | `baseline_lr1e5` | pooled | +0.0 | 28 | 28 | 1.000 |
+| `c2f_lr1e5` | `released` | insert peg | +6.0 | 21 | 15 | 0.405 |
+| `c2f_lr1e5` | `released` | sort shape | +1.0 | 9 | 8 | 1.000 |
+| `c2f_lr1e5` | `released` | slide block | -2.0 | 1 | 3 | 0.625 |
+| `c2f_lr1e5` | `released` | pooled | +1.7 | 31 | 26 | 0.597 |
+| `c2f_lr1e5` | `both_lr1e5` | insert peg | +15.0 | 29 | 14 | 0.032 * |
+| `c2f_lr1e5` | `both_lr1e5` | sort shape | -4.0 | 8 | 12 | 0.503 |
+| `c2f_lr1e5` | `both_lr1e5` | slide block | -2.0 | 2 | 4 | 0.688 |
+| `c2f_lr1e5` | `both_lr1e5` | pooled | +3.0 | 39 | 30 | 0.336 |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` | insert peg | -9.0 | 10 | 19 | 0.136 |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` | sort shape | +6.0 | 15 | 9 | 0.307 |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` | slide block | -3.0 | 2 | 5 | 0.453 |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` | pooled | -2.0 | 27 | 33 | 0.519 |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` | insert peg | +7.0 | 16 | 9 | 0.230 |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` | sort shape | -3.0 | 6 | 9 | 0.607 |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` | slide block | +2.0 | 4 | 2 | 0.688 |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` | pooled | +2.0 | 26 | 20 | 0.461 |

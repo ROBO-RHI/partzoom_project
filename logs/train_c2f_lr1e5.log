@@ -1,0 +1,52 @@
+Gripper workspace size: [0.75823578 1.07414986 0.79873248]
+Created dataset from data/partzoom/packaged/train with 300
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+1
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+3
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+5
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+7
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+10
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+12
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+15
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+18
+Can't find dataset folder data/partzoom/packaged/val/insert_onto_square_peg+19
+Created dataset from data/partzoom/packaged/val with 60
+init from train_logs/diffuser_actor_peract.pth missing: ['fine_level_embed', 'prediction_head.fine_gate', 'prediction_head.fine_cross_attn.attn_layers.0.multihead_attn.in_proj_weight', 'prediction_head.fine_cross_attn.attn_layers.0.multihead_attn.in_proj_bias', 'prediction_head.fine_cross_attn.attn_layers.0.multihead_attn.out_proj.weight', 'prediction_head.fine_cross_attn.attn_layers.0.multihead_attn.out_proj.bias', 'prediction_head.fine_cross_attn.attn_layers.0.norm.weight', 'prediction_head.fine_cross_attn.attn_layers.0.norm.bias', 'prediction_head.fine_cross_attn.attn_layers.0.adaln.modulation.1.weight', 'prediction_head.fine_cross_attn.attn_layers.0.adaln.modulation.1.bias', 'prediction_head.fine_cross_attn.attn_layers.1.multihead_attn.in_proj_weight', 'prediction_head.fine_cross_attn.attn_layers.1.multihead_attn.in_proj_bias', 'prediction_head.fine_cross_attn.attn_layers.1.multihead_attn.out_proj.weight', 'prediction_head.fine_cross_attn.attn_layers.1.multihead_attn.out_proj.bias', 'prediction_head.fine_cross_attn.attn_layers.1.norm.weight', 'prediction_head.fine_cross_attn.attn_layers.1.norm.bias', 'prediction_head.fine_cross_attn.attn_layers.1.adaln.modulation.1.weight', 'prediction_head.fine_cross_attn.attn_layers.1.adaln.modulation.1.bias', 'prediction_head.fine_cross_attn.ffw_layers.0.linear1.weight', 'prediction_head.fine_cross_attn.ffw_layers.0.linear1.bias', 'prediction_head.fine_cross_attn.ffw_layers.0.linear2.weight', 'prediction_head.fine_cross_attn.ffw_layers.0.linear2.bias', 'prediction_head.fine_cross_attn.ffw_layers.0.norm.weight', 'prediction_head.fine_cross_attn.ffw_layers.0.norm.bias', 'prediction_head.fine_cross_attn.ffw_layers.0.adaln.modulation.1.weight', 'prediction_head.fine_cross_attn.ffw_layers.0.adaln.modulation.1.bias', 'prediction_head.fine_cross_attn.ffw_layers.1.linear1.weight', 'prediction_head.fine_cross_attn.ffw_layers.1.linear1.bias', 'prediction_head.fine_cross_attn.ffw_layers.1.linear2.weight', 'prediction_head.fine_cross_attn.ffw_layers.1.linear2.bias', 'prediction_head.fine_cross_attn.ffw_layers.1.norm.weight', 'prediction_head.fine_cross_attn.ffw_layers.1.norm.bias', 'prediction_head.fine_cross_attn.ffw_layers.1.adaln.modulation.1.weight', 'prediction_head.fine_cross_attn.ffw_layers.1.adaln.modulation.1.bias'] unexpected: []
+Model parameters: 3875890
+optimizer: 291600 new params at lr 0.0001, rest at 1e-05
+
+
+
+
+
+Train evaluation.......
+[train] step 999: traj_action_mse=0.2249, traj_pos_l2=0.0033, traj_pos_acc_001=0.9410, traj_rot_l1=0.1350, traj_rot_acc_0025=0.6264, traj_gripper=0.9853, pos_l2_final=0.0033, pos_l2_final<0.01=0.9410, rot_l1=0.1350, rot_l1<0025=0.6264
+Test evaluation.......
+[val] step 999: traj_action_mse=0.2187, traj_pos_l2=0.0043, traj_pos_acc_001=0.9483, traj_rot_l1=0.1542, traj_rot_acc_0025=0.7398, traj_gripper=0.9458, pos_l2_final=0.0043, pos_l2_final<0.01=0.9483, rot_l1=0.1542, rot_l1<0025=0.7398
+
+
+
+
+
+Train evaluation.......
+[train] step 1999: traj_action_mse=0.2186, traj_pos_l2=0.0026, traj_pos_acc_001=0.9667, traj_rot_l1=0.1454, traj_rot_acc_0025=0.5842, traj_gripper=0.9926, pos_l2_final=0.0026, pos_l2_final<0.01=0.9667, rot_l1=0.1454, rot_l1<0025=0.5842
+Test evaluation.......
+[val] step 1999: traj_action_mse=0.2176, traj_pos_l2=0.0039, traj_pos_acc_001=0.9634, traj_rot_l1=0.1858, traj_rot_acc_0025=0.7291, traj_gripper=0.9494, pos_l2_final=0.0039, pos_l2_final<0.01=0.9634, rot_l1=0.1858, rot_l1<0025=0.7291
+
+
+
+
+
+Train evaluation.......
+[train] step 2999: traj_action_mse=0.2227, traj_pos_l2=0.0028, traj_pos_acc_001=0.9743, traj_rot_l1=0.1513, traj_rot_acc_0025=0.6640, traj_gripper=0.9926, pos_l2_final=0.0028, pos_l2_final<0.01=0.9743, rot_l1=0.1513, rot_l1<0025=0.6640
+Test evaluation.......
+[val] step 2999: traj_action_mse=0.2019, traj_pos_l2=0.0033, traj_pos_acc_001=0.9697, traj_rot_l1=0.1665, traj_rot_acc_0025=0.7302, traj_gripper=0.9494, pos_l2_final=0.0033, pos_l2_final<0.01=0.9697, rot_l1=0.1665, rot_l1<0025=0.7302
+
+
+
+
+
+Train evaluation.......
+[train] step 3999: traj_action_mse=0.2192, traj_pos_l2=0.0043, traj_pos_acc_001=0.9678, traj_rot_l1=0.1139, traj_rot_acc_0025=0.6275, traj_gripper=0.9926, pos_l2_final=0.0043, pos_l2_final<0.01=0.9678, rot_l1=0.1139, rot_l1<0025=0.6275
+Test evaluation.......
+[val] step 3999: traj_action_mse=0.2180, traj_pos_l2=0.0030, traj_pos_acc_001=0.9770, traj_rot_l1=0.1654, traj_rot_acc_0025=0.7346, traj_gripper=0.9494, pos_l2_final=0.0030, pos_l2_final<0.01=0.9770, rot_l1=0.1654, rot_l1<0025=0.7346
+

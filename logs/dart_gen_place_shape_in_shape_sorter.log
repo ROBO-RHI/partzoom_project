@@ -1,0 +1,84 @@
+place_shape_in_shape_sorter ep0 var3 star: deltas [8.0, -11.6]  {'ok': 2, 'plan': 0, 'miss': 0, 'moved': 0, 'skip': 0}
+ep4 d=+4.0: tip miss 20.1 mm 4.72 deg
+place_shape_in_shape_sorter ep4 var2 triangular_prism: deltas [-8.5]  {'ok': 3, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep7 var2 triangular_prism: deltas [-7.1, 11.5]  {'ok': 5, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep8 var0 cube: deltas [10.8, -10.5]  {'ok': 7, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep9 var0 cube: deltas [7.4, -10.2]  {'ok': 9, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep10 var4 moon: deltas [14.4, -15.6]  {'ok': 11, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep11 var3 star: deltas [-10.3, 5.0]  {'ok': 13, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep12 var2 triangular_prism: deltas [-5.4, 7.6]  {'ok': 15, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep13 var0 cube: deltas [17.3, -23.9]  {'ok': 17, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep14 var2 triangular_prism: deltas [23.2, -14.5]  {'ok': 19, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep15 var4 moon: deltas [-19.9, 6.9]  {'ok': 21, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep16 var4 moon: deltas [-23.7, 10.7]  {'ok': 23, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep17 var4 moon: deltas [-17.5, 22.5]  {'ok': 25, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 2}
+place_shape_in_shape_sorter ep19 var0 cube: deltas [14.9, -8.6]  {'ok': 27, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 3}
+place_shape_in_shape_sorter ep22 var4 moon: deltas [15.0, -24.2]  {'ok': 29, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep23 var3 star: deltas [12.4, -10.0]  {'ok': 31, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep24 var3 star: deltas [10.4, -9.9]  {'ok': 33, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep25 var2 triangular_prism: deltas [17.0, -5.3]  {'ok': 35, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep26 var3 star: deltas [12.6, -8.8]  {'ok': 37, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep27 var2 triangular_prism: deltas [17.1, -10.4]  {'ok': 39, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 5}
+place_shape_in_shape_sorter ep29 var2 triangular_prism: deltas [5.2, -17.8]  {'ok': 41, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 6}
+place_shape_in_shape_sorter ep31 var0 cube: deltas [-13.0, 12.7]  {'ok': 43, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep32 var0 cube: deltas [22.5, -4.7]  {'ok': 45, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep33 var2 triangular_prism: deltas [-23.8, 5.6]  {'ok': 47, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep34 var4 moon: deltas [-8.8, 23.4]  {'ok': 49, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep35 var0 cube: deltas [-3.2, 9.2]  {'ok': 51, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep36 var3 star: deltas [-4.3, 11.3]  {'ok': 53, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep37 var4 moon: deltas [-17.8, 15.6]  {'ok': 55, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep38 var0 cube: deltas [-15.9, 12.7]  {'ok': 57, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep39 var3 star: deltas [3.7, -4.5]  {'ok': 59, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep40 var0 cube: deltas [19.0, -10.4]  {'ok': 61, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 7}
+place_shape_in_shape_sorter ep42 var4 moon: deltas [18.0, -20.7]  {'ok': 63, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 8}
+place_shape_in_shape_sorter ep46 var0 cube: deltas [10.7, -24.0]  {'ok': 65, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 11}
+place_shape_in_shape_sorter ep47 var2 triangular_prism: deltas [15.9, -10.2]  {'ok': 67, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 11}
+place_shape_in_shape_sorter ep49 var2 triangular_prism: deltas [-10.9, 23.0]  {'ok': 69, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep50 var4 moon: deltas [-7.6, 14.3]  {'ok': 71, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep51 var3 star: deltas [6.2, -12.7]  {'ok': 73, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep52 var0 cube: deltas [-18.5, 15.5]  {'ok': 75, 'plan': 0, 'miss': 1, 'moved': 0, 'skip': 12}
+ep53 d=+10.8: tip miss 16.6 mm 0.61 deg
+place_shape_in_shape_sorter ep53 var4 moon: deltas [-18.2]  {'ok': 76, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep54 var2 triangular_prism: deltas [-14.5, 23.3]  {'ok': 78, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep55 var2 triangular_prism: deltas [-17.1, 3.9]  {'ok': 80, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep56 var0 cube: deltas [-24.0, 23.6]  {'ok': 82, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep57 var0 cube: deltas [-6.7, 9.1]  {'ok': 84, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 12}
+place_shape_in_shape_sorter ep59 var0 cube: deltas [15.4, -4.0]  {'ok': 86, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 13}
+place_shape_in_shape_sorter ep60 var4 moon: deltas [-6.0, 24.7]  {'ok': 88, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 13}
+place_shape_in_shape_sorter ep61 var3 star: deltas [-6.7, 4.2]  {'ok': 90, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 13}
+place_shape_in_shape_sorter ep62 var3 star: deltas [6.5, -6.9]  {'ok': 92, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 13}
+place_shape_in_shape_sorter ep63 var0 cube: deltas [-16.7, 8.7]  {'ok': 94, 'plan': 0, 'miss': 2, 'moved': 0, 'skip': 13}
+ep64 d=+6.8: object moved moon 1.6 mm 7.0 deg
+ep64 d=-15.2: object moved moon 11.0 mm 49.6 deg
+place_shape_in_shape_sorter ep65 var2 triangular_prism: deltas [-10.1, 19.5]  {'ok': 96, 'plan': 0, 'miss': 2, 'moved': 2, 'skip': 13}
+ep68 d=+19.3: object moved triangular_prism 13.1 mm 4.0 deg
+place_shape_in_shape_sorter ep68 var2 triangular_prism: deltas [-5.8]  {'ok': 97, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 15}
+place_shape_in_shape_sorter ep69 var4 moon: deltas [-4.0, 14.9]  {'ok': 99, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 15}
+place_shape_in_shape_sorter ep71 var3 star: deltas [9.7, -10.9]  {'ok': 101, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep72 var4 moon: deltas [4.6, -12.0]  {'ok': 103, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep73 var2 triangular_prism: deltas [-12.2, 23.9]  {'ok': 105, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep74 var3 star: deltas [-10.1, 13.6]  {'ok': 107, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep75 var0 cube: deltas [-10.4, 3.9]  {'ok': 109, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep76 var2 triangular_prism: deltas [-8.8, 11.9]  {'ok': 111, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep77 var0 cube: deltas [-11.4, 6.6]  {'ok': 113, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep78 var2 triangular_prism: deltas [-18.4, 21.4]  {'ok': 115, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep79 var3 star: deltas [11.5, -8.6]  {'ok': 117, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep80 var2 triangular_prism: deltas [-14.2, 9.4]  {'ok': 119, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep81 var0 cube: deltas [-16.1, 14.4]  {'ok': 121, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 16}
+place_shape_in_shape_sorter ep83 var4 moon: deltas [24.9, -11.9]  {'ok': 123, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 17}
+place_shape_in_shape_sorter ep84 var0 cube: deltas [12.2, -14.8]  {'ok': 125, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 17}
+place_shape_in_shape_sorter ep85 var4 moon: deltas [-10.2, 18.7]  {'ok': 127, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 17}
+place_shape_in_shape_sorter ep86 var2 triangular_prism: deltas [-19.4, 18.3]  {'ok': 129, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 17}
+place_shape_in_shape_sorter ep87 var3 star: deltas [-10.7, 4.8]  {'ok': 131, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 17}
+place_shape_in_shape_sorter ep89 var3 star: deltas [-8.5, 7.6]  {'ok': 133, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 18}
+place_shape_in_shape_sorter ep90 var3 star: deltas [-12.2, 4.6]  {'ok': 135, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 18}
+place_shape_in_shape_sorter ep91 var4 moon: deltas [5.0, -4.7]  {'ok': 137, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 18}
+place_shape_in_shape_sorter ep92 var0 cube: deltas [24.2, -9.5]  {'ok': 139, 'plan': 0, 'miss': 2, 'moved': 3, 'skip': 18}
+ep93 d=+14.8: tip miss 3.1 mm 0.21 deg
+place_shape_in_shape_sorter ep93 var4 moon: deltas [-22.0]  {'ok': 140, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 18}
+place_shape_in_shape_sorter ep94 var0 cube: deltas [-21.2, 5.7]  {'ok': 142, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 18}
+place_shape_in_shape_sorter ep96 var0 cube: deltas [13.1, -3.3]  {'ok': 144, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 19}
+place_shape_in_shape_sorter ep98 var4 moon: deltas [-14.7, 12.1]  {'ok': 146, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 20}
+place_shape_in_shape_sorter ep99 var4 moon: deltas [-5.1, 8.4]  {'ok': 148, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 20}
+DONE {'ok': 148, 'plan': 0, 'miss': 3, 'moved': 3, 'skip': 20}
+[CoppeliaSim:loadinfo]   done.

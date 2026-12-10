@@ -419,6 +419,82 @@
    "infer": 3.0505588505835757
   },
   {
+   "variant": "c2f_lr1e5",
+   "tasks": {
+    "insert_onto_square_peg": {
+     "k": 24,
+     "n": 50,
+     "ci": [
+      0.3479691239550571,
+      0.6148848774119157
+     ]
+    },
+    "place_shape_in_shape_sorter": {
+     "k": 20,
+     "n": 50,
+     "ci": [
+      0.2760818978624575,
+      0.5381881089724063
+     ]
+    },
+    "slide_block_to_color_target": {
+     "k": 46,
+     "n": 50,
+     "ci": [
+      0.8116149745493629,
+      0.9684509967442093
+     ]
+    }
+   },
+   "all": {
+    "k": 90,
+    "n": 150,
+    "ci": [
+     0.5200476798506317,
+     0.6749580923202245
+    ]
+   },
+   "infer": 5.441246847073238
+  },
+  {
+   "variant": "c2f_lr1e5_1pass",
+   "tasks": {
+    "insert_onto_square_peg": {
+     "k": 27,
+     "n": 50,
+     "ci": [
+      0.40398634328388083,
+      0.6703056539821737
+     ]
+    },
+    "place_shape_in_shape_sorter": {
+     "k": 24,
+     "n": 50,
+     "ci": [
+      0.3479691239550571,
+      0.6148848774119157
+     ]
+    },
+    "slide_block_to_color_target": {
+     "k": 46,
+     "n": 50,
+     "ci": [
+      0.8116149745493629,
+      0.9684509967442093
+     ]
+    }
+   },
+   "all": {
+    "k": 97,
+    "n": 150,
+    "ci": [
+     0.5673798898960487,
+     0.7186285759545403
+    ]
+   },
+   "infer": 3.2741890413363772
+  },
+  {
    "variant": "zoom_object",
    "tasks": {
     "insert_onto_square_peg": {
@@ -820,6 +896,60 @@
     "step": 4000
    }
   ],
+  "c2f_lr1e5": [
+   {
+    "traj_action_mse": 0.2187,
+    "traj_pos_l2": 0.0043,
+    "traj_pos_acc_001": 0.9483,
+    "traj_rot_l1": 0.1542,
+    "traj_rot_acc_0025": 0.7398,
+    "traj_gripper": 0.9458,
+    "pos_l2_final": 0.0043,
+    "pos_l2_final<0.01": 0.9483,
+    "rot_l1": 0.1542,
+    "rot_l1<0025": 0.7398,
+    "step": 1000
+   },
+   {
+    "traj_action_mse": 0.2176,
+    "traj_pos_l2": 0.0039,
+    "traj_pos_acc_001": 0.9634,
+    "traj_rot_l1": 0.1858,
+    "traj_rot_acc_0025": 0.7291,
+    "traj_gripper": 0.9494,
+    "pos_l2_final": 0.0039,
+    "pos_l2_final<0.01": 0.9634,
+    "rot_l1": 0.1858,
+    "rot_l1<0025": 0.7291,
+    "step": 2000
+   },
+   {
+    "traj_action_mse": 0.2019,
+    "traj_pos_l2": 0.0033,
+    "traj_pos_acc_001": 0.9697,
+    "traj_rot_l1": 0.1665,
+    "traj_rot_acc_0025": 0.7302,
+    "traj_gripper": 0.9494,
+    "pos_l2_final": 0.0033,
+    "pos_l2_final<0.01": 0.9697,
+    "rot_l1": 0.1665,
+    "rot_l1<0025": 0.7302,
+    "step": 3000
+   },
+   {
+    "traj_action_mse": 0.218,
+    "traj_pos_l2": 0.003,
+    "traj_pos_acc_001": 0.977,
+    "traj_rot_l1": 0.1654,
+    "traj_rot_acc_0025": 0.7346,
+    "traj_gripper": 0.9494,
+    "pos_l2_final": 0.003,
+    "pos_l2_final<0.01": 0.977,
+    "rot_l1": 0.1654,
+    "rot_l1<0025": 0.7346,
+    "step": 4000
+   }
+  ],
   "part": [
    {
     "traj_action_mse": 0.2161,
@@ -1044,6 +1174,8 @@
   "both": "fine-tuned, part-aware sampling + part zoom",
   "both_lr1e5": "fine-tuned part sampling + zoom, lr 1e-5",
   "both_lr2e5": "fine-tuned part sampling + zoom, lr 2e-5",
+  "c2f_lr1e5": "coarse-to-fine zoom (gripper + predicted target, gated fine cross-attn, no oracle), lr 1e-5, 2 passes",
+  "c2f_lr1e5_1pass": "same model, 1 pass (gripper-centred crops only)",
   "part": "fine-tuned, part-aware sampling",
   "released": "released 3DDA PerAct checkpoint, no fine-tuning (FPS tokens)",
   "released_part": "released weights + part-aware sampling, zero-shot",

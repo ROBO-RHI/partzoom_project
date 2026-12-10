@@ -46,7 +46,9 @@ def build_model(a, bounds):
         rotation_parametrization='6D', quaternion_format='wxyz',
         diffusion_timesteps=100, nhist=3, relative=False, lang_enhanced=False,
         token_mode=a.token_mode, zoom=bool(a.zoom), zoom_tokens=a.zoom_tokens,
-        rel_cap=a.rel_cap, crop_size=a.crop_size, crop_margin=a.crop_margin)
+        rel_cap=a.rel_cap, crop_size=a.crop_size, crop_margin=a.crop_margin,
+        c2f=bool(getattr(a, 'c2f', 0)), c2f_half=getattr(a, 'c2f_half', 0.06),
+        c2f_passes=getattr(a, 'c2f_passes', 2))
     missing, unexpected = load_released_weights(m, a.checkpoint)
     print("missing", missing, "unexpected", unexpected)
     return m.cuda().eval()
@@ -80,6 +82,9 @@ def main():
     p.add_argument("--region_source", default="part")  # part|object|random|none
     p.add_argument("--region_noise", type=float, default=0.0,
                    help="std (m) of Gaussian shift applied to region boxes")
+    p.add_argument("--c2f", type=int, default=0)
+    p.add_argument("--c2f_half", type=float, default=0.06)
+    p.add_argument("--c2f_passes", type=int, default=2)
     p.add_argument("--max_steps", type=int, default=25)
     p.add_argument("--max_tries", type=int, default=2)
     p.add_argument("--seed", type=int, default=0)

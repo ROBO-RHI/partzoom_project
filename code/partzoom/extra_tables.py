@@ -152,7 +152,11 @@ def md_boot():
              ("released_part", "released"), ("released_zoom", "released"),
              ("zoom", "zoom_object"), ("zoom", "zoom_random"),
              ("both_lr1e5", "baseline_lr1e5"), ("baseline_lr1e5", "released"),
-             ("both_lr1e5", "released")]
+             ("both_lr1e5", "released"),
+             # round 4: coarse-to-fine zoom without oracle regions
+             ("c2f_lr1e5", "baseline_lr1e5"), ("c2f_lr1e5_1pass", "baseline_lr1e5"),
+             ("c2f_lr1e5", "c2f_lr1e5_1pass"), ("c2f_lr1e5", "released"),
+             ("c2f_lr1e5", "both_lr1e5")]
     out = ["| variant | reference | Δ pos err cm, all kf [95% CI] | Δ pos err cm, interaction kf [95% CI] | episodes |",
            "|---|---|---|---|---|"]
     for n, ref in comps:

@@ -79,6 +79,11 @@ All computed from eval_logs/partzoom/*.jsonl and eval_logs/offline/*.json. '*' m
 | `both_lr1e5` | `baseline_lr1e5` | -0.04 [-0.13, +0.04] | -0.07 [-0.22, +0.06] | 60 |
 | `baseline_lr1e5` | `released` | -0.11 [-0.26, +0.01] | -0.18 [-0.42, +0.02] | 60 |
 | `both_lr1e5` | `released` | -0.15 [-0.34, -0.01] * | -0.25 [-0.56, -0.01] * | 60 |
+| `c2f_lr1e5` | `baseline_lr1e5` | -0.04 [-0.13, +0.05] | -0.07 [-0.21, +0.08] | 60 |
+| `c2f_lr1e5_1pass` | `baseline_lr1e5` | -0.04 [-0.13, +0.05] | -0.07 [-0.22, +0.08] | 60 |
+| `c2f_lr1e5` | `c2f_lr1e5_1pass` | -0.00 [-0.01, +0.01] | +0.00 [-0.01, +0.01] | 60 |
+| `c2f_lr1e5` | `released` | -0.15 [-0.33, -0.03] * | -0.25 [-0.55, -0.04] * | 60 |
+| `c2f_lr1e5` | `both_lr1e5` | -0.00 [-0.07, +0.10] | +0.00 [-0.10, +0.19] | 60 |
 
 ## sweeps (eval-time only: models trained with default settings; offline val errors)
 
