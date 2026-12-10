@@ -10,6 +10,8 @@
 
 - **All ablations and negative results:** [ABLATIONS.md](https://github.com/ROBO-RHI/partzoom_project/blob/yaw-diagnostics/ABLATIONS.md)
 
+- **All ablations and negative results:** [ABLATIONS.md](https://github.com/ROBO-RHI/partzoom_project/blob/yaw-diagnostics/ABLATIONS.md)
+
 The rest of this README describes the earlier experiments in more detail.
 
 ---
