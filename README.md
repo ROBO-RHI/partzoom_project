@@ -8,6 +8,8 @@
   code in `code/partzoom/rc_*.py`, results in `results/read_compensate/`, figures in `results/figs_presentation/`.
   Insert peg 63% → 79% (p = 0.005); sort shape 42% → 51% over two sessions (per-scene p = 0.03).
 
+- **All ablations and negative results:** [ABLATIONS.md](https://github.com/ROBO-RHI/partzoom_project/blob/yaw-diagnostics/ABLATIONS.md)
+
 The rest of this README describes the earlier experiments in more detail.
 
 ---
