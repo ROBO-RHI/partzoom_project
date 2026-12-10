@@ -1,6 +1,15 @@
-# Part-aware token sampling and part zoom for 3D Diffuser Actor
+# Group 24 final project (16-831, Fall 2026)
 
-This folder holds the experiments for the 16-831 project proposal *"Part-aware sampling and part zoom for 3D Diffuser Actor"* (Harshvardhan Aditya, Ishita Srivastava, Raghav Mehta). Everything needed to read, check or rerun the results is here.
+**Report:** *Read and Compensate: Fixing Orientation Errors in 3D Diffuser Actor*
+(Harshvardhan Aditya, Raghav Mehta, Ishita Srivastava)
+
+- **Part zoom, diagnosis, DART:** this branch. Summary in [final/RESULTS.md](final/RESULTS.md).
+- **Read & Compensate (final method):** branch [`yaw-diagnostics`](https://github.com/ROBO-RHI/partzoom_project/tree/yaw-diagnostics):
+  code in `code/partzoom/rc_*.py`, results in `results/read_compensate/`, figures in `results/figs_presentation/`.
+  Insert peg 63% → 79% (p = 0.005); sort shape 42% → 51% over two sessions (per-scene p = 0.03).
+
+
+# Part-aware token sampling and part zoom for 3D Diffuser Actor
 
 - **Results:** [RESULTS.md](RESULTS.md). **Status: final after round 3 (2026-11-24).** Rounds 1–2: 11 variants × 3 tasks × 50 closed-loop episodes, the offline evaluations, the eval-time sweeps and the inference benchmark. Round 3: 100 test scenes per task for six variants, including a new matched pair at lr 1e-5. Headline: **nothing beats the released checkpoint.** On 100 scenes it scores 63% (189/300), and every configuration tested is within 2 points of it (all p ≥ 0.60). **Part sampling + zoom does not beat its matched baseline:** −1.7 (p = 0.64) at lr 2e-5 and −3.0 (p = 0.33) at lr 1e-5 on 100 scenes, with insert peg consistently worse (−13 and −17; the latter p = 0.009 uncorrected, not significant after multiple-comparison correction). The +3 to +5 point gains at lr 1e-4 (50 scenes, n.s.) most likely reflect a poorly tuned fine-tuning recipe.
 - **How the data was made:** [DATASET.md](DATASET.md)
